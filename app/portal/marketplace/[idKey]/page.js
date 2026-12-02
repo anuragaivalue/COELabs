@@ -10,6 +10,7 @@ import {
   Info,
   Headphones,
   PlayCircle,
+  KeyRound,
   AlertCircle,
   RefreshCw
 } from "lucide-react";
@@ -103,6 +104,12 @@ export default function OemPartnerDetailPage() {
   const showHeadSubtitle =
     Boolean(solution?.head) &&
     solution.head.toLowerCase() !== String(solution?.oem || "").toLowerCase();
+  const requestAccessHref =
+    solution?.id && solution?.idKey
+      ? `/request-access?c=${encodeURIComponent(String(solution.id))}&contentKey=${encodeURIComponent(solution.idKey)}`
+      : solution?.idKey
+        ? `/request-access?contentKey=${encodeURIComponent(solution.idKey)}`
+        : "/request-access";
 
   return (
     <div className="relative min-h-screen flex flex-col bg-transparent text-foreground transition-colors duration-900">
@@ -204,6 +211,16 @@ export default function OemPartnerDetailPage() {
                         {solution.headDetails}
                       </p>
                     )}
+
+                    <div className="mt-5">
+                      <Link
+                        href={requestAccessHref}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:from-amber-700 hover:to-amber-800 transition-all"
+                      >
+                        <KeyRound className="size-4" />
+                        <span>Request Access</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </section>

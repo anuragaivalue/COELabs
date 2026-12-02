@@ -25,7 +25,24 @@ export async function POST(request) {
       );
     }
 
-    const parsed = requestAccessSchema.safeParse(body);
+    const rawContentID =
+      body?.contentID !== undefined && body?.contentID !== null
+        ? String(body.contentID)
+        : body?.c !== undefined && body?.c !== null
+          ? String(body.c)
+          : "";
+    const rawContentIdKey =
+      body?.contentIdKey !== undefined && body?.contentIdKey !== null
+        ? String(body.contentIdKey)
+        : body?.contentKey !== undefined && body?.contentKey !== null
+          ? String(body.contentKey)
+          : "";
+
+    const parsed = requestAccessSchema.safeParse({
+      ...body,
+      contentID: rawContentID,
+      contentIdKey: rawContentIdKey
+    });
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -38,7 +55,7 @@ export async function POST(request) {
       );
     }
 
-    // Extract ONLY verified form fields (Zod strips any extra/unmapped keys)
+    // Extract ONLY verified form & URL-bound content fields (Zod strips any extra/unmapped keys)
     const {
       userName,
       userEmail,
@@ -47,6 +64,8 @@ export async function POST(request) {
       timezone,
       accessType,
       comments,
+      contentID,
+      contentIdKey,
       startDate,
       endDate
     } = parsed.data;
@@ -66,6 +85,8 @@ export async function POST(request) {
           timezone,
           accessType,
           comments,
+          contentID,
+          contentIdKey,
           requestedDate,
           startDate,
           endDate
@@ -83,9 +104,9 @@ export async function POST(request) {
       ) {
         await prisma.$executeRaw`
           INSERT INTO requesteduserlist
-            (userName, userEmail, organizationName, countryName, timezone, accessType, comments, requestedDate, startDate, endDate, contentID, contentIdKey, userAccessKeys, otp, otpTime, status, adminComment)
+            (userName, userEmail, organizationName, countryName, timezone, accessType, comments, contentID, contentIdKey, requestedDate, startDate, endDate, userAccessKeys, otp, otpTime, status, adminComment)
           VALUES
-            (${userName}, ${userEmail}, ${organizationName}, ${countryName}, ${timezone}, ${accessType}, ${comments}, ${requestedDate}, ${startDate}, ${endDate}, '', '', '', '', '', 'Requested', '')
+            (${userName}, ${userEmail}, ${organizationName}, ${countryName}, ${timezone}, ${accessType}, ${comments}, ${contentID}, ${contentIdKey}, ${requestedDate}, ${startDate}, ${endDate}, '', '', '', 'Requested', '')
         `;
         const idRows = await prisma.$queryRaw`SELECT LAST_INSERT_ID() AS id`;
         insertedId = Number(idRows?.[0]?.id || 0);
@@ -98,6 +119,8 @@ export async function POST(request) {
       {
         success: true,
         id: insertedId,
+        contentID,
+        contentIdKey,
         requestedDate,
         message:
           "Your lab access request has been submitted successfully. Our team will review your request and get back to you within 24-48 hours."

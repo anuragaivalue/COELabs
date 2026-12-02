@@ -100,6 +100,7 @@ export async function GET(_request, context) {
     let record = await prisma.content.findFirst({
       where: { idKey: rawIdentifier },
       select: {
+        id: true,
         idKey: true,
         oem: true,
         oemImage: true,
@@ -113,7 +114,7 @@ export async function GET(_request, context) {
     // Optional fallback lookup by `content.oem` slug if an OEM name was passed in the URL
     if (!record) {
       const byOemRows = await prisma.$queryRaw`
-        SELECT idKey, oem, oemImage, head, headDetails, overView, supportContent
+        SELECT id, idKey, oem, oemImage, head, headDetails, overView, supportContent
         FROM content
         WHERE LOWER(oem) = LOWER(${rawIdentifier})
         ORDER BY id DESC
@@ -165,6 +166,7 @@ export async function GET(_request, context) {
       success: true,
       source: "database",
       solution: {
+        id: Number(record.id),
         idKey: String(record.idKey || "").trim(),
         oem: String(record.oem || "").trim(),
         oemImage: String(record.oemImage || "").trim(),

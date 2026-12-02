@@ -27,7 +27,8 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
-  Loader2
+  Loader2,
+  Layers
 } from "lucide-react";
 
 const INITIAL_FORM = {
@@ -39,12 +40,19 @@ const INITIAL_FORM = {
   startDate: "",
   endDate: "",
   accessType: "",
-  comments: ""
+  comments: "",
+  contentID: "",
+  contentIdKey: ""
 };
 
 function RequestAccessContent() {
   const [minDate, setMinDate] = useState("");
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [urlContentParams, setUrlContentParams] = useState({
+    contentID: "",
+    contentIdKey: ""
+  });
+  const [selectedSolution, setSelectedSolution] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -55,6 +63,25 @@ function RequestAccessContent() {
 
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
+      const cParam = (params.get("c") || params.get("contentID") || "").trim();
+      const contentKeyParam = (
+        params.get("contentKey") ||
+        params.get("contentIdKey") ||
+        ""
+      ).trim();
+
+      if (cParam || contentKeyParam) {
+        setUrlContentParams({
+          contentID: cParam,
+          contentIdKey: contentKeyParam
+        });
+        setFormData((prev) => ({
+          ...prev,
+          contentID: cParam,
+          contentIdKey: contentKeyParam
+        }));
+      }
+
       const stackParam = params.get("stack");
       const migrationParam = params.get("migration");
       const blueprintParam = params.get("blueprint");
@@ -80,6 +107,40 @@ function RequestAccessContent() {
         setFormData((prev) =>
           prev.comments ? prev : { ...prev, comments: prefillNote }
         );
+      }
+
+      // Fetch read-only solution metadata when contentKey is present to show a clean context badge
+      if (contentKeyParam) {
+        const controller = new AbortController();
+        fetch(`/api/marketplace/content/${encodeURIComponent(contentKeyParam)}`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data?.success && data?.solution) {
+              setSelectedSolution({
+                id: data.solution.id,
+                idKey: data.solution.idKey,
+                oem: data.solution.oem,
+                head: data.solution.head
+              });
+              // Backfill numeric contentID from DB if URL only supplied contentKey
+              if (!cParam && data.solution.id) {
+                const resolvedId = String(data.solution.id);
+                setUrlContentParams((prev) => ({ ...prev, contentID: resolvedId }));
+                setFormData((prev) =>
+                  prev.contentID ? prev : { ...prev, contentID: resolvedId }
+                );
+              }
+            }
+          })
+          .catch(() => {
+            // Non-blocking: form still submits with URL c & contentKey params
+          });
+
+        return () => controller.abort();
       }
     }
   }, []);
@@ -145,6 +206,8 @@ function RequestAccessContent() {
         accessType: clientValidation.data.accessType,
         startDate: clientValidation.data.startDate,
         endDate: clientValidation.data.endDate,
+        contentID: data.contentID || clientValidation.data.contentID || "",
+        contentIdKey: data.contentIdKey || clientValidation.data.contentIdKey || "",
         message: data.message
       });
     } catch {
@@ -157,11 +220,23 @@ function RequestAccessContent() {
   };
 
   const handleReset = () => {
-    setFormData(INITIAL_FORM);
+    setFormData({
+      ...INITIAL_FORM,
+      contentID: urlContentParams.contentID,
+      contentIdKey: urlContentParams.contentIdKey
+    });
     setFieldErrors({});
     setServerError("");
     setSubmittedRecord(null);
   };
+
+  const selectedSolutionLabel = selectedSolution
+    ? selectedSolution.head &&
+      selectedSolution.head.toLowerCase() !==
+        String(selectedSolution.oem || "").toLowerCase()
+      ? `${selectedSolution.oem} — ${selectedSolution.head}`
+      : selectedSolution.oem || selectedSolution.head
+    : "";
 
   const inputBaseClass =
     "w-full rounded-xl border bg-neutral-50/80 px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white dark:placeholder:text-neutral-500 dark:focus:bg-neutral-900 transition-colors";
@@ -228,6 +303,12 @@ function RequestAccessContent() {
                   </p>
 
                   <div className="mt-6 w-full max-w-md rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-neutral-800/60 p-4 text-left text-xs space-y-1.5 text-neutral-700 dark:text-neutral-300">
+                    {(selectedSolutionLabel || submittedRecord.contentID) && (
+                      <p>
+                        <span className="font-semibold text-neutral-900 dark:text-white">Solution:</span>{" "}
+                        {selectedSolutionLabel || `Lab ID #${submittedRecord.contentID}`}
+                      </p>
+                    )}
                     <p>
                       <span className="font-semibold text-neutral-900 dark:text-white">Email:</span>{" "}
                       {submittedRecord.userEmail}
@@ -263,6 +344,25 @@ function RequestAccessContent() {
                   <p className="mb-6 text-sm text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
                     Fill out the form below to request access to our lab environment. Our team will review your request and get back to you within 24-48 hours.
                   </p>
+
+                  {(selectedSolutionLabel || formData.contentID || formData.contentIdKey) && (
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-50/70 px-4 py-3 text-xs dark:border-amber-400/25 dark:bg-amber-500/10">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Layers className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <span className="font-semibold text-neutral-700 dark:text-neutral-300 shrink-0">
+                          Requesting Access For:
+                        </span>
+                        <span className="font-bold text-neutral-900 dark:text-white truncate">
+                          {selectedSolutionLabel || `Lab ID #${formData.contentID}`}
+                        </span>
+                      </div>
+                      {formData.contentID && (
+                        <span className="rounded-md bg-white/80 dark:bg-neutral-900/70 border border-amber-500/25 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                          ID #{formData.contentID}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   {serverError && (
                     <div
