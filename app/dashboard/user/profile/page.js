@@ -238,7 +238,11 @@ export default function UserProfilePage() {
             <span>Active Session</span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">
-            {profile?.provider === "microsoft" ? "Azure AD SSO" : "Google OAuth 2.0"}
+            {profile?.provider === "microsoft"
+              ? "Azure AD SSO"
+              : profile?.provider === "google"
+              ? "Google OAuth 2.0"
+              : (profile?.provider || "Direct SSO")}
           </span>
         </div>
       </div>

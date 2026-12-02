@@ -11,77 +11,73 @@ export async function POST(request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid handshake request parameters.",
+          message: "Invalid handshake verification parameters.",
           errors: result.error.flatten().fieldErrors
         },
         { status: 400 }
       );
     }
 
-    const { partnerId, handshakeKey } = result.data;
+    const { partnerId } = result.data;
+    const numericId = parseInt(partnerId, 10);
 
-    const handshake = await prisma.partnerHandshake.findFirst({
-      where: {
-        partnerId,
-        handshakeKey
-      },
-      include: {
-        partner: true
-      }
-    });
-
-    if (!handshake) {
+    if (isNaN(numericId)) {
       return NextResponse.json(
         {
           success: false,
-          message: "Handshake verification failed: No matching partner record found with provided credentials."
+          message: "Invalid partner ID format."
+        },
+        { status: 400 }
+      );
+    }
+
+    const partner = await prisma.partner.findUnique({
+      where: { id: numericId }
+    });
+
+    if (!partner) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Handshake verification failed: No matching partner record found with provided ID."
         },
         { status: 404 }
       );
     }
 
-    if (handshake.verifiedAt) {
+    if (partner.status === "verified") {
       return NextResponse.json(
         {
           success: true,
           verified: true,
           alreadyVerified: true,
-          verifiedAt: handshake.verifiedAt,
-          partnerId,
-          companyName: handshake.partner?.companyName,
-          partnerTier: handshake.partner?.partnerTier,
-          message: "Security handshake was previously verified and remains active."
+          partnerId: partner.id.toString(),
+          companyName: partner.companyName,
+          partnerTier: partner.tierInterest,
+          message: "Security handshake was previously verified and remains active in the partner registry."
         },
         { status: 200 }
       );
     }
 
-    const now = new Date();
-    await prisma.$transaction([
-      prisma.partnerHandshake.update({
-        where: { id: handshake.id },
-        data: { verifiedAt: now }
-      }),
-      prisma.partnerApplication.update({
-        where: { id: partnerId },
-        data: { status: "verified" }
-      })
-    ]);
+    const updated = await prisma.partner.update({
+      where: { id: numericId },
+      data: { status: "verified" }
+    });
 
     return NextResponse.json(
       {
         success: true,
         verified: true,
-        partnerId,
-        verifiedAt: now,
-        companyName: handshake.partner?.companyName,
-        partnerTier: handshake.partner?.partnerTier,
-        message: "Partner security handshake verified successfully."
+        partnerId: updated.id.toString(),
+        companyName: updated.companyName,
+        partnerTier: updated.tierInterest,
+        message: "Partner security handshake verified successfully in MySQL."
       },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error verifying partner handshake:", error);
+    console.error("Error verifying partner handshake in MySQL:", error);
     return NextResponse.json(
       {
         success: false,

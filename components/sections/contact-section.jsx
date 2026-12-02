@@ -479,7 +479,7 @@ export function ContactSection() {
             </div>
 
             <Link
-              href="/request-poc"
+              href="/request-access"
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-display text-xs sm:text-sm font-bold text-neutral-900 hover:bg-neutral-100 shadow-md transition-all shrink-0 cursor-pointer"
             >
               <span>Request Architecture Blueprint</span>

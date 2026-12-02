@@ -64,7 +64,40 @@
         "subsections": [
           {
             "title": "1.1 Stakeholder Identification",
-            "content": "Objective: Identify all technical stakeholders involved in the migration. Stakeholder Diagram: +--------------------+ | Executive Sponsors| | (CIO, CISO) | +----------+---------+ | v +----------+---------+ | Technical Project | | Manager | +----------+---------+ | v +-------------------+ | CyberArk | | Implementation | | Team | +----------+--------+ | v +-------------------+ | Infrastructure | | Team | +----------+--------+ | v +-------------------+ | Security | | Team | +----------+--------+ | v +-------------------+ | Application Teams | +-------------------+ Action Items: Create a detailed contact list with roles, responsibilities, and escalation paths. Establish regular technical meetings and communication channels (e.g., Slack, Microsoft Teams)."
+            "objective": "Identify all technical stakeholders involved in the migration.",
+            "stakeholderNodes": [
+              {
+                "step": 1,
+                "title": "Executive Sponsors",
+                "subtitle": "(CIO, CISO)"
+              },
+              {
+                "step": 2,
+                "title": "Technical Project Manager",
+                "subtitle": ""
+              },
+              {
+                "step": 3,
+                "title": "CyberArk Implementation Team",
+                "subtitle": ""
+              },
+              {
+                "step": 4,
+                "title": "Infrastructure Team",
+                "subtitle": ""
+              },
+              {
+                "step": 5,
+                "title": "Security Team",
+                "subtitle": ""
+              },
+              {
+                "step": 6,
+                "title": "Application Teams",
+                "subtitle": ""
+              }
+            ],
+            "actionItems": "Create a detailed contact list with roles, responsibilities, and escalation paths. Establish regular technical meetings and communication channels (e.g., Slack, Microsoft Teams)."
           },
           {
             "title": "1.2 Project Team Formation",
@@ -359,445 +392,405 @@
     "title": "IBM Qradar to Google Chronicle",
     "subtitle": "Complete Technical Implementation Reference & SIEM Modernization",
     "badge": "SIEM Migration Accelerator",
-    "htmlFile": "mig_chronicle.html",
-    "blocks": [
+    "version": "1.0.0",
+    "documentControl": {
+      "headers": [
+        "Version",
+        "Date",
+        "Author",
+        "Change Description"
+      ],
+      "rows": [
+        [
+          "1.0.0",
+          "2024-11-04",
+          "Security Engineering Team",
+          "Initial Release"
+        ]
+      ]
+    },
+    "documentStatus": [
       {
-        "type": "heading",
-        "text": "&nbsp;"
+        "label": "Status",
+        "value": "Approved"
       },
       {
-        "type": "heading",
-        "text": "Google Chronicle Migration Guide"
+        "label": "Classification",
+        "value": "Internal Technical Reference"
       },
       {
-        "type": "heading",
-        "text": "Complete Technical Implementation Reference - Version 1.0.0"
-      },
+        "label": "Review Cycle",
+        "value": "Quarterly"
+      }
+    ],
+    "revisionHistory": {
+      "headers": [
+        "Version",
+        "Date",
+        "Author",
+        "Changes"
+      ],
+      "rows": [
+        [
+          "0.1.0",
+          "2024-11-01",
+          "Security Engineering",
+          "Initial Draft"
+        ],
+        [
+          "0.2.0",
+          "2024-11-02",
+          "Security Engineering",
+          "Added Technical Sections"
+        ],
+        [
+          "1.0.0",
+          "2024-11-04",
+          "Security Engineering",
+          "Final Release"
+        ]
+      ]
+    },
+    "tableOfContents": {
+      "coreGuide": [
+        "1. Executive Summary",
+        "2. Introduction (2.1 Purpose, 2.2 Scope)",
+        "3. GCP and Chronicle Prerequisites (3.1 GCP Organization Setup, 3.1.1 Required Organization Policies)",
+        "6. Rule Migration Strategy (6.1 YARA-L Overview, 6.2 Rule Examples, 6.3 Rule Migration Framework)",
+        "7. Google Security Suite Integration (7.1 Siemplify SOAR, 7.2 Mandiant Threat Intelligence)",
+        "8. Operational Procedures and Testing (8.1 Testing Framework, 8.2 Validation, 8.3 Performance, 8.4 Cutover)"
+      ],
+      "appendices": [
+        "Appendix A: Configuration Templates (A.1 Chronicle Project Configuration)",
+        "Final Implementation Checklist (Pre-Migration, Migration Phase, Post-Migration)"
+      ]
+    },
+    "sections": [
       {
-        "type": "heading",
-        "text": "Document Control"
-      },
-      {
-        "type": "table",
-        "data": [
-          [
-            "Version",
-            "Date",
-            "Author",
-            "Change Description"
-          ],
-          [
-            "1.0.0",
-            "2024-11-04",
-            "Security Engineering Team",
-            "Initial Release"
-          ]
+        "id": "sec-1",
+        "part": "PART 1: FOUNDATION AND SETUP",
+        "title": "1. Executive Summary",
+        "intro": "This comprehensive technical guide provides detailed instructions for migrating from any existing SIEM solution to Google Chronicle. It serves as the authoritative reference for security engineers, focusing on technical specifications, configurations, and operational procedures required for a successful migration.",
+        "subsections": [
+          {
+            "title": "Key Objectives",
+            "objective": "Complete migration of existing SIEM functionality to Google Chronicle.",
+            "bullets": [
+              "Complete migration of existing SIEM functionality to Google Chronicle",
+              "Implementation of UDM-based log ingestion and normalization",
+              "Configuration of detection rules and alerts",
+              "Integration with Google's security ecosystem",
+              "Establishment of operational procedures and monitoring"
+            ]
+          },
+          {
+            "title": "Critical Success Factors",
+            "intro": "Success metrics across data integrity, operational continuity, and performance baselines:",
+            "code": {
+              "language": "yaml",
+              "title": "critical_success_factors.yaml",
+              "code": "success_factors:\n  data_integrity:\n    - \"Zero data loss during migration\"\n    - \"Complete historical data transfer\"\n    - \"Field mapping accuracy > 99.9%\"\n    \n  operational_continuity:\n    - \"Minimal detection gaps\"\n    - \"No critical alert disruption\"\n    - \"SOC workflow preservation\"\n    \n  performance_metrics:\n    - \"Query response time < 3 seconds\"\n    - \"Ingestion latency < 5 minutes\"\n    - \"Rule execution time < 60 seconds\" "
+            }
+          }
         ]
       },
       {
-        "type": "heading",
-        "text": "Document Status"
-      },
-      {
-        "type": "heading",
-        "text": "Status : Approved Classification : Internal Technical Reference Review Cycle : Quarterly"
-      },
-      {
-        "type": "heading",
-        "text": "Revision History"
-      },
-      {
-        "type": "table",
-        "data": [
-          [
-            "Version",
-            "Date",
-            "Author",
-            "Changes"
-          ],
-          [
-            "0.1.0",
-            "2024-11-01",
-            "Security Engineering",
-            "Initial Draft"
-          ],
-          [
-            "0.2.0",
-            "2024-11-02",
-            "Security Engineering",
-            "Added Technical Sections"
-          ],
-          [
-            "1.0.0",
-            "2024-11-04",
-            "Security Engineering",
-            "Final Release"
-          ]
+        "id": "sec-2",
+        "part": "PART 1: FOUNDATION AND SETUP",
+        "title": "2. Introduction",
+        "subsections": [
+          {
+            "title": "2.1 Purpose",
+            "intro": "This document provides security engineers with detailed technical guidance for:",
+            "bullets": [
+              "Planning and executing the Chronicle migration",
+              "Implementing data ingestion and normalization",
+              "Converting detection rules to YARA-L",
+              "Integrating with security tools",
+              "Validating the migration success"
+            ]
+          },
+          {
+            "title": "2.2 Scope",
+            "intro": "Defines in-scope technical tasks vs out-of-scope enterprise responsibilities:",
+            "code": {
+              "language": "yaml",
+              "title": "migration_scope.yaml",
+              "code": "in_scope:\n  - Chronicle instance deployment and configuration\n  - Data source migration and UDM implementation\n  - Rule conversion and validation\n  - Integration with security tools\n  - Operational procedures and monitoring\n  - Knowledge transfer and documentation\n\nout_of_scope:\n  - Hardware procurement\n  - Network infrastructure changes\n  - Security policy modifications\n  - End-user training"
+            }
+          }
         ]
       },
       {
-        "type": "heading",
-        "text": "Master Table of Contents"
-      },
-      {
-        "type": "heading",
-        "text": "Core Implementation Guide"
-      },
-      {
-        "type": "text",
-        "text": "Executive Summary Introduction GCP and Chronicle Prerequisites &nbsp; 3.1 GCP Organization Setup 3.2 Service Account Setup 3.3 Network Configuration Project Overview &nbsp; 4.1 Migration Phases and Timeline 4.2 Success Criteria Matrix 4.3 Risk Assessment Matrix UDM Implementation &nbsp; 5.1 UDM Architecture Overview 5.2 UDM Field Mapping Framework 5.3 Log Source Configuration 5.4 Data Transformation Pipeline 5.5 Chronicle Ingestion Configuration Rule Migration Strategy &nbsp; 6.1 YARA-L Overview and Best Practices 6.2 Rule Migration Examples 6.3 Rule Migration Framework 6.4 Chronicle Rule Management Google Security Suite Integration &nbsp; 7.1 Siemplify SOAR Integration 7.2 Mandiant Threat Intelligence Integration 7.3 Alert Correlation and Enrichment Operational Procedures and Testing &nbsp; 8.1 Testing Framework 8.2 Migration Validation 8.3 Operational Monitoring 8.4 Post-Migration Procedures"
-      },
-      {
-        "type": "heading",
-        "text": "Appendices"
-      },
-      {
-        "type": "heading",
-        "text": "A. Configuration Templates &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "B. UDM Mapping References &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "C. YARA-L Rule Library &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "D. Integration Configurations &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "E. Validation Checklists &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "F. Troubleshooting Guide &nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "G. Performance Tuning Guide"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "PART 1: FOUNDATION AND SETUP"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "1. Executive Summary"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "text",
-        "text": "This comprehensive technical guide provides detailed instructions for migrating from any existing SIEM solution to Google Chronicle. It serves as the authoritative reference for security engineers, focusing on technical specifications, configurations, and operational procedures required for a successful migration."
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "Key Objectives"
-      },
-      {
-        "type": "heading",
-        "text": "- Complete migration of existing SIEM functionality to Google Chronicle"
-      },
-      {
-        "type": "heading",
-        "text": "- Implementation of UDM-based log ingestion and normalization"
-      },
-      {
-        "type": "heading",
-        "text": "- Configuration of detection rules and alerts"
-      },
-      {
-        "type": "heading",
-        "text": "- Integration with Google&apos;s security ecosystem"
-      },
-      {
-        "type": "heading",
-        "text": "- Establishment of operational procedures and monitoring"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "Critical Success Factors"
-      },
-      {
-        "type": "heading",
-        "text": "success_factors:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;data_integrity:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Zero data loss during migration&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Complete historical data transfer&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Field mapping accuracy &gt; 99.9%&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; operational_continuity:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Minimal detection gaps&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;No critical alert disruption&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;SOC workflow preservation&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;performance_metrics:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Query response time &lt; 3 seconds&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Ingestion latency &lt; 5 minutes&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; - &quot;Rule execution time &lt; 60 seconds&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "2. Introduction"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "2.1 Purpose"
-      },
-      {
-        "type": "heading",
-        "text": "This document provides security engineers with detailed technical guidance for:"
-      },
-      {
-        "type": "heading",
-        "text": "- Planning and executing the Chronicle migration"
-      },
-      {
-        "type": "heading",
-        "text": "- Implementing data ingestion and normalization"
-      },
-      {
-        "type": "heading",
-        "text": "- Converting detection rules to YARA-L"
-      },
-      {
-        "type": "heading",
-        "text": "- Integrating with security tools"
-      },
-      {
-        "type": "heading",
-        "text": "- Validating the migration success"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "2.2 Scope"
-      },
-      {
-        "type": "heading",
-        "text": "in_scope:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Chronicle instance deployment and configuration"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Data source migration and UDM implementation"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Rule conversion and validation"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Integration with security tools"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Operational procedures and monitoring"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Knowledge transfer and documentation"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "out_of_scope:"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Hardware procurement"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Network infrastructure changes"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - Security policy modifications"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; - End-user training"
-      },
-      {
-        "type": "heading",
-        "text": "```"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "3. GCP and Chronicle Prerequisites"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "3.1 GCP Organization Setup"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "3.1.1 Required Organization Policies"
-      },
-      {
-        "type": "heading",
-        "text": "resource &quot;google_organization_policy&quot; &quot;security_policy&quot; {"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;org_id &nbsp; &nbsp; = &quot;your-org-id&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;constraint = &quot;security.restrictApiAccess&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;boolean_policy {"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; &nbsp;enforced = true"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; }"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "text",
-        "text": "resource &quot;google_organization_policy&quot; &quot;trusted_image_policy&quot; {"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;org_id &nbsp; &nbsp; = &quot;your-org-id&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;constraint = &quot;compute.trustedImageProjects&quot;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp;"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp;list_policy {"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; &nbsp;allow {"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; &nbsp; &nbsp;values = [&quot;projects/chronicle-public&quot;]"
-      },
-      {
-        "type": "heading",
-        "text": "&nbsp; &nbsp; }"
+        "id": "sec-3",
+        "part": "PART 1: FOUNDATION AND SETUP",
+        "title": "3. GCP and Chronicle Prerequisites",
+        "subsections": [
+          {
+            "title": "3.1 GCP Organization Setup - 3.1.1 Required Organization Policies",
+            "intro": "Baseline Terraform configuration to restrict API access and allow trusted Chronicle image repositories:",
+            "code": {
+              "language": "hcl",
+              "title": "org_policies.tf",
+              "code": "resource \"google_organization_policy\" \"security_policy\" {\n  org_id     = \"your-org-id\"\n  constraint = \"security.restrictApiAccess\"\n\n  boolean_policy {\n    enforced = true\n  }\n}\n\nresource \"google_organization_policy\" \"trusted_image_policy\" {\n  org_id     = \"your-org-id\"\n  constraint = \"compute.trustedImageProjects\"\n\n  list_policy {\n    allow {\n      values = [\"projects/chronicle-public\"]\n    }\n  }\n}"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-6",
+        "part": "PART 3: RULE MIGRATION AND DETECTION ENGINEERING",
+        "title": "6. Rule Migration Strategy",
+        "subsections": [
+          {
+            "title": "6.1 YARA-L Overview and Best Practices - 6.1.1 YARA-L Rule Structure",
+            "intro": "Standard rule components and naming convention taxonomy:",
+            "code": {
+              "language": "yaml",
+              "title": "yara_l_structure.yaml",
+              "code": "rule_structure:\n  components:\n    rule_header:\n      - rule_name: \"Unique identifier for the rule\"\n      - metadata: \"Rule information and classification\"\n    rule_body:\n      - events: \"Event matching criteria\"\n      - match: \"Temporal and quantity conditions\"\n      - condition: \"Boolean logic for alert generation\"\n\n  naming_convention:\n    format: \"<category>_<detection_type>_<specifics>\"\n    examples:\n      - \"auth_bruteforce_ssh\"\n      - \"process_chain_powershell_encoded\"\n      - \"network_beaconing_unusual_ports\" "
+            }
+          },
+          {
+            "title": "6.2 Rule Migration Examples - 6.2.1 Authentication Detection Rules",
+            "intro": "Sample YARA-L rule detecting multiple failed user logins over a 5-minute sliding window:",
+            "code": {
+              "language": "yara",
+              "title": "multiple_failed_logins.yaral",
+              "code": "# Failed Login Detection\nrule multiple_failed_logins {\n  meta:\n    author = \"Security Engineering\"\n    description = \"Detects multiple failed login attempts\"\n    severity = \"MEDIUM\"\n    mitre_attack = \"T1110\"\n\n  events:\n    $failed_login.metadata.event_type = \"USER_LOGIN_FAILED\"\n    $failed_login.principal.ip = $src_ip\n    $failed_login.target.user.userid = $username\n\n  match:\n    $failed_login over 5m\n\n  condition:\n    #failed_login > 5\n}"
+            }
+          },
+          {
+            "title": "6.2.2 Process Chain Detection",
+            "intro": "Sample YARA-L rule detecting command-line shells spawning suspicious encoded child processes within 30 seconds:",
+            "code": {
+              "language": "yara",
+              "title": "suspicious_process_chain.yaral",
+              "code": "# Suspicious Process Chain Detection\nrule suspicious_process_chain {\n  meta:\n    author = \"Security Engineering\"\n    description = \"Detects suspicious process execution patterns\"\n    severity = \"HIGH\"\n    mitre_attack = [\"T1059\", \"T1064\"]\n\n  events:\n    $cmd.metadata.event_type = \"PROCESS_LAUNCH\"\n    $cmd.target.process.name = /cmd\\.exe|powershell\\.exe/i\n\n    $child.metadata.event_type = \"PROCESS_LAUNCH\"\n    $child.principal.process.parent_id = $cmd.target.process.pid\n    $child.target.process.command_line = /encode|bypass|hidden|downloadstring/i\n\n  match:\n    $child after $cmd within 30s\n\n  condition:\n    $cmd and $child\n}"
+            }
+          },
+          {
+            "title": "6.3 Rule Migration Framework - 6.3.1 Rule Conversion Pipeline Implementation",
+            "intro": "Automated Python migration pipeline to retrieve, convert, validate, and deploy rules to Chronicle:",
+            "code": {
+              "language": "python",
+              "title": "rule_migration_pipeline.py",
+              "code": "class RuleMigrationPipeline:\n    def __init__(self, source_siem, chronicle_client):\n        self.source_siem = source_siem\n        self.chronicle = chronicle_client\n        self.converter = YaraLConverter()\n        self.validator = RuleValidator()\n\n    async def migrate_rules(self):\n        \"\"\"Execute rule migration process\"\"\"\n        migration_stats = {\n            \"total_rules\": 0,\n            \"successful\": 0,\n            \"failed\": 0,\n            \"validation_errors\": []\n        }\n\n        try:\n            # Get existing rules\n            source_rules = await self.source_siem.get_all_rules()\n            migration_stats[\"total_rules\"] = len(source_rules)\n\n            for rule in source_rules:\n                try:\n                    # Convert to YARA-L\n                    yara_rule = self.converter.convert_rule(rule)\n\n                    # Validate rule\n                    validation = self.validator.validate_rule(yara_rule)\n                    if not validation[\"valid\"]:\n                        raise ValueError(f\"Validation failed: {validation['errors']}\")\n\n                    # Deploy to Chronicle\n                    await self.chronicle.deploy_rule(yara_rule)\n                    migration_stats[\"successful\"] += 1\n\n                except Exception as e:\n                    migration_stats[\"failed\"] += 1\n                    migration_stats[\"validation_errors\"].append({\n                        \"rule_id\": rule.get(\"id\"),\n                        \"error\": str(e)\n                    })\n\n            return migration_stats\n\n        except Exception as e:\n            logging.error(f\"Rule migration failed: {str(e)}\")\n            raise"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-7",
+        "part": "PART 4: SECURITY SUITE INTEGRATION",
+        "title": "7. Google Security Suite Integration",
+        "subsections": [
+          {
+            "title": "7.1 Siemplify SOAR Integration - 7.1.1 Integration Architecture",
+            "intro": "Python integration driver configuring bidirectional sync with Siemplify SOAR:",
+            "code": {
+              "language": "python",
+              "title": "siemplify_integration.py",
+              "code": "class SiemplifyIntegration:\n    def __init__(self, config):\n        self.config = config\n        self.chronicle = ChronicleClient(config[\"chronicle\"])\n        self.siemplify = SiemplifyClient(config[\"siemplify\"])\n\n    def setup_integration(self):\n        \"\"\"Configure Siemplify integration\"\"\"\n        integration_config = {\n            \"name\": \"Chronicle Integration\",\n            \"type\": \"CHRONICLE\",\n            \"enabled\": True,\n            \"configuration\": {\n                \"api_key\": self.config[\"chronicle\"][\"api_key\"],\n                \"region\": self.config[\"chronicle\"][\"region\"],\n                \"alert_sync_interval\": 300\n            },\n            \"mappings\": self._get_field_mappings(),\n            \"playbooks\": self._get_playbook_config()\n        }\n        return self.siemplify.create_integration(integration_config)"
+            }
+          },
+          {
+            "title": "7.1.2 Automated Response Playbooks",
+            "intro": "Playbook generator establishing alert context gathering, Mandiant threat lookup, and risk calculation:",
+            "code": {
+              "language": "python",
+              "title": "chronicle_playbooks.py",
+              "code": "class ChroniclePlaybooks:\n    def __init__(self):\n        self.playbook_templates = self._load_templates()\n\n    def generate_incident_playbook(self):\n        \"\"\"Generate incident response playbook\"\"\"\n        return {\n            \"name\": \"Chronicle Incident Investigation\",\n            \"description\": \"Automated investigation of Chronicle alerts\",\n            \"triggers\": [\"CHRONICLE_ALERT\"],\n            \"steps\": [\n                {\n                    \"name\": \"Gather Context\",\n                    \"action\": \"chronicle.get_user_context\",\n                    \"parameters\": {\n                        \"timeframe\": \"24h\"\n                    }\n                },\n                {\n                    \"name\": \"Threat Intel Lookup\",\n                    \"action\": \"mandiant.get_intel\",\n                    \"parameters\": {\n                        \"intel_types\": [\"ip\", \"domain\", \"hash\"]\n                    }\n                },\n                {\n                    \"name\": \"Risk Assessment\",\n                    \"action\": \"risk_calculator\",\n                    \"inputs\": {\n                        \"asset_criticality\": \"$.target.asset.criticality\",\n                        \"threat_score\": \"$.threatIntel.score\"\n                    }\n                }\n            ]\n        }"
+            }
+          },
+          {
+            "title": "7.2 Mandiant Threat Intelligence Integration - 7.2.1 Intelligence Feed Configuration",
+            "intro": "Feed configuration pipeline syncing malware, threat actor, vulnerability, and campaign telemetry:",
+            "code": {
+              "language": "python",
+              "title": "mandiant_integration.py",
+              "code": "class MandiantIntegration:\n    def __init__(self, config):\n        self.config = config\n        self.client = self._initialize_client()\n\n    def configure_intel_feed(self):\n        \"\"\"Configure Mandiant intelligence feed\"\"\"\n        feed_config = {\n            \"name\": \"Mandiant Intelligence\",\n            \"feed_type\": \"THREAT_INTEL\",\n            \"parameters\": {\n                \"api_key\": self.config[\"mandiant\"][\"api_key\"],\n                \"intelligence_types\": [\n                    \"malware\",\n                    \"threat_actors\",\n                    \"vulnerabilities\",\n                    \"campaigns\"\n                ],\n                \"minimum_confidence\": \"HIGH\",\n                \"update_interval\": \"1h\"\n            },\n            \"mapping\": self._get_intel_mapping()\n        }\n        return self.client.create_feed(feed_config)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-8",
+        "part": "PART 5: OPERATIONS, TESTING, AND VALIDATION",
+        "title": "8. Operational Procedures and Testing",
+        "subsections": [
+          {
+            "title": "8.1 Testing Framework Implementation - 8.1.1 Test Environment Setup",
+            "intro": "Automated deployment of isolated test environments with dedicated service accounts and VPCs:",
+            "code": {
+              "language": "python",
+              "title": "test_environment_setup.py",
+              "code": "class ChronicleTestEnvironment:\n    def __init__(self, project_id):\n        self.project_id = project_id\n        self.test_data = self._load_test_data()\n\n    def setup_test_environment(self):\n        \"\"\"Setup isolated test environment\"\"\"\n        env_config = {\n            \"project\": {\n                \"name\": f\"{self.project_id}-test\",\n                \"region\": \"us-central1\",\n                \"labels\": {\n                    \"environment\": \"test\",\n                    \"purpose\": \"migration-validation\"\n                }\n            },\n            \"service_accounts\": [\n                {\n                    \"name\": \"chronicle-test-sa\",\n                    \"roles\": [\"roles/chronicle.admin\"]\n                }\n            ],\n            \"networking\": {\n                \"vpc\": \"chronicle-test-vpc\",\n                \"subnets\": [\"test-subnet-1\"]\n            }\n        }\n        return self._deploy_test_environment(env_config)"
+            }
+          },
+          {
+            "title": "8.2 Validation Framework - 8.2.1 Data Validation Pipeline",
+            "intro": "Comprehensive validation pipeline verifying log sources, rule detection, and performance benchmarks:",
+            "code": {
+              "language": "python",
+              "title": "chronicle_validation.py",
+              "code": "class ChronicleValidation:\n    def __init__(self, chronicle_client, source_siem):\n        self.chronicle = chronicle_client\n        self.source_siem = source_siem\n\n    async def validate_migration(self):\n        \"\"\"Execute comprehensive validation\"\"\"\n        validation_results = {\n            \"data_ingestion\": await self._validate_data_ingestion(),\n            \"rule_detection\": await self._validate_rule_detection(),\n            \"performance\": await self._validate_performance(),\n            \"integration\": await self._validate_integrations()\n        }\n        return self._generate_validation_report(validation_results)\n\n    async def _validate_data_ingestion(self):\n        \"\"\"Validate data ingestion completeness\"\"\"\n        validation = {\n            \"sources_validated\": 0,\n            \"successful_sources\": 0,\n            \"failed_sources\": 0,\n            \"metrics\": []\n        }\n\n        sources = await self.chronicle.list_data_sources()\n        for source in sources:\n            metrics = await self._validate_source(source)\n            validation[\"metrics\"].append(metrics)\n            validation[\"sources_validated\"] += 1\n\n            if metrics[\"success\"]:\n                validation[\"successful_sources\"] += 1\n            else:\n                validation[\"failed_sources\"] += 1\n\n        return validation"
+            }
+          },
+          {
+            "title": "8.3 Performance Testing Framework - 8.3.1 Load Testing Implementation",
+            "intro": "Load testing runner exercising 1k to 10k EPS workloads and multi-tier query latencies:",
+            "code": {
+              "language": "python",
+              "title": "chronicle_load_testing.py",
+              "code": "class ChronicleLoadTesting:\n    def __init__(self, config):\n        self.config = config\n        self.metrics_collector = MetricsCollector()\n\n    async def execute_load_test(self):\n        \"\"\"Execute comprehensive load testing\"\"\"\n        test_scenarios = {\n            \"data_ingestion\": {\n                \"duration\": \"1h\",\n                \"events_per_second\": [1000, 5000, 10000],\n                \"concurrent_sources\": [10, 50, 100]\n            },\n            \"query_performance\": {\n                \"timeframes\": [\"1h\", \"24h\", \"7d\"],\n                \"concurrent_users\": [5, 20, 50],\n                \"query_complexity\": [\"simple\", \"medium\", \"complex\"]\n            }\n        }\n\n        results = {}\n        for scenario, config in test_scenarios.items():\n            results[scenario] = await self._run_scenario(scenario, config)\n\n        return self._analyze_results(results)"
+            }
+          },
+          {
+            "title": "8.4 Migration Cutover Procedures - 8.4.1 Cutover Implementation",
+            "intro": "3-stage cutover controller with pre-cutover validation, log redirection, and automated rollback execution:",
+            "code": {
+              "language": "python",
+              "title": "chronicle_cutover.py",
+              "code": "class ChronicleCutover:\n    def __init__(self, source_siem, chronicle_client):\n        self.source = source_siem\n        self.chronicle = chronicle_client\n\n    async def execute_cutover(self):\n        \"\"\"Execute phased cutover process\"\"\"\n        cutover_phases = [\n            {\n                \"name\": \"Pre-Cutover Validation\",\n                \"tasks\": [\n                    self._validate_data_completeness,\n                    self._validate_rule_coverage,\n                    self._validate_integration_status\n                ]\n            },\n            {\n                \"name\": \"Production Cutover\",\n                \"tasks\": [\n                    self._redirect_log_sources,\n                    self._enable_chronicle_alerting,\n                    self._verify_data_flow\n                ]\n            },\n            {\n                \"name\": \"Post-Cutover Validation\",\n                \"tasks\": [\n                    self._verify_alert_generation,\n                    self._verify_integration_functionality,\n                    self._verify_performance_metrics\n                ]\n            }\n        ]\n\n        results = []\n        for phase in cutover_phases:\n            phase_result = await self._execute_phase(phase)\n            results.append(phase_result)\n\n            if not phase_result[\"success\"]:\n                return await self._initiate_rollback(results)\n\n        return self._generate_cutover_report(results)"
+            }
+          }
+        ]
+      },
+      {
+        "id": "sec-appendices",
+        "part": "APPENDICES",
+        "title": "Appendix A: Configuration Templates",
+        "subsections": [
+          {
+            "title": "A.1 Chronicle Project Configuration",
+            "intro": "Terraform configuration for the target Chronicle GCP project instance:",
+            "code": {
+              "language": "hcl",
+              "title": "chronicle_project.tf",
+              "code": "# main.tf\nprovider \"google\" {\n  project = var.project_id\n  region  = var.region\n}\n\nresource \"google_project\" \"chronicle\" {\n  name            = \"chronicle-${var.environment}\"\n  project_id      = var.project_id\n  folder_id       = var.folder_id\n  billing_account = var.billing_account\n\n  labels = {\n    environment = var.environment\n    product     = \"chronicle\"\n  }\n}"
+            }
+          }
+        ],
+        "footerNote": "[Previous Appendices B through G content remains as shown on reference architecture]"
+      },
+      {
+        "id": "sec-checklist",
+        "part": "APPENDICES",
+        "title": "Final Implementation Checklist",
+        "subsections": [
+          {
+            "title": "Pre-Migration Phase",
+            "checklistGroups": [
+              {
+                "category": "Planning",
+                "items": [
+                  "Complete data source inventory",
+                  "Document current use cases",
+                  "Establish success criteria",
+                  "Define migration timeline"
+                ]
+              },
+              {
+                "category": "Infrastructure",
+                "items": [
+                  "Configure GCP environment",
+                  "Setup Chronicle instance",
+                  "Establish network connectivity",
+                  "Configure service accounts"
+                ]
+              },
+              {
+                "category": "Validation",
+                "items": [
+                  "Test data ingestion",
+                  "Validate UDM mapping",
+                  "Verify rule conversion",
+                  "Test integrations"
+                ]
+              }
+            ],
+            "code": {
+              "language": "yaml",
+              "title": "pre_migration_checklist.yaml",
+              "code": "pre_migration:\n  planning:\n    - Complete data source inventory\n    - Document current use cases\n    - Establish success criteria\n    - Define migration timeline\n\n  infrastructure:\n    - Configure GCP environment\n    - Setup Chronicle instance\n    - Establish network connectivity\n    - Configure service accounts\n\n  validation:\n    - Test data ingestion\n    - Validate UDM mapping\n    - Verify rule conversion\n    - Test integrations"
+            }
+          },
+          {
+            "title": "Migration Phase",
+            "checklistGroups": [
+              {
+                "category": "Data Migration",
+                "items": [
+                  "Deploy log forwarders",
+                  "Enable data ingestion",
+                  "Monitor data flow",
+                  "Validate completeness"
+                ]
+              },
+              {
+                "category": "Rule Migration",
+                "items": [
+                  "Convert detection rules",
+                  "Test rule effectiveness",
+                  "Tune alert thresholds",
+                  "Document false positives"
+                ]
+              },
+              {
+                "category": "Integration Setup",
+                "items": [
+                  "Configure Siemplify SOAR",
+                  "Setup Mandiant Intel",
+                  "Test playbook execution",
+                  "Verify response actions"
+                ]
+              }
+            ],
+            "code": {
+              "language": "yaml",
+              "title": "migration_phase_checklist.yaml",
+              "code": "migration_execution:\n  data_migration:\n    - Deploy log forwarders\n    - Enable data ingestion\n    - Monitor data flow\n    - Validate completeness\n\n  rule_migration:\n    - Convert detection rules\n    - Test rule effectiveness\n    - Tune alert thresholds\n    - Document false positives\n\n  integration_setup:\n    - Configure Siemplify SOAR\n    - Setup Mandiant Intel\n    - Test playbook execution\n    - Verify response actions"
+            }
+          },
+          {
+            "title": "Post-Migration Phase",
+            "checklistGroups": [
+              {
+                "category": "Validation",
+                "items": [
+                  "Verify data completeness",
+                  "Confirm rule coverage",
+                  "Test integration functionality",
+                  "Measure performance metrics"
+                ]
+              },
+              {
+                "category": "Documentation",
+                "items": [
+                  "Update runbooks",
+                  "Document configurations",
+                  "Create troubleshooting guides",
+                  "Transfer knowledge"
+                ]
+              },
+              {
+                "category": "Monitoring",
+                "items": [
+                  "Setup health checks",
+                  "Configure alerts",
+                  "Establish baselines",
+                  "Monitor performance"
+                ]
+              }
+            ],
+            "code": {
+              "language": "yaml",
+              "title": "post_migration_checklist.yaml",
+              "code": "post_migration:\n  validation:\n    - Verify data completeness\n    - Confirm rule coverage\n    - Test integration functionality\n    - Measure performance metrics\n\n  documentation:\n    - Update runbooks\n    - Document configurations\n    - Create troubleshooting guides\n    - Transfer knowledge\n\n  monitoring:\n    - Setup health checks\n    - Configure alerts\n    - Establish baselines\n    - Monitor performance"
+            }
+          }
+        ]
       }
     ]
   },

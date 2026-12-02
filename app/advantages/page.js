@@ -109,7 +109,7 @@ export default function AdvantagesPage() {
                       {/* CTA Link */}
                       <div className="mt-8 pt-6 border-t border-neutral-100 dark:border-white/5 flex items-center gap-4">
                         <Link
-                          href="/request-poc"
+                          href="/request-access"
                           className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-sm transition-all"
                         >
                           <span>Request Architecture Blueprint</span>

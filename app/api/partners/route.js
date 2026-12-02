@@ -19,49 +19,97 @@ export async function POST(request) {
       );
     }
 
-    const { companyName, partnerTier, contactName, workEmail, phone, region } = result.data;
+    const data = result.data;
+    const companyName = data.companyName.trim();
+    const contactPerson = (data.contactPerson || data.contactName).trim();
+    const email = (data.email || data.workEmail).trim().toLowerCase();
+    const phone = data.phone && data.phone.trim() ? data.phone.trim() : null;
+    const partnerType = data.partnerType && data.partnerType.trim() ? data.partnerType.trim() : "Reseller";
+    const businessDomain = (data.businessDomain || data.region || "Regional").trim();
+    const tierInterest = (data.tierInterest || data.partnerTier || "Silver").trim();
+    const message = data.message && data.message.trim() ? data.message.trim() : null;
 
-    // Generate a secure, deterministic verification handshake key
-    const rawKey = crypto.randomBytes(12).toString("hex").toUpperCase();
-    const handshakeKey = `IV-COE-${rawKey.slice(0, 4)}-${rawKey.slice(4, 8)}-${rawKey.slice(8, 12)}`;
+    // Check for duplicate registration by unique email in MySQL
+    const existing = await prisma.partner.findUnique({
+      where: { email }
+    });
 
-    // Create partner application and associated handshake record in a single operation
-    const application = await prisma.partnerApplication.create({
+    if (existing) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A partner application with this work email address has already been registered.",
+          errors: {
+            workEmail: ["This work email address is already associated with an existing partner application."]
+          }
+        },
+        { status: 409 }
+      );
+    }
+
+    // Insert record into live MySQL partners table
+    const partner = await prisma.partner.create({
       data: {
         companyName,
-        partnerTier: partnerTier || "standard",
-        contactName,
-        workEmail,
-        phone: phone || null,
-        region: region || null,
-        status: "pending",
-        handshakes: {
-          create: {
-            handshakeKey
-          }
-        }
-      },
-      include: {
-        handshakes: true
+        contactPerson,
+        email,
+        phone,
+        partnerType,
+        businessDomain,
+        tierInterest,
+        message,
+        status: "pending"
       }
     });
+
+    // Generate deterministic application handshake key for regional confirmation
+    const rawKey = crypto.randomBytes(6).toString("hex").toUpperCase();
+    const handshakeKey = `IV-COE-${partner.id}-${rawKey.slice(0, 4)}-${rawKey.slice(4, 8)}`;
 
     return NextResponse.json(
       {
         success: true,
-        id: application.id,
+        id: partner.id.toString(),
         handshakeKey,
-        partnerTier: application.partnerTier,
-        message: "Partner registration application submitted successfully. Keep your handshake verification key secure."
+        companyName: partner.companyName,
+        partnerTier: partner.tierInterest,
+        message: "Partner registration application submitted successfully."
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating partner application:", error);
+    console.error("Error creating partner application in MySQL:", error);
+
+    // Handle Prisma unique constraint violation (P2002) cleanly
+    if (error?.code === "P2002") {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "A partner application with this work email already exists.",
+          errors: {
+            workEmail: ["This work email address is already registered."]
+          }
+        },
+        { status: 409 }
+      );
+    }
+
+    // Differentiate DB connection errors without leaking credentials
+    const isDbError =
+      error?.code === "P1001" ||
+      error?.code === "P1017" ||
+      error?.name === "PrismaClientInitializationError" ||
+      error?.message?.includes("Can't connect to MySQL server") ||
+      error?.message?.includes("ECONNREFUSED");
+
+    const userMessage = isDbError
+      ? "Database server is currently unavailable. Please verify MySQL service is running in XAMPP and try again."
+      : "An internal server error occurred while registering the partner. Please try again later.";
+
     return NextResponse.json(
       {
         success: false,
-        message: "An internal server error occurred while registering the partner. Please try again later."
+        message: userMessage
       },
       { status: 500 }
     );

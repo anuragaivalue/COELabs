@@ -91,7 +91,7 @@ export function StacksExplorer() {
             iValue Stacks
           </h2>
           <p className="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-sans">
-            Explore 34 enterprise-ready solution stacks addressing <span className="highlight">cybersecurity, cloud infrastructure, and compliance</span>.
+            Explore 34 enterprise-ready solution stacks addressing <span className="highlight">Cybersecurity, Cloud Infrastructure, And Compliance.</span>
           </p>
         </div>
 

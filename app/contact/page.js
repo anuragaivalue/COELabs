@@ -17,6 +17,12 @@ import {
   Globe
 } from "lucide-react";
 
+const BANGALORE_OFFICE_MAP_EMBED_URL =
+  "https://www.google.com/maps?q=iValue+Infosolutions+Ltd.,+HSR+Layout,+Bengaluru&ll=12.9125567,77.6444904&z=17&hl=en&output=embed";
+
+const BANGALORE_OFFICE_MAP_LINK =
+  "https://www.google.com/maps/search/?api=1&query=iValue+Infosolutions+Ltd.,+HSR+Layout,+Bengaluru";
+
 const INTEREST_AREAS = [
   "Executive Architecture Briefing",
   "Live Lab Blueprint Validation",
@@ -140,98 +146,9 @@ export default function ContactPage() {
             </p>
           </div>
 
-          {/* Contact Details & Form Grid */}
+          {/* Contact Details & Form Grid (Form on Left, Locations & Map on Right) */}
           <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
-            {/* Left Column: Office Locations & Channels */}
-            <div className="lg:col-span-5 space-y-6">
-              {/* India HQ */}
-              <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
-                <div className="flex items-start gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
-                    <MapPin className="size-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-sm font-bold text-neutral-900 dark:text-white">
-                      India Global Headquarters
-                    </h3>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
-                      No. 903/1/1, 19th Main Road, 4th Sector, H.S.R. Layout, Bangalore - 560102, Karnataka, India
-                    </p>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Singapore Regional Office */}
-              <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
-                <div className="flex items-start gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
-                    <Globe className="size-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-sm font-bold text-neutral-900 dark:text-white">
-                      Singapore Regional Office
-                    </h3>
-                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
-                      No. 31, Cantonment Road, Singapore - 089747
-                    </p>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Email & Phone Cards */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
-                      <Mail className="size-4" />
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-neutral-400">Email Us</div>
-                      <a href="mailto:info@ivalue.co.in" className="text-xs font-semibold text-neutral-900 dark:text-white hover:underline truncate block">
-                        info@ivalue.co.in
-                      </a>
-                    </div>
-                  </div>
-                </Card>
-
-                <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
-                      <Phone className="size-4" />
-                    </div>
-                    <div>
-                      <div className="text-[10px] font-bold uppercase text-neutral-400">Call Us</div>
-                      <a href="tel:+919535999473" className="text-xs font-semibold text-neutral-900 dark:text-white hover:underline truncate block">
-                        +91 95359 99473
-                      </a>
-                    </div>
-                  </div>
-                </Card>
-              </div>
-
-              {/* Embedded Google Map */}
-              <Card className="overflow-hidden p-0 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
-                <div className="p-4 border-b border-neutral-100 dark:border-white/5">
-                  <h4 className="font-display text-xs font-bold text-neutral-900 dark:text-white">
-                    Bangalore CoE Live Lab Location
-                  </h4>
-                </div>
-                <div className="h-64 w-full">
-                  <iframe
-                    title="iValue Global Headquarters Map"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.752329381744!2d77.63972237494444!3d12.923643987387343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14878a8731ad%3A0xe4a1985eeea493b8!2siValue%20InfoSolutions%20Pvt.%20Ltd.!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    allowFullScreen=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-              </Card>
-            </div>
-
-            {/* Right Column: Executive Briefing & Architecture Inquiry Form */}
+            {/* Left Column: Executive Briefing & Architecture Inquiry Form */}
             <div className="lg:col-span-7">
               <Card className="p-6 sm:p-10 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/90 backdrop-blur-md shadow-lg">
                 {successTicket ? (
@@ -464,6 +381,107 @@ export default function ContactPage() {
                     </div>
                   </form>
                 )}
+              </Card>
+            </div>
+
+            {/* Right Column: Office Locations, Channels & Pinned Map */}
+            <div className="lg:col-span-5 space-y-6">
+              {/* India HQ */}
+              <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                    <MapPin className="size-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-sm font-bold text-neutral-900 dark:text-white">
+                      India Global Headquarters
+                    </h3>
+                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
+                      No. 903/1/1, 19th Main Road, 4th Sector, H.S.R. Layout, Bangalore - 560102, Karnataka, India
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Singapore Regional Office */}
+              <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                    <Globe className="size-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-sm font-bold text-neutral-900 dark:text-white">
+                      Singapore Regional Office
+                    </h3>
+                    <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
+                      No. 31, Cantonment Road, Singapore - 089747
+                    </p>
+                  </div>
+                </div>
+              </Card>
+
+              {/* Email & Phone Cards */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                      <Mail className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase text-neutral-400">Email Us</div>
+                      <a href="mailto:info@ivalue.co.in" className="text-xs font-semibold text-neutral-900 dark:text-white hover:underline truncate block">
+                        info@ivalue.co.in
+                      </a>
+                    </div>
+                  </div>
+                </Card>
+
+                <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                      <Phone className="size-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase text-neutral-400">Call Us</div>
+                      <a href="tel:+919535999473" className="text-xs font-semibold text-neutral-900 dark:text-white hover:underline truncate block">
+                        +91 95359 99473
+                      </a>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+
+              {/* Embedded Google Map pinned & centered on iValue Infosolutions Ltd. */}
+              <Card className="overflow-hidden p-0 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
+                <div className="p-4 border-b border-neutral-100 dark:border-white/5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <MapPin className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400" />
+                    <h4 className="font-display text-xs font-bold text-neutral-900 dark:text-white truncate">
+                      iValue Infosolutions Ltd.
+                    </h4>
+                  </div>
+                  <a
+                    href={BANGALORE_OFFICE_MAP_LINK}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 hover:underline shrink-0"
+                  >
+                    Open Map
+                  </a>
+                </div>
+                <div className="h-64 w-full">
+                  <iframe
+                    title="iValue Infosolutions Ltd. — Bengaluru Map"
+                    aria-label="Google Map pinned and centered on iValue Infosolutions Ltd., Bengaluru"
+                    src={BANGALORE_OFFICE_MAP_EMBED_URL}
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    allowFullScreen=""
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                </div>
               </Card>
             </div>
           </div>

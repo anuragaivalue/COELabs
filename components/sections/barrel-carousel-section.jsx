@@ -22,8 +22,24 @@ import { MARKETPLACE_OEMS, TOTAL_AUDITED_PRODUCTS, TOTAL_AUDITED_OEMS } from "@/
    CONFIG — clearly named top-level constants for easy manual editing
    ============================================================ */
 
-// Where a click on a card goes
+// Where a click on a card goes (fallback route when no OEM name/link exists)
 const MARKETPLACE_HREF = "/portal/marketplace";
+const OEM_API_ENDPOINT = "/api/oems";
+const OEM_API_TIMEOUT_MS = 6000;
+
+function getPartnerSolutionsHref(oem) {
+  if (oem?.href && oem.href !== "#") return oem.href;
+  const name = String(oem?.name || "").trim();
+  if (!name) return MARKETPLACE_HREF;
+  return `${MARKETPLACE_HREF}?partner=${encodeURIComponent(name)}#oem-partners`;
+}
+
+function getSolutionStacksHref(oem) {
+  if (oem?.stacksHref && oem.stacksHref !== "#") return oem.stacksHref;
+  const name = String(oem?.name || "").trim();
+  if (!name) return `${MARKETPLACE_HREF}#solutions-stack`;
+  return `${MARKETPLACE_HREF}?oem=${encodeURIComponent(name)}#solutions-stack`;
+}
 
 // Continuous glide speed in degrees per second (increased for smooth, dynamic motion)
 const AUTO_ROTATE_DEG_PER_SEC = 2.0;
@@ -93,12 +109,25 @@ function ringDistance(a, b, total) {
    Logo Badge (clean high-contrast tile for light & dark mode)
    ============================================================ */
 
-function OemLogo({ oem }) {
-  const [failed, setFailed] = useState(false);
+function OemLogo({ oem, imgClassName = "max-h-11 sm:max-h-12 w-auto max-w-[135px] object-contain transition-transform duration-300 group-hover:scale-105", fallbackNode = null }) {
+  const candidates = [
+    ...(oem?.logo ? [oem.logo] : []),
+    ...(Array.isArray(oem?.fallbackLogos) ? oem.fallbackLogos : [])
+  ].filter(Boolean);
 
-  if (failed || !oem.logo) {
+  const candidateKey = candidates.join("|");
+  const [srcIndex, setSrcIndex] = useState(0);
+
+  useEffect(() => {
+    setSrcIndex(0);
+  }, [candidateKey]);
+
+  const currentSrc = candidates[srcIndex];
+
+  if (!currentSrc) {
+    if (fallbackNode) return fallbackNode;
     return (
-      <span className="font-display text-lg sm:text-xl font-extrabold text-neutral-800 dark:text-neutral-200">
+      <span className="font-display text-sm sm:text-base font-extrabold text-neutral-800 dark:text-neutral-900 text-center leading-tight line-clamp-2">
         {oem.name}
       </span>
     );
@@ -107,33 +136,41 @@ function OemLogo({ oem }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={oem.logo}
+      src={currentSrc}
       alt={`${oem.name} logo`}
       loading="lazy"
       draggable={false}
-      onError={() => setFailed(true)}
-      className="max-h-12 sm:max-h-14 max-w-[130px] object-contain transition-transform duration-300 group-hover:scale-105"
+      onError={() => setSrcIndex((idx) => idx + 1)}
+      className={imgClassName}
     />
   );
 }
 
 /* ============================================================
-   Individual Card: [ 1. Logo ]  [ 2. OEM Name ]  [ 3. Products ]
+   Individual Card: [ 1. Logo ]  [ 2. OEM Name ]  [ 3. Hover Section ]
    Theme: Warm Off-White in Light Mode (#FAF8F5) with Gold/Amber Accents
    ============================================================ */
 
-function SelectionCard({ oem, isFront, onCardClick, onProductsEnter, onProductsLeave }) {
+function SelectionCard({
+  oem,
+  isFront,
+  onCardClick,
+  onHoverSectionClick,
+  onProductsEnter,
+  onProductsLeave
+}) {
   const cardRef = useRef(null);
+  const productCount = Array.isArray(oem.products) ? oem.products.length : 0;
 
   return (
     <div
       ref={cardRef}
       role="link"
       tabIndex={0}
-      aria-label={`${oem.name} - view in Marketplace`}
-      onClick={onCardClick}
+      aria-label={`${oem.name} - search Partner Solutions in Marketplace`}
+      onClick={(e) => onCardClick(oem, e)}
       onKeyDown={(e) => {
-        if (e.key === "Enter") onCardClick(e);
+        if (e.key === "Enter") onCardClick(oem, e);
       }}
       className={`group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border p-3.5 sm:p-4 shadow-md transition-all duration-200 ${isFront
         ? "border-amber-500 ring-2 ring-amber-500/30 shadow-xl scale-[1.01] bg-[#FBF9F5] dark:bg-neutral-900/95 dark:border-orange-500 dark:ring-orange-500/30"
@@ -141,7 +178,7 @@ function SelectionCard({ oem, isFront, onCardClick, onProductsEnter, onProductsL
         } hover:shadow-xl`}
     >
       {/* 1. TOP: OEM Emblem / Logo Stage */}
-      <div className="flex h-20 sm:h-22 items-center justify-center rounded-xl border border-neutral-200/70 bg-white/90 p-2.5 dark:border-white/10 dark:bg-neutral-800/60 shadow-2xs">
+      <div className="flex h-20 sm:h-22 items-center justify-center rounded-xl border border-neutral-200/80 bg-white px-5 py-3 shadow-xs dark:border-amber-400/30 dark:bg-[#F5F5F7] dark:ring-1 dark:ring-white/20 transition-colors">
         <OemLogo oem={oem} />
       </div>
 
@@ -157,24 +194,27 @@ function SelectionCard({ oem, isFront, onCardClick, onProductsEnter, onProductsL
         )}
       </div>
 
-      {/* 3. BOTTOM: Products Button (hover/focus/tap reveals products popover displayed OVER the card) */}
+      {/* 3. BOTTOM: Hover Section (hover reveals preview popover; click redirects to Solution Stacks search prefilled with OEM name) */}
       <button
         type="button"
+        aria-label={`${oem.name} - view Solution Stacks in Marketplace`}
         onMouseEnter={(e) => onProductsEnter(oem, cardRef.current || e.currentTarget)}
         onMouseLeave={onProductsLeave}
         onFocus={(e) => onProductsEnter(oem, cardRef.current || e.currentTarget)}
         onBlur={onProductsLeave}
         onClick={(e) => {
-          e.stopPropagation(); // do not trigger the card's Marketplace redirect
-          onProductsEnter(oem, cardRef.current || e.currentTarget); // tap support on touch devices
+          e.stopPropagation(); // do not trigger the card's Partner Solutions redirect
+          onHoverSectionClick(oem, e);
         }}
         className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-amber-500/40 bg-amber-50/90 px-3 py-1.5 sm:py-2 text-xs font-bold text-neutral-900 transition-colors hover:bg-amber-500 hover:text-white dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300 dark:hover:bg-orange-500 dark:hover:text-black"
       >
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 truncate">
           <Layers3 className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
-          <span>Products ({oem.products?.length || 0})</span>
+          <span className="truncate">
+            {productCount > 0 ? `Products (${productCount})` : "Solution Stacks"}
+          </span>
         </span>
-        <ArrowUpRight className="size-3.5 shrink-0" />
+        <ArrowUpRight className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
       </button>
     </div>
   );
@@ -182,12 +222,16 @@ function SelectionCard({ oem, isFront, onCardClick, onProductsEnter, onProductsL
 
 /* ============================================================
    Products Popover (Rendered directly OVER the cards with z-index 999999)
+   Clicking inside routes to /portal/marketplace Solution Stacks prefilled with OEM name
    ============================================================ */
 
-function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
+function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks }) {
   if (typeof document === "undefined" || !document.body) return null;
 
   const { oem, rect } = popover;
+  const products = Array.isArray(oem.products) ? oem.products : [];
+  const stacksHref = getSolutionStacksHref(oem);
+
   const viewportW = window.innerWidth;
   const viewportH = window.innerHeight;
 
@@ -201,6 +245,12 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
   const targetTop = Math.max(16, Math.min(rect.top, viewportH - 420));
   const maxHeight = Math.min(viewportH - targetTop - 24, 420);
 
+  const handleStacksClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onSelectStacks(oem);
+  };
+
   return createPortal(
     <motion.div
       initial={{ opacity: 0, scale: 0.95, y: -6 }}
@@ -211,7 +261,7 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
       onMouseLeave={onLeave}
       role="dialog"
       aria-modal="false"
-      aria-label={`${oem.name} products`}
+      aria-label={`${oem.name} products and solution stacks`}
       style={{
         width,
         left,
@@ -224,34 +274,35 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
     >
       {/* 1. Header with OEM logo, name, product count, and close button */}
       <div className="flex items-center justify-between border-b border-neutral-200/90 bg-white/90 px-4 py-3 dark:border-orange-500/20 dark:bg-neutral-900/90">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="size-10 rounded-xl bg-[#FAF8F5] dark:bg-neutral-900 border border-amber-500/30 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
-            {oem.logo ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={oem.logo}
-                alt={`${oem.name} logo`}
-                className="max-h-7 max-w-7 object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
-            ) : (
-              <Layers3 className="size-5 text-amber-600 dark:text-amber-400" />
-            )}
+        <a
+          href={stacksHref}
+          onClick={handleStacksClick}
+          className="flex items-center gap-3 min-w-0 flex-1 group/header"
+        >
+          <div className="size-10 rounded-xl bg-white dark:bg-[#F5F5F7] border border-amber-500/30 dark:border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+            <OemLogo
+              oem={oem}
+              imgClassName="max-h-7 max-w-7 object-contain"
+              fallbackNode={<Layers3 className="size-5 text-amber-600 dark:text-amber-500" />}
+            />
           </div>
           <div className="min-w-0">
-            <p className="font-display text-sm font-extrabold text-neutral-900 dark:text-white leading-tight truncate">
+            <p className="font-display text-sm font-extrabold text-neutral-900 dark:text-white leading-tight truncate group-hover/header:text-amber-700 dark:group-hover/header:text-orange-400 transition-colors">
               {oem.name}
             </p>
             <p className="text-[11px] font-semibold text-amber-700 dark:text-orange-400 truncate">
-              {oem.products.length} Lab-Verified Product{oem.products.length > 1 ? "s" : ""}
+              {products.length > 0
+                ? `${products.length} Lab-Verified Product${products.length > 1 ? "s" : ""}`
+                : "View Solution Stacks"}
             </p>
           </div>
-        </div>
+        </a>
         <button
           type="button"
-          onClick={onClose}
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
           aria-label="Close products preview"
           className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-neutral-200/70 text-neutral-700 hover:bg-neutral-300 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors shrink-0 ml-2"
         >
@@ -259,45 +310,69 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
         </button>
       </div>
 
-      {/* 2. Scrollable Products List */}
+      {/* 2. Scrollable Products List (each item routes to Solution Stacks prefilled with OEM name) */}
       <ul className="overflow-y-auto p-2.5 space-y-1.5 divide-y divide-neutral-100 dark:divide-white/5">
-        {oem.products.map((product, pIdx) => (
-          <li key={product.name} className="pt-1.5 first:pt-0">
-            <a
-              href={product.link && product.link !== "#" ? product.link : MARKETPLACE_HREF}
-              className="group/item flex items-center justify-between rounded-xl p-2.5 text-xs font-semibold text-neutral-800 hover:bg-amber-500/10 hover:text-amber-800 dark:text-neutral-100 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 transition-colors"
-            >
-              <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                <span className="size-5 rounded-full bg-amber-500/15 text-amber-700 dark:bg-orange-500/20 dark:text-orange-300 text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
-                  {pIdx + 1}
-                </span>
-                <div className="min-w-0">
-                  <span className="block truncate text-neutral-900 dark:text-white font-medium">
-                    {product.name}
+        {products.length > 0 ? (
+          products.map((product, pIdx) => (
+            <li key={`${product.name}-${pIdx}`} className="pt-1.5 first:pt-0">
+              <a
+                href={stacksHref}
+                onClick={handleStacksClick}
+                className="group/item flex items-center justify-between rounded-xl p-2.5 text-xs font-semibold text-neutral-800 hover:bg-amber-500/10 hover:text-amber-800 dark:text-neutral-100 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 transition-colors"
+              >
+                <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                  <span className="size-5 rounded-full bg-amber-500/15 text-amber-700 dark:bg-orange-500/20 dark:text-orange-300 text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
+                    {pIdx + 1}
                   </span>
-                  {product.tag && (
-                    <span className="block text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
-                      {product.tag}
+                  <div className="min-w-0">
+                    <span className="block truncate text-neutral-900 dark:text-white font-medium">
+                      {product.name}
                     </span>
-                  )}
+                    {product.tag && (
+                      <span className="block text-[10px] text-neutral-500 dark:text-neutral-400 truncate">
+                        {product.tag}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
+                <ArrowUpRight className="size-4 shrink-0 text-amber-600 dark:text-orange-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
+              </a>
+            </li>
+          ))
+        ) : (
+          <li>
+            <a
+              href={stacksHref}
+              onClick={handleStacksClick}
+              className="group/item flex items-center justify-between rounded-xl p-3 text-xs font-semibold text-neutral-800 hover:bg-amber-500/10 hover:text-amber-800 dark:text-neutral-100 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 transition-colors"
+            >
+              <span className="truncate">
+                Explore {oem.name} in Solution Stacks
+              </span>
               <ArrowUpRight className="size-4 shrink-0 text-amber-600 dark:text-orange-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
             </a>
           </li>
-        ))}
+        )}
       </ul>
 
-      {/* 3. Footer */}
+      {/* 3. Footer with direct Solution Stacks CTA */}
       <div className="border-t border-neutral-200/80 bg-white/90 px-4 py-2.5 dark:border-orange-500/20 dark:bg-neutral-900/90 flex items-center justify-between text-[11px]">
-        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-          <CheckCircle2 className="size-3.5" />
-          <span>Audited from CoE Marketplace</span>
-        </span>
+        <a
+          href={stacksHref}
+          onClick={handleStacksClick}
+          className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-orange-400 hover:underline"
+        >
+          <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+          <span>View Solution Stacks</span>
+          <ArrowUpRight className="size-3" />
+        </a>
         <button
           type="button"
-          onClick={onClose}
-          className="font-bold text-amber-700 dark:text-orange-400 hover:underline cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          className="font-bold text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
         >
           Dismiss
         </button>
@@ -311,9 +386,47 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose }) {
    Main Full Card Selection Component (Complete Section)
    ============================================================ */
 
-export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
+export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
   const router = useRouter();
-  const total = oems.length;
+  const [oems, setOems] = useState(
+    Array.isArray(initialOems) && initialOems.length > 0 ? initialOems : MARKETPLACE_OEMS
+  );
+
+  // Primary source: Read-only MySQL `oem` table via /api/oems
+  // Secondary fallback: local MARKETPLACE_OEMS array if DB/API fails, times out, or is empty
+  useEffect(() => {
+    let isActive = true;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), OEM_API_TIMEOUT_MS);
+
+    async function loadOemsFromDb() {
+      try {
+        const res = await fetch(OEM_API_ENDPOINT, {
+          method: "GET",
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (isActive && Array.isArray(data?.oems) && data.oems.length > 0) {
+          setOems(data.oems);
+        }
+      } catch {
+        // Keep local/static fallback array seamlessly on DB/network error or timeout
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    }
+
+    loadOemsFromDb();
+    return () => {
+      isActive = false;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  const total = Math.max(oems.length, 1);
   const angleStep = 360 / total;
 
   const [size, setSize] = useState(SIZES.desktop);
@@ -321,6 +434,13 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
   const [isHovered, setIsHovered] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [popover, setPopover] = useState(null); // { oem, rect } | null
+
+  // Dynamically expand cylinder radius when DB returns extra OEM rows so cards never overlap
+  const effectiveRadius = Math.max(
+    size.radius,
+    Math.ceil(((size.cardWidth + 26) * total) / (2 * Math.PI))
+  );
+  const safeFrontIndex = ((frontIndex % total) + total) % total;
 
   // rotation = target angle, smoothRotation = spring-eased angle that is drawn
   const rotation = useMotionValue(0);
@@ -345,16 +465,16 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
   useEffect(() => {
     const unsubscribe = smoothRotation.on("change", (angle) => {
       if (cylinderRef.current) {
-        cylinderRef.current.style.transform = `translateZ(-${size.radius}px) rotateY(${angle}deg)`;
+        cylinderRef.current.style.transform = `translateZ(-${effectiveRadius}px) rotateY(${angle}deg)`;
       }
       const normalized = ((-angle % 360) + 360) % 360;
       setFrontIndex(Math.round(normalized / angleStep) % total);
     });
     if (cylinderRef.current) {
-      cylinderRef.current.style.transform = `translateZ(-${size.radius}px) rotateY(${smoothRotation.get()}deg)`;
+      cylinderRef.current.style.transform = `translateZ(-${effectiveRadius}px) rotateY(${smoothRotation.get()}deg)`;
     }
     return unsubscribe;
-  }, [smoothRotation, size.radius, angleStep, total]);
+  }, [smoothRotation, effectiveRadius, angleStep, total]);
 
   /* ---- continuous auto-glide ---- */
   useEffect(() => {
@@ -448,11 +568,25 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
     if (delta) rotation.set(rotation.get() - delta * WHEEL_DEG_PER_PX);
   };
 
-  /* ---- card click -> Marketplace redirect (ignored on drag) ---- */
-  const handleCardClick = () => {
-    if (dragRef.current.moved > DRAG_CLICK_THRESHOLD_PX) return;
-    router.push(MARKETPLACE_HREF);
-  };
+  /* ---- card click -> Marketplace Partner Solutions prefill (ignored on drag) ---- */
+  const handleCardClick = useCallback(
+    (oem) => {
+      if (dragRef.current.moved > DRAG_CLICK_THRESHOLD_PX) return;
+      setPopover(null);
+      router.push(getPartnerSolutionsHref(oem));
+    },
+    [router]
+  );
+
+  /* ---- hover section click -> Marketplace Solution Stacks prefill ---- */
+  const handleHoverSectionClick = useCallback(
+    (oem) => {
+      if (dragRef.current.moved > DRAG_CLICK_THRESHOLD_PX) return;
+      setPopover(null);
+      router.push(getSolutionStacksHref(oem));
+    },
+    [router]
+  );
 
   // Jump directly to a specific card
   const handleJumpToIndex = (idx) => {
@@ -520,7 +654,7 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
             style={{ width: 0, height: 0, transformStyle: "preserve-3d" }}
           >
             {oems.map((oem, index) => {
-              const distance = ringDistance(index, frontIndex, total);
+              const distance = ringDistance(index, safeFrontIndex, total);
               if (distance > halfVisible) return null; // windowed arc: render only visible cards
 
               // smooth opacity falloff for outer rim cards
@@ -538,13 +672,14 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
                     opacity,
                     backfaceVisibility: "hidden",
                     WebkitBackfaceVisibility: "hidden",
-                    transform: `rotateY(${index * angleStep}deg) translateZ(${size.radius}px)`
+                    transform: `rotateY(${index * angleStep}deg) translateZ(${effectiveRadius}px)`
                   }}
                 >
                   <SelectionCard
                     oem={oem}
-                    isFront={index === frontIndex}
+                    isFront={index === safeFrontIndex}
                     onCardClick={handleCardClick}
+                    onHoverSectionClick={handleHoverSectionClick}
                     onProductsEnter={openPopover}
                     onProductsLeave={scheduleClosePopover}
                   />
@@ -585,12 +720,13 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
           {/* Interactive Scrub Pills */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-4xl mx-auto px-2">
             {oems.map((oem, idx) => {
-              const isCenter = frontIndex === idx;
+              const isCenter = safeFrontIndex === idx;
+              const pCount = Array.isArray(oem.products) ? oem.products.length : 0;
               return (
                 <button
                   key={oem.id}
                   onClick={() => handleJumpToIndex(idx)}
-                  title={`${oem.name} (${oem.products.length} products)`}
+                  title={`${oem.name}${pCount > 0 ? ` (${pCount} products)` : ""}`}
                   aria-label={`Jump to ${oem.name}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isCenter
                     ? "w-8 bg-amber-600 dark:bg-amber-400"
@@ -615,6 +751,7 @@ export function FullCardSelection({ oems = MARKETPLACE_OEMS }) {
           onEnter={cancelClosePopover}
           onLeave={scheduleClosePopover}
           onClose={() => setPopover(null)}
+          onSelectStacks={handleHoverSectionClick}
         />
       )}
     </section>

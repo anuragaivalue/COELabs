@@ -374,7 +374,7 @@ export function TechnologyStackMatrix() {
                   </Link>
 
                   <Link
-                    href={`/request-poc?blueprint=${encodeURIComponent(bp.name)}`}
+                    href={`/request-access?blueprint=${encodeURIComponent(bp.name)}`}
                     className="rounded-lg bg-neutral-900 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-all"
                   >
                     Request Demo

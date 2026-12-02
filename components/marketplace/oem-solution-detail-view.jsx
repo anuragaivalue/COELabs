@@ -114,11 +114,11 @@ export function OemSolutionDetailView({ solution }) {
           {/* Right Action Buttons */}
           <div className="flex flex-col gap-2.5 shrink-0 min-w-[200px] w-full sm:w-auto">
             <Link
-              href={`/request-poc?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
+              href={`/request-access?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md hover:from-amber-700 hover:to-amber-800 transition-all text-center"
             >
               <Laptop2 className="size-4" />
-              <span>Request Lab Access / POC</span>
+              <span>Request Lab Access</span>
             </Link>
 
             <Link
@@ -270,7 +270,7 @@ export function OemSolutionDetailView({ solution }) {
 
               <div className="pt-3 border-t border-neutral-200 dark:border-white/10 flex flex-wrap items-center gap-3">
                 <Link
-                  href={`/request-poc?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
+                  href={`/request-access?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-all"
                 >
                   <Laptop2 className="size-3.5" />
@@ -360,7 +360,7 @@ export function OemSolutionDetailView({ solution }) {
           </div>
 
           <Link
-            href={`/request-poc?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
+            href={`/request-access?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-xs font-bold text-neutral-900 hover:bg-neutral-100 shadow-md transition-all shrink-0"
           >
             <span>Schedule Evaluation</span>

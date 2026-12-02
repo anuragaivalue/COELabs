@@ -29,9 +29,9 @@ function InteractiveStatCard({ stat, index, variant }) {
         <div
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
-          className="relative rounded-2xl h-full"
+          className="relative rounded-2xl h-full flex flex-col"
         >
-          <Card className="group relative flex h-full flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-7 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl dark:border-orange-500/20 dark:bg-black/80 dark:hover:border-orange-400/60 dark:hover:shadow-[0_8px_30px_rgba(249,115,22,0.15)]">
+          <Card className="group relative flex h-full min-h-[150px] sm:min-h-[160px] flex-col items-center justify-center overflow-hidden rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-7 text-center shadow-sm transition-all duration-300 ease-out hover:-translate-y-1 hover:border-amber-500/50 hover:shadow-xl dark:border-orange-500/20 dark:bg-black/80 dark:hover:border-orange-400/60 dark:hover:shadow-[0_8px_30px_rgba(249,115,22,0.15)]">
             {/* Cursor-tracking radial gold & white glow */}
             <div
               aria-hidden="true"
@@ -142,7 +142,7 @@ export function StatsStrip() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
               {successStats.map((stat, idx) => (
                 <InteractiveStatCard
                   key={stat.label}
@@ -175,7 +175,7 @@ export function StatsStrip() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-4 items-stretch">
               {engagementStats.map((stat, idx) => (
                 <InteractiveStatCard
                   key={stat.label}

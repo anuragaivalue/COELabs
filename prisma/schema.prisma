@@ -3,54 +3,55 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:./dev.db"
+  provider = "mysql"
+  url      = env("DATABASE_URL")
 }
 
 // ==========================================
 // CORE iVALUE COE INFRASTRUCTURE MODELS
 // ==========================================
 
+enum inquiry_status {
+  new
+  in_progress
+  resolved
+  closed
+}
+
 model ContactInquiry {
-  id           String   @id @default(cuid())
-  fullName     String
-  workEmail    String
-  company      String
-  title        String?
-  interestArea String?
-  message      String
-  status       String   @default("pending")
-  createdAt    DateTime @default(now())
+  id           BigInt         @id @default(autoincrement())
+  fullName     String         @map("full_name") @db.VarChar(255)
+  workEmail    String         @map("work_email") @db.VarChar(255)
+  company      String?        @db.VarChar(255)
+  title        String?        @map("job_title") @db.VarChar(150)
+  interestArea String         @default("General") @map("area_of_interest") @db.VarChar(150)
+  message      String         @db.Text
+  status       inquiry_status @default(new) @map("inquiry_status")
+  createdAt    DateTime?      @default(now()) @map("created_at")
+  updatedAt    DateTime?      @default(now()) @updatedAt @map("updated_at")
 
-  @@index([workEmail])
-  @@index([status])
+  @@index([workEmail], map: "idx_work_email")
+  @@index([interestArea], map: "idx_area_of_interest")
+  @@index([status], map: "idx_inquiry_status")
+  @@index([createdAt], map: "idx_created_at")
+  @@map("contact_inquiries")
 }
 
-model PartnerApplication {
-  id          String             @id @default(cuid())
-  companyName String
-  partnerTier String             @default("standard")
-  contactName String
-  workEmail   String
-  phone       String?
-  region      String?
-  status      String             @default("pending")
-  createdAt   DateTime           @default(now())
-  handshakes  PartnerHandshake[]
+model Partner {
+  id             Int       @id @default(autoincrement())
+  companyName    String    @map("company_name") @db.VarChar(191)
+  contactPerson  String    @map("contact_person") @db.VarChar(191)
+  email          String    @unique(map: "partners_email_key") @db.VarChar(191)
+  phone          String?   @db.VarChar(191)
+  partnerType    String    @default("Reseller") @map("partner_type") @db.VarChar(191)
+  businessDomain String?   @map("business_domain") @db.VarChar(191)
+  tierInterest   String?   @default("Silver") @map("tier_interest") @db.VarChar(191)
+  message        String?   @db.Text
+  status         String    @default("pending") @db.VarChar(191)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
 
-  @@index([workEmail])
-  @@index([status])
-}
-
-model PartnerHandshake {
-  id           String              @id @default(cuid())
-  partnerId    String
-  handshakeKey String              @unique
-  verifiedAt   DateTime?
-  createdAt    DateTime            @default(now())
-  partner      PartnerApplication? @relation(fields: [partnerId], references: [id], onDelete: Cascade)
-
-  @@index([partnerId])
+  @@map("partners")
 }
 
 // ==========================================
@@ -161,6 +162,7 @@ model deletedrequesteduser {
   organizationName String
   countryName      String
   timezone         String
+  accessType       String    @default("Demo")
   comments         String
   contentID        String
   contentIdKey     String
@@ -240,17 +242,18 @@ model requesteduserlist {
   organizationName String
   countryName      String
   timezone         String
+  accessType       String @default("Demo")
   comments         String
-  contentID        String
-  contentIdKey     String
+  contentID        String @default("")
+  contentIdKey     String @default("")
   requestedDate    String
   startDate        String
   endDate          String
-  userAccessKeys   String
-  otp              String
-  otpTime          String
-  status           String
-  adminComment     String
+  userAccessKeys   String @default("")
+  otp              String @default("")
+  otpTime          String @default("")
+  status           String @default("Requested")
+  adminComment     String @default("")
 }
 
 model rssfeeds {

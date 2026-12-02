@@ -165,7 +165,7 @@ export default function OemDirectoryPage() {
                   </Link>
 
                   <Link
-                    href={`/request-poc?source=oem_${encodeURIComponent(partner.name)}`}
+                    href={`/request-access?source=oem_${encodeURIComponent(partner.name)}`}
                     className="inline-flex items-center gap-1 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-all"
                   >
                     <span>Briefing</span>

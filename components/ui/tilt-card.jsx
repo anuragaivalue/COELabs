@@ -78,7 +78,7 @@ export function TiltCard({
       className={`relative overflow-hidden transition-shadow duration-300 ${className}`}
       {...props}
     >
-      <div style={{ transform: "translateZ(10px)" }}>{children}</div>
+      <div style={{ transform: "translateZ(10px)" }} className="h-full flex flex-col">{children}</div>
 
       {/* Dynamic Cursor Glare Reflection */}
       {glare && (

@@ -32,55 +32,55 @@ export function AcceleratorsSection() {
     <section id="accelerators" className="section-divider py-20 md:py-28 overflow-hidden">
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <MotionReveal direction="up">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <Zap className="size-3 text-amber-500 fill-amber-500" />
-                <span>Exponential Growth Engines</span>
-              </div>
-              <h2 className="mt-3 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
-                Revenue Multiplier Accelerators
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-sans">
-                Turnkey GTM bundles engineered to <span className="highlight">shorten sales cycles, maximize contract value, and drive recurring revenue</span>.
-              </p>
+          <div className="text-center flex flex-col items-center mx-auto max-w-3xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
+              <Zap className="size-3 text-amber-500 fill-amber-500" />
+              <span>Exponential Growth Engines</span>
             </div>
-
-            {/* Navigation Controls */}
-            <div className="flex items-center gap-2 self-start md:self-auto">
-              <button
-                onClick={() => scrollBy(-300)}
-                aria-label="Previous accelerator"
-                className="flex size-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-all cursor-pointer"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
-              <button
-                onClick={() => scrollBy(300)}
-                aria-label="Next accelerator"
-                className="flex size-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-all cursor-pointer"
-              >
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
+            <h2 className="mt-3 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
+              Revenue Multiplier Accelerators
+            </h2>
+            <p className="mt-2 max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-sans">
+              Turnkey GTM bundles engineered to <span className="highlight">shorten sales cycles, maximize contract value, and drive recurring revenue</span>.
+            </p>
           </div>
         </MotionReveal>
 
-        {/* Option Tabs */}
-        <div className="mt-8 flex flex-wrap gap-2">
-          {options.map((opt) => (
+        {/* Option Tabs & Navigation Controls */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2">
+            {options.map((opt) => (
+              <button
+                key={opt}
+                onClick={() => setSelectedOption(opt)}
+                className={`rounded-full px-4 py-1.5 text-xs font-display font-medium transition-all cursor-pointer ${
+                  selectedOption === opt
+                    ? "bg-neutral-900 text-white shadow dark:bg-white dark:text-black"
+                    : "border border-neutral-200 bg-white/70 text-neutral-600 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-400 dark:hover:bg-white/5"
+                }`}
+              >
+                {opt === "All" ? "All Accelerators" : `${opt} Multiplier`}
+              </button>
+            ))}
+          </div>
+
+          {/* Navigation Controls */}
+          <div className="flex items-center gap-2">
             <button
-              key={opt}
-              onClick={() => setSelectedOption(opt)}
-              className={`rounded-full px-4 py-1.5 text-xs font-display font-medium transition-all cursor-pointer ${
-                selectedOption === opt
-                  ? "bg-neutral-900 text-white shadow dark:bg-white dark:text-black"
-                  : "border border-neutral-200 bg-white/70 text-neutral-600 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-400 dark:hover:bg-white/5"
-              }`}
+              onClick={() => scrollBy(-300)}
+              aria-label="Previous accelerator"
+              className="flex size-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-all cursor-pointer"
             >
-              {opt === "All" ? "All Accelerators" : `${opt} Multiplier`}
+              <ChevronLeft className="size-4" />
             </button>
-          ))}
+            <button
+              onClick={() => scrollBy(300)}
+              aria-label="Next accelerator"
+              className="flex size-9 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-all cursor-pointer"
+            >
+              <ChevronRight className="size-4" />
+            </button>
+          </div>
         </div>
 
         {/* Responsive Grid with Snappy Sideways Peek Scroll on Mobile/Tablet */}

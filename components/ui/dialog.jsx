@@ -332,11 +332,11 @@ export function Dialog({ open, onClose, stack }) {
               Close
             </button>
             <a
-              href={`/request-poc?stack=${encodeURIComponent(stack.title)}`}
+              href={`/request-access?stack=${encodeURIComponent(stack.title)}`}
               onClick={onClose}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-5 py-2 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 shadow-md transition-all cursor-pointer"
             >
-              <span>Request Live PoC & Blueprint</span>
+              <span>Request Access & Blueprint</span>
               <ArrowRight className="size-3.5" />
             </a>
           </div>

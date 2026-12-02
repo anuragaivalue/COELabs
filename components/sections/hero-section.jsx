@@ -101,7 +101,7 @@ export function HeroSection() {
             <Button href="#values" variant="solid" size="lg">
               Explore 34+ Solution Stacks
             </Button>
-            <Button href="/request-poc" variant="outline" size="lg">
+            <Button href="/request-access" variant="outline" size="lg">
               Request Architecture Blueprint
             </Button>
           </div> */}

@@ -117,7 +117,7 @@ export default function PartnersPage() {
                       <ArrowRight className="size-4" />
                     </Link>
                     <Link
-                      href="/request-poc"
+                      href="/request-access"
                       className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300/90 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer"
                     >
                       <span>Request a Demo Walkthrough</span>

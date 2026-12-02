@@ -31,7 +31,7 @@ export const partnersData = [
       },
       {
         "label": "Request a Demo Walkthrough",
-        "href": "/request-poc"
+        "href": "/request-access"
       }
     ]
   },

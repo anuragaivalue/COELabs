@@ -1,0 +1,127 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import {
+  requestAccessSchema,
+  formatMySqlDateTime
+} from "@/lib/validations/request-access";
+
+/**
+ * POST /api/request-access
+ * Validates the counterpart-matched Request Access form payload with Zod
+ * and inserts only the verified form fields into MySQL `requesteduserlist` via Prisma.
+ */
+export async function POST(request) {
+  try {
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Invalid JSON request body."
+        },
+        { status: 400 }
+      );
+    }
+
+    const parsed = requestAccessSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Validation failed. Please correct the highlighted errors.",
+          errors: parsed.error.flatten().fieldErrors
+        },
+        { status: 400 }
+      );
+    }
+
+    // Extract ONLY verified form fields (Zod strips any extra/unmapped keys)
+    const {
+      userName,
+      userEmail,
+      organizationName,
+      countryName,
+      timezone,
+      accessType,
+      comments,
+      startDate,
+      endDate
+    } = parsed.data;
+
+    const requestedDate = formatMySqlDateTime(new Date());
+
+    let insertedId;
+
+    try {
+      // Insert via Prisma ORM (MySQL auto_increment generates `id`)
+      const created = await prisma.requesteduserlist.create({
+        data: {
+          userName,
+          userEmail,
+          organizationName,
+          countryName,
+          timezone,
+          accessType,
+          comments,
+          requestedDate,
+          startDate,
+          endDate
+        },
+        select: {
+          id: true
+        }
+      });
+      insertedId = created.id;
+    } catch (prismaError) {
+      // Graceful fallback if an already-running dev server holds a stale in-memory PrismaClient
+      if (
+        prismaError?.name === "PrismaClientValidationError" &&
+        String(prismaError?.message || "").includes("accessType")
+      ) {
+        await prisma.$executeRaw`
+          INSERT INTO requesteduserlist
+            (userName, userEmail, organizationName, countryName, timezone, accessType, comments, requestedDate, startDate, endDate, contentID, contentIdKey, userAccessKeys, otp, otpTime, status, adminComment)
+          VALUES
+            (${userName}, ${userEmail}, ${organizationName}, ${countryName}, ${timezone}, ${accessType}, ${comments}, ${requestedDate}, ${startDate}, ${endDate}, '', '', '', '', '', 'Requested', '')
+        `;
+        const idRows = await prisma.$queryRaw`SELECT LAST_INSERT_ID() AS id`;
+        insertedId = Number(idRows?.[0]?.id || 0);
+      } else {
+        throw prismaError;
+      }
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        id: insertedId,
+        requestedDate,
+        message:
+          "Your lab access request has been submitted successfully. Our team will review your request and get back to you within 24-48 hours."
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Error creating lab access request in MySQL:", error);
+
+    const isDbError =
+      error?.code === "P1001" ||
+      error?.code === "P1017" ||
+      error?.name === "PrismaClientInitializationError" ||
+      error?.message?.includes("Can't connect to MySQL server") ||
+      error?.message?.includes("ECONNREFUSED");
+
+    return NextResponse.json(
+      {
+        success: false,
+        message: isDbError
+          ? "Database server is currently unavailable. Please verify MySQL is running and try again."
+          : "An internal server error occurred while submitting your request. Please try again later."
+      },
+      { status: 500 }
+    );
+  }
+}

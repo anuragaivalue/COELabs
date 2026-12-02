@@ -20,32 +20,49 @@ export async function POST(request) {
 
     const { fullName, workEmail, company, title, interestArea, message } = result.data;
 
+    // Sanitize and normalize inputs for MySQL contact_inquiries table
     const inquiry = await prisma.contactInquiry.create({
       data: {
-        fullName,
-        workEmail,
-        company,
-        title: title || null,
-        interestArea: interestArea || null,
-        message,
-        status: "pending"
+        fullName: fullName.trim(),
+        workEmail: workEmail.trim().toLowerCase(),
+        company: company && company.trim() ? company.trim() : null,
+        title: title && title.trim() ? title.trim() : null,
+        interestArea: interestArea && interestArea.trim() ? interestArea.trim() : "General",
+        message: message.trim(),
+        status: "new" // Matches MySQL enum('new','in_progress','resolved','closed')
       }
     });
+
+    // BigInt id from MySQL must be converted to string for JSON serialization
+    const ticketId = inquiry.id ? inquiry.id.toString() : "";
 
     return NextResponse.json(
       {
         success: true,
-        id: inquiry.id,
-        message: "Your contact inquiry has been received. Our solutions team will review and respond within 1 business day."
+        id: ticketId,
+        message: "Your contact inquiry has been received and logged in our system. Our solutions team will respond within 1 business day."
       },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating contact inquiry:", error);
+    console.error("Error creating contact inquiry in MySQL:", error);
+
+    // Differentiate between DB connectivity error and general error without leaking credentials
+    const isDbError =
+      error?.code === "P1001" || // Can't reach database server
+      error?.code === "P1017" || // Server closed the connection
+      error?.name === "PrismaClientInitializationError" ||
+      error?.message?.includes("Can't connect to MySQL server") ||
+      error?.message?.includes("ECONNREFUSED");
+
+    const userMessage = isDbError
+      ? "Database server is currently unavailable. Please verify MySQL service is running in XAMPP and try again."
+      : "An internal server error occurred while processing your request. Please try again later.";
+
     return NextResponse.json(
       {
         success: false,
-        message: "An internal server error occurred while processing your request. Please try again later."
+        message: userMessage
       },
       { status: 500 }
     );

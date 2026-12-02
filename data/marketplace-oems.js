@@ -11,7 +11,7 @@ export const MARKETPLACE_OEMS = [
     id: "akamai",
     name: "Akamai",
     category: "Cloud & Edge Security",
-    logo: "https://cdn.ivaluetv.com/oem/akamai-logo.svg",
+    logo: "/assets/img/oems/akamai.svg",
     color: "#0099DE",
     tagline: "Global edge CDN, DDoS mitigation & WAF protection",
     products: [
@@ -24,7 +24,7 @@ export const MARKETPLACE_OEMS = [
     id: "checkpoint",
     name: "Check Point",
     category: "Quantum & Network Security",
-    logo: "https://cdn.ivaluetv.com/oem/Check_Point_logo_2022.svg",
+    logo: "/assets/img/oems/checkpoint.svg",
     color: "#EC1C24",
     tagline: "Quantum perimeter defense, EDR & email threat prevention",
     products: [
@@ -39,7 +39,7 @@ export const MARKETPLACE_OEMS = [
     id: "cloudera",
     name: "Cloudera",
     category: "Enterprise Data Platform",
-    logo: "https://cdn.ivaluetv.com/oem/cloudera-newco-logo.png",
+    logo: "/assets/img/oems/cloudera.png",
     color: "#F96702",
     tagline: "Hybrid data management and real-time security analytics",
     products: [
@@ -50,7 +50,7 @@ export const MARKETPLACE_OEMS = [
     id: "cloudflare",
     name: "Cloudflare",
     category: "Edge & Application Defense",
-    logo: "https://cdn.ivaluetv.com/oem/cloudflare.jpg",
+    logo: "/assets/img/oems/cloudflare.jpg",
     color: "#F38020",
     tagline: "Global edge CDN, anti-bot mitigation and WAAP",
     products: [
@@ -63,7 +63,7 @@ export const MARKETPLACE_OEMS = [
     id: "confluent",
     name: "Confluent",
     category: "Data Streaming",
-    logo: "https://cdn.ivaluetv.com/oem/Confluent.png",
+    logo: "/assets/img/oems/confluent.png",
     color: "#182538",
     tagline: "Apache Kafka-based real-time event streaming pipeline",
     products: [
@@ -74,7 +74,7 @@ export const MARKETPLACE_OEMS = [
     id: "cososys",
     name: "CoSoSys",
     category: "Endpoint Data Protection",
-    logo: "https://cdn.ivaluetv.com/oem/Cososys.png",
+    logo: "/assets/img/oems/cososys.png",
     color: "#00A3E0",
     tagline: "Multi-OS Endpoint DLP and USB peripheral control",
     products: [
@@ -85,7 +85,7 @@ export const MARKETPLACE_OEMS = [
     id: "cyberark",
     name: "CyberArk",
     category: "Identity & PAM",
-    logo: "https://cdn.ivaluetv.com/oem/cyberark.svg",
+    logo: "/assets/img/oems/cyberark.svg",
     color: "#002B49",
     tagline: "Privileged Access Management and credential secrets vaulting",
     products: [
@@ -123,7 +123,7 @@ export const MARKETPLACE_OEMS = [
     id: "emudhra",
     name: "eMudhra",
     category: "Digital Trust & PKI",
-    logo: "https://cdn.ivaluetv.com/oem/emudhra.png",
+    logo: "/assets/img/oems/emudhra.png",
     color: "#2C3E50",
     tagline: "Digital signatures, e-Sign paperless workflow & adaptive MFA",
     products: [
@@ -136,7 +136,7 @@ export const MARKETPLACE_OEMS = [
     id: "entrust",
     name: "Entrust",
     category: "PKI & Digital Identity",
-    logo: "https://cdn.ivaluetv.com/oem/entrust.png",
+    logo: "/assets/img/oems/entrust.png",
     color: "#80276C",
     tagline: "Trusted certificate authority, HSM crypto & cloud IDaaS",
     products: [
@@ -153,7 +153,7 @@ export const MARKETPLACE_OEMS = [
     id: "forcepoint",
     name: "Forcepoint",
     category: "Data-First SASE & DLP",
-    logo: "https://cdn.ivaluetv.com/oem/forcepoint.svg",
+    logo: "/assets/img/oems/forcepoint.svg",
     color: "#00A887",
     tagline: "Human-centric data security, DSPM and cloud SSE",
     products: [
@@ -169,7 +169,7 @@ export const MARKETPLACE_OEMS = [
     id: "fraudshield",
     name: "FraudShield",
     category: "Transaction Defense",
-    logo: "https://cdn.ivaluetv.com/oem/fraudshield.svg",
+    logo: "/assets/img/oems/fraudshield.svg",
     color: "#E67E22",
     tagline: "Real-time payment fraud prevention and behavioral scoring",
     products: [
@@ -192,7 +192,7 @@ export const MARKETPLACE_OEMS = [
     id: "imperva",
     name: "Imperva",
     category: "Application & Data Security",
-    logo: "https://cdn.ivaluetv.com/oem/imperva.png",
+    logo: "/assets/img/oems/imperva.png",
     color: "#005587",
     tagline: "Database activity monitoring and web application firewall",
     products: [
@@ -204,7 +204,7 @@ export const MARKETPLACE_OEMS = [
     id: "netskope",
     name: "Netskope",
     category: "SASE & Zero Trust",
-    logo: "https://cdn.ivaluetv.com/oem/Netskope.svg",
+    logo: "/assets/img/oems/netskope.svg",
     color: "#00A3E0",
     tagline: "Next-gen CASB, secure web gateway and private access ZTNA",
     products: [
@@ -216,7 +216,7 @@ export const MARKETPLACE_OEMS = [
     id: "opentext",
     name: "OpenText",
     category: "SecOps, AppSec & Identity",
-    logo: "https://cdn.ivaluetv.com/oem/OpenText_logo.svg",
+    logo: "/assets/img/oems/opentext.svg",
     color: "#003865",
     tagline: "Fortify AppSec, ArcSight SIEM, SOAR & Zenworks fleet management",
     products: [
@@ -230,7 +230,7 @@ export const MARKETPLACE_OEMS = [
     id: "rsa",
     name: "RSA",
     category: "Identity Governance & SecurID",
-    logo: "https://cdn.ivaluetv.com/oem/RSA-Red-Logo_fb8e2b2e.svg",
+    logo: "/assets/img/oems/rsa.svg",
     color: "#D0021B",
     tagline: "Enterprise SecurID tokens, adaptive MFA & identity governance",
     products: [
@@ -243,7 +243,7 @@ export const MARKETPLACE_OEMS = [
     id: "sentinelone",
     name: "SentinelOne",
     category: "Autonomous AI XDR",
-    logo: "https://cdn.ivaluetv.com/oem/SentinelOne.svg",
+    logo: "/assets/img/oems/sentinelone.svg",
     color: "#4E008E",
     tagline: "AI-driven endpoint detection, automated rollback and cloud defense",
     products: [
@@ -254,7 +254,7 @@ export const MARKETPLACE_OEMS = [
     id: "soti",
     name: "SOTI",
     category: "Enterprise Mobility (MDM)",
-    logo: "https://cdn.ivaluetv.com/oem/SotiLogo.png",
+    logo: "/assets/img/oems/soti.png",
     color: "#00629B",
     tagline: "Unified endpoint management for rugged, IoT & mobile fleets",
     products: [
@@ -265,7 +265,7 @@ export const MARKETPLACE_OEMS = [
     id: "splunk",
     name: "Splunk",
     category: "Observability & SIEM",
-    logo: "https://cdn.ivaluetv.com/oem/splunk.svg",
+    logo: "/assets/img/oems/splunk.svg",
     color: "#F15D22",
     tagline: "Enterprise security information and event management",
     products: [
@@ -276,7 +276,7 @@ export const MARKETPLACE_OEMS = [
     id: "suse",
     name: "SUSE",
     category: "Open Source & Container Infrastructure",
-    logo: "https://cdn.ivaluetv.com/oem/suse.svg",
+    logo: "/assets/img/oems/suse.svg",
     color: "#30BA78",
     tagline: "Enterprise Linux and Rancher multi-cluster Kubernetes",
     products: [
@@ -287,7 +287,7 @@ export const MARKETPLACE_OEMS = [
     id: "tenable",
     name: "Tenable",
     category: "Exposure Management",
-    logo: "https://cdn.ivaluetv.com/oem/Tenable.svg",
+    logo: "/assets/img/oems/tenable.svg",
     color: "#005587",
     tagline: "Continuous vulnerability assessment and attack surface management",
     products: [
@@ -313,7 +313,7 @@ export const MARKETPLACE_OEMS = [
     id: "yubico",
     name: "Yubico",
     category: "Hardware Authentication",
-    logo: "https://cdn.ivaluetv.com/oem/yubico.DqBGlWtX.svg",
+    logo: "/assets/img/oems/yubico.svg",
     color: "#85B338",
     tagline: "FIDO2/WebAuthn hardware security keys for phishing-resistant MFA",
     products: [

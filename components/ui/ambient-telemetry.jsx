@@ -75,7 +75,7 @@ export function AmbientTelemetry() {
 
               {/* Direct PoC link */}
               <a
-                href="/request-poc"
+                href="/request-access"
                 className="mt-1 flex items-center justify-between rounded-lg bg-neutral-900 px-3 py-2 text-[11px] font-semibold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors cursor-pointer"
               >
                 <span>Request Live Lab Access</span>

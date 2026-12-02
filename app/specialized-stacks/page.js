@@ -210,7 +210,7 @@ export default function SpecializedStacksPage() {
                         <ChevronRight className="size-3.5" />
                       </Link>
                       <Link
-                        href={`/request-poc?stack=${encodeURIComponent(item.slug)}`}
+                        href={`/request-access?stack=${encodeURIComponent(item.slug)}`}
                         className="flex items-center justify-center gap-1.5 rounded-lg border border-neutral-300/80 bg-white py-2 text-xs font-semibold text-neutral-800 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all"
                       >
                         <span>Schedule Architecture Briefing</span>

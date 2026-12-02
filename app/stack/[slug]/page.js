@@ -156,7 +156,7 @@ export default async function StackControlsPage({ params }) {
 
               <div className="mt-5 flex flex-col gap-2.5">
                 <Link
-                  href={`/request-poc?stack=${encodeURIComponent(stack.slug)}`}
+                  href={`/request-access?stack=${encodeURIComponent(stack.slug)}`}
                   className="flex items-center justify-center gap-2 rounded-xl bg-neutral-900 py-3 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-md transition-all"
                 >
                   <span>Request Architecture Blueprint & Demo</span>
@@ -316,7 +316,7 @@ export default async function StackControlsPage({ params }) {
               </div>
 
               <Link
-                href={`/request-poc?stack=${encodeURIComponent(stack.slug)}`}
+                href={`/request-access?stack=${encodeURIComponent(stack.slug)}`}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-md transition-all shrink-0"
               >
                 <span>Schedule Executive Blueprint Briefing</span>

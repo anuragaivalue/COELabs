@@ -17,7 +17,12 @@ const nextConfig = {
       },
       {
         source: "/poc",
-        destination: "/request-poc",
+        destination: "/request-access",
+        permanent: true,
+      },
+      {
+        source: "/request-poc",
+        destination: "/request-access",
         permanent: true,
       },
       {
