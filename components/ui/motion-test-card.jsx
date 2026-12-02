@@ -37,15 +37,15 @@ export function MotionTestCard({
         scale: 0.98,
         transition: { type: "spring", stiffness: 500, damping: 20 }
       }}
-      className="group relative max-w-sm rounded-2xl border border-neutral-200/90 bg-white/90 p-6 shadow-md backdrop-blur-md transition-colors duration-200 hover:border-amber-500/50 hover:shadow-xl dark:border-white/10 dark:bg-neutral-900/90 dark:hover:border-amber-400/50 cursor-pointer"
+      className="group relative max-w-sm rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-md backdrop-blur-md transition-colors duration-200 hover:border-indigo-500/50 hover:shadow-xl dark:border-white/10 dark:bg-[#0b1430]/90 dark:hover:border-sky-400/50 cursor-pointer"
     >
       {/* Ambient Radial Accent */}
-      <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-amber-500/10 blur-2xl group-hover:bg-amber-500/20 transition-all duration-300" />
+      <div className="pointer-events-none absolute -top-12 -right-12 h-32 w-32 rounded-full bg-indigo-500/10 blur-2xl group-hover:bg-indigo-500/20 transition-all duration-300" />
 
       {/* Header Badge */}
       <div className="flex items-center justify-between mb-4">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/15 dark:text-amber-300">
-          <Sparkles className="size-3 text-amber-600 dark:text-amber-400" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-sky-400/30 dark:bg-sky-400/15 dark:text-sky-300">
+          <Sparkles className="size-3 text-indigo-600 dark:text-sky-400" />
           <span>{tag}</span>
         </span>
         <span className="text-[11px] font-mono font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -55,15 +55,15 @@ export function MotionTestCard({
       </div>
 
       {/* Card Body */}
-      <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors">
+      <h3 className="font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-sky-400 transition-colors">
         {title}
       </h3>
-      <p className="mt-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 font-sans leading-relaxed">
+      <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
         {description}
       </p>
 
       {/* Interactive Footer */}
-      <div className="mt-6 flex items-center justify-between border-t border-neutral-100 pt-4 dark:border-white/5 text-xs font-semibold text-neutral-800 dark:text-neutral-200 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+      <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/5 text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
         <span>Explore Architecture</span>
         <motion.span
           className="inline-block"

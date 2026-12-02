@@ -57,7 +57,7 @@ export function AmbientTelemetry() {
                 </div>
                 <div className="mt-2 flex items-center justify-between border-t border-neutral-200/50 pt-1.5 text-[10px] text-neutral-500 dark:border-white/5 dark:text-neutral-400">
                   <span>Synced Latency</span>
-                  <span className="font-mono text-amber-700 dark:text-orange-400 font-bold">28ms</span>
+                  <span className="font-mono text-indigo-700 dark:text-sky-400 font-bold">28ms</span>
                 </div>
               </div>
 

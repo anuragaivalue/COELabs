@@ -113,22 +113,22 @@ export function ParticleBackground() {
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
 
         if (isDark) {
-          // Dark Mode: Luminous amber-gold & warm orange cyber glints
+          // Dark Mode: Luminous iValue cyan (#00c2f2) & brand sky (#58a4fb) nodes
           const fill = this.glow
-            ? `rgba(251, 146, 60, ${this.alpha})`
-            : `rgba(245, 158, 11, ${this.alpha})`;
+            ? `rgba(0, 194, 242, ${this.alpha})`
+            : `rgba(88, 164, 251, ${this.alpha})`;
           ctx.fillStyle = fill;
-          ctx.shadowBlur = this.radius * 3.5;
-          ctx.shadowColor = "rgba(249, 115, 22, 0.6)";
+          ctx.shadowBlur = this.radius * 3.2;
+          ctx.shadowColor = "rgba(0, 194, 242, 0.55)";
         } else {
-          // Light Mode: High-contrast rich amber-700 & orange-600 with boosted opacity & glow
-          const alpha = Math.min(this.alpha * LIGHT_PARTICLE_CONFIG.nodeAlphaMultiplier, 0.95);
+          // Light Mode: Crisp iValue brand-blue (#0b63d6) & mid-blue (#2b84f3) nodes
+          const alpha = Math.min(this.alpha * LIGHT_PARTICLE_CONFIG.nodeAlphaMultiplier * 0.72, 0.75);
           const fill = this.glow
-            ? `rgba(217, 119, 6, ${alpha})`
-            : `rgba(180, 83, 9, ${alpha})`;
+            ? `rgba(11, 99, 214, ${alpha})`
+            : `rgba(43, 132, 243, ${alpha})`;
           ctx.fillStyle = fill;
-          ctx.shadowBlur = this.radius * LIGHT_PARTICLE_CONFIG.nodeGlowBlur;
-          ctx.shadowColor = "rgba(180, 83, 9, 0.45)";
+          ctx.shadowBlur = this.radius * 2.5;
+          ctx.shadowColor = "rgba(11, 99, 214, 0.30)";
         }
 
         ctx.fill();
@@ -153,8 +153,8 @@ export function ParticleBackground() {
             ctx.moveTo(particles[i].x, particles[i].y);
             ctx.lineTo(particles[j].x, particles[j].y);
             ctx.strokeStyle = isDark
-              ? `rgba(245, 158, 11, ${lineAlpha})`
-              : `rgba(180, 83, 9, ${lineAlpha})`;
+              ? `rgba(0, 194, 242, ${lineAlpha})`
+              : `rgba(11, 99, 214, ${lineAlpha * 0.65})`;
             ctx.lineWidth = isDark ? 0.75 : LIGHT_PARTICLE_CONFIG.lineStrokeWidth;
             ctx.stroke();
           }

@@ -266,7 +266,7 @@ export default function UserDashboardPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           {/* Identity & Status */}
           <div className="flex items-center gap-4">
-            <div className="size-14 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 font-bold text-xl shadow-xs shrink-0 overflow-hidden">
+            <div className="size-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-sky-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 font-bold text-xl shadow-xs shrink-0 overflow-hidden">
               {currentUser.image ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -308,7 +308,7 @@ export default function UserDashboardPage() {
             href="/dashboard/user/track"
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-xs transition-all self-start md:self-auto shrink-0 group"
           >
-            <Clock className="size-3.5 text-amber-500" />
+            <Clock className="size-3.5 text-indigo-500" />
             <span>Track My Requests</span>
             <span className="ml-1 px-1.5 py-0.2 rounded-full bg-neutral-800 dark:bg-neutral-200 text-white dark:text-neutral-900 text-[10px] font-mono font-bold">
               {requestsStats.total}
@@ -328,7 +328,7 @@ export default function UserDashboardPage() {
             <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
               Active Products
             </span>
-            <span className="p-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
               <Layers className="size-3.5" />
             </span>
           </div>
@@ -383,20 +383,20 @@ export default function UserDashboardPage() {
         </div>
 
         {/* Card 4: Pending Inquiries */}
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4.5 backdrop-blur-sm shadow-2xs">
+        <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4.5 backdrop-blur-sm shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Pending Inquiries
             </span>
-            <span className="p-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
               <AlertCircle className="size-3.5" />
             </span>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-amber-700 dark:text-amber-300">
+            <span className="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-300">
               {requestsStats.pending}
             </span>
-            <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80 font-medium">
+            <span className="text-[10px] text-indigo-600/80 dark:text-indigo-400/80 font-medium">
               Under Review
             </span>
           </div>
@@ -426,7 +426,7 @@ export default function UserDashboardPage() {
 
           <Link
             href="/dashboard/user/products"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-amber-500 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-amber-600 dark:hover:text-amber-400 shadow-2xs transition-all group shrink-0"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-2xs transition-all group shrink-0"
           >
             <span>See All Products</span>
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
@@ -436,7 +436,7 @@ export default function UserDashboardPage() {
         {/* Product Cards Grid (First 4-5) */}
         {loadingProducts ? (
           <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-            <Loader2 className="size-7 animate-spin text-amber-500 mb-2" />
+            <Loader2 className="size-7 animate-spin text-indigo-500 mb-2" />
             <p className="text-xs">Loading featured OEM products...</p>
           </div>
         ) : products.length === 0 ? (
@@ -454,7 +454,7 @@ export default function UserDashboardPage() {
             {products.slice(0, 5).map((item) => (
               <div
                 key={item.id}
-                className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-amber-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
+                className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-indigo-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
               >
                 <div className="p-5 space-y-3">
                   {/* Top Row: OEM Logo & Status */}
@@ -476,12 +476,12 @@ export default function UserDashboardPage() {
                     </div>
 
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                         {item.oem}
                       </span>
                       {item.comingSoon === "Yes" ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                          <span className="size-1 rounded-full bg-amber-500" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                          <span className="size-1 rounded-full bg-indigo-500" />
                           Coming Soon
                         </span>
                       ) : (
@@ -495,7 +495,7 @@ export default function UserDashboardPage() {
 
                   {/* Heading & Details */}
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                    <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                       {item.head}
                     </h3>
                     <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -509,7 +509,7 @@ export default function UserDashboardPage() {
                 <div className="px-5 py-3 bg-neutral-50/70 dark:bg-neutral-900/60 border-t border-neutral-200/70 dark:border-white/5 flex items-center justify-between gap-3">
                   <Link
                     href={`/dashboard/user/products/${item.id}`}
-                    className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1 transition-colors cursor-pointer group/btn"
+                    className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 transition-colors cursor-pointer group/btn"
                   >
                     <span>Overview & Details</span>
                     <ExternalLink className="size-3 transition-transform group-hover/btn:translate-x-0.5" />
@@ -534,7 +534,7 @@ export default function UserDashboardPage() {
                     }}
                     className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
                   >
-                    <KeyRound className="size-3.5 text-amber-500" />
+                    <KeyRound className="size-3.5 text-indigo-500" />
                     <span>Request Access</span>
                   </button>
                 </div>
@@ -547,9 +547,9 @@ export default function UserDashboardPage() {
       {/* ======================================================== */}
       {/* SECTION 4: QUICK TRACKING STRIP                          */}
       {/* ======================================================== */}
-      <div className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-r from-indigo-500/10 via-indigo-500/5 to-transparent p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <div className="size-10 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
             <Clock className="size-5" />
           </div>
           <div>
@@ -565,7 +565,7 @@ export default function UserDashboardPage() {
 
         <Link
           href="/dashboard/user/track"
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:border-amber-500 text-xs font-bold text-neutral-900 dark:text-white shadow-2xs transition-colors self-start sm:self-auto shrink-0"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 text-xs font-bold text-neutral-900 dark:text-white shadow-2xs transition-colors self-start sm:self-auto shrink-0"
         >
           <span>Open Track My Product</span>
           <ArrowRight className="size-3.5" />
@@ -594,7 +594,7 @@ export default function UserDashboardPage() {
                   )}
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                     {selectedProduct.oem}
                   </span>
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
@@ -606,7 +606,7 @@ export default function UserDashboardPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/dashboard/user/products/${selectedProduct.id}`}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500 shadow-2xs transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-500 shadow-2xs transition-colors"
                 >
                   <span>Full Page View</span>
                   <ExternalLink className="size-3" />
@@ -625,8 +625,8 @@ export default function UserDashboardPage() {
             {/* Modal Body */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-gold-scrollbar text-xs">
               {selectedProduct.headDetails && (
-                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-neutral-700 dark:text-neutral-300">
-                  <h4 className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1">
+                <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-neutral-700 dark:text-neutral-300">
+                  <h4 className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider mb-1">
                     Executive Summary
                   </h4>
                   <p className="leading-relaxed">{selectedProduct.headDetails}</p>
@@ -652,7 +652,7 @@ export default function UserDashboardPage() {
               {selectedProduct.supportContent && (
                 <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-2">
                   <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Headphones className="size-3.5 text-amber-500" />
+                    <Headphones className="size-3.5 text-indigo-500" />
                     <span>Support & Assigned Solution Lead</span>
                   </h4>
                   <div
@@ -700,7 +700,7 @@ export default function UserDashboardPage() {
                 }}
                 className="flex items-center gap-2 px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs cursor-pointer"
               >
-                <KeyRound className="size-3.5 text-amber-500" />
+                <KeyRound className="size-3.5 text-indigo-500" />
                 <span>Request Access</span>
               </button>
             </div>
@@ -716,7 +716,7 @@ export default function UserDashboardPage() {
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   Evaluation Access Request
                 </span>
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
@@ -760,7 +760,7 @@ export default function UserDashboardPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.startDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.startDate && (
@@ -788,7 +788,7 @@ export default function UserDashboardPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.endDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.endDate && (
@@ -816,7 +816,7 @@ export default function UserDashboardPage() {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all outline-none cursor-pointer",
                     formErrors.timezone
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 >
                   {GLOBAL_TIMEZONES.map((tz, i) => (
@@ -854,7 +854,7 @@ export default function UserDashboardPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.organizationName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.organizationName && (
@@ -882,7 +882,7 @@ export default function UserDashboardPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.countryName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.countryName && (
@@ -925,7 +925,7 @@ export default function UserDashboardPage() {
                         className={cn(
                           "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between",
                           isSelected
-                            ? "border-amber-500 bg-amber-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-amber-500/30"
+                            ? "border-indigo-500 bg-indigo-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-indigo-500/30"
                             : "border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-600 dark:text-neutral-400"
                         )}
                       >
@@ -934,7 +934,7 @@ export default function UserDashboardPage() {
                             <Icon
                               className={cn(
                                 "size-3.5",
-                                isSelected ? "text-amber-500" : "text-neutral-400"
+                                isSelected ? "text-indigo-500" : "text-neutral-400"
                               )}
                             />
                             <span>{purpose.title}</span>
@@ -943,7 +943,7 @@ export default function UserDashboardPage() {
                             className={cn(
                               "size-3 rounded-full border flex items-center justify-center",
                               isSelected
-                                ? "border-amber-500 bg-amber-500"
+                                ? "border-indigo-500 bg-indigo-500"
                                 : "border-neutral-400"
                             )}
                           >
@@ -985,7 +985,7 @@ export default function UserDashboardPage() {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800 text-neutral-900 dark:text-white resize-none transition-all outline-none",
                     formErrors.comments
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 />
                 {formErrors.comments && (
@@ -1011,9 +1011,9 @@ export default function UserDashboardPage() {
                   className="flex items-center gap-2 px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold shadow-2xs disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRequest ? (
-                    <Loader2 className="size-4 animate-spin text-amber-500" />
+                    <Loader2 className="size-4 animate-spin text-indigo-500" />
                   ) : (
-                    <KeyRound className="size-3.5 text-amber-500" />
+                    <KeyRound className="size-3.5 text-indigo-500" />
                   )}
                   <span>Submit Request</span>
                 </button>

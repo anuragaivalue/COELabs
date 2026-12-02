@@ -32,7 +32,7 @@ export default function MultiplierDetailPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
             >
               <LuChevronLeft className="size-3.5" />
               <span>Home</span>

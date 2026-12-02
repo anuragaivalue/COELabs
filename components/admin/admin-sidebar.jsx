@@ -208,7 +208,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                     className={cn(
                       "group flex items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors relative",
                       item.active
-                        ? "bg-neutral-100 dark:bg-white/5 text-neutral-900 dark:text-white border-l-2 border-yellow-800 dark:border-orange-100 font-semibold"
+                        ? "bg-neutral-100 dark:bg-white/5 text-neutral-900 dark:text-white border-l-2 border-indigo-600 dark:border-sky-100 font-semibold"
                         : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-neutral-200",
                       collapsed && "justify-center px-2"
                     )}
@@ -300,7 +300,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                 )}
                 title={collapsed ? "User Dashboard View" : undefined}
               >
-                <Sparkles className="size-3.5 shrink-0 text-yellow-800 dark:text-orange-200" />
+                <Sparkles className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-200" />
                 {!collapsed && <span>User View</span>}
               </Link>
             </div>
@@ -353,7 +353,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                 )}
               </div>
               <div className="flex flex-col min-w-0 text-left">
-                <span className="text-xs font-semibold text-neutral-900 dark:text-white truncate group-hover:text-amber-500 transition-colors">
+                <span className="text-xs font-semibold text-neutral-900 dark:text-white truncate group-hover:text-indigo-500 transition-colors">
                   {userName}
                 </span>
                 <span className="text-[10px] text-neutral-500 truncate">

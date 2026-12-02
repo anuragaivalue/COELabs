@@ -330,7 +330,7 @@ function SocCalculatorContent() {
         {/* Breadcrumb & Header */}
         <div className="mb-6">
           <nav className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3 print:hidden">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Home
             </Link>
             <LuChevronRight className="size-3.5" />
@@ -341,7 +341,7 @@ function SocCalculatorContent() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 mb-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-500/20 mb-2">
                 <LuShieldCheck className="size-3.5" />
                 <span>Security Operations Center</span>
               </div>
@@ -361,7 +361,7 @@ function SocCalculatorContent() {
                   onClick={() => setCurrency("USD")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "USD"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -372,7 +372,7 @@ function SocCalculatorContent() {
                   onClick={() => setCurrency("INR")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "INR"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -404,7 +404,7 @@ function SocCalculatorContent() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <LuPrinter className="size-3.5" />
                 <span>Print / PDF</span>
@@ -417,10 +417,10 @@ function SocCalculatorContent() {
         <CalculatorNav active="soc" />
 
         {/* Concise Functional Description Block */}
-        <div className="mb-8 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
-          <LuInfo className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="mb-8 p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
+          <LuInfo className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-amber-900 dark:text-amber-300">How this model works:</span>
+            <span className="font-bold text-indigo-900 dark:text-indigo-300">How this model works:</span>
             <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
               This calculator quantifies baseline financial exposure and calculates ROI alongside <strong>ROSI (Return on Security Investment)</strong>. It models capital and operational investments across analysts, detection engineering, and SIEM/SOAR platforms, while integrating modern <strong>AI Autonomous Alert Triage</strong> toil reduction, MTTD/MTTR velocity gains, downtime avoidance, and breach mitigation.
             </p>
@@ -431,13 +431,13 @@ function SocCalculatorContent() {
         <section className="mb-10" aria-label="Key Performance Indicators">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <LuTrendingUp className="size-5 text-amber-600 dark:text-amber-400" />
+              <LuTrendingUp className="size-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Executive Readout & ROSI Projections
               </h2>
             </div>
             <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-              Active Currency: <span className="text-amber-600 dark:text-orange-400 font-bold">{currency} ({getCurrencySymbol(currency)})</span>
+              Active Currency: <span className="text-indigo-600 dark:text-sky-400 font-bold">{currency} ({getCurrencySymbol(currency)})</span>
             </div>
           </div>
 
@@ -445,7 +445,7 @@ function SocCalculatorContent() {
             {/* 3-Year ROI */}
             <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/80 p-3.5 shadow-xs">
               <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">ROI (3-Year)</div>
-              <div className="mt-1 text-xl sm:text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="mt-1 text-xl sm:text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
                 {formatPercent(results.roi3y)}
               </div>
               <div className="mt-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
@@ -454,12 +454,12 @@ function SocCalculatorContent() {
             </div>
 
             {/* ROSI (Return on Security Investment) */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 p-3.5 shadow-xs">
-              <div className="text-[11px] font-bold text-amber-800 dark:text-amber-300">ROSI (3-Year)</div>
-              <div className="mt-1 text-xl sm:text-2xl font-black text-amber-700 dark:text-amber-300">
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 dark:bg-indigo-500/15 p-3.5 shadow-xs">
+              <div className="text-[11px] font-bold text-indigo-800 dark:text-indigo-300">ROSI (3-Year)</div>
+              <div className="mt-1 text-xl sm:text-2xl font-black text-indigo-700 dark:text-indigo-300">
                 {formatPercent(results.rosi3y)}
               </div>
-              <div className="mt-0.5 text-[10px] text-amber-700/80 dark:text-amber-400">
+              <div className="mt-0.5 text-[10px] text-indigo-700/80 dark:text-indigo-400">
                 Net security return
               </div>
             </div>
@@ -529,7 +529,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">1</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">1</span>
                   Current Security Posture & Incident Costs
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -547,7 +547,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.incidentsPerYear}
                     onChange={(e) => handleInputChange("incidentsPerYear", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Security alerts requiring manual triage & investigation.</p>
                 </div>
@@ -561,7 +561,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.avgIncidentCost}
                     onChange={(e) => handleInputChange("avgIncidentCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Investigation, remediation, and operational disruption.</p>
                 </div>
@@ -575,7 +575,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.majorBreaches5y}
                     onChange={(e) => handleInputChange("majorBreaches5y", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Expected major data incidents over 5 years.</p>
                 </div>
@@ -589,7 +589,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.avgBreachCost}
                     onChange={(e) => handleInputChange("avgBreachCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Data recovery, legal fees, forensic, and reputation impact.</p>
                 </div>
@@ -603,7 +603,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.mttdHours}
                     onChange={(e) => handleInputChange("mttdHours", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Current mean time to detect active anomalies.</p>
                 </div>
@@ -617,7 +617,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.mttrHours}
                     onChange={(e) => handleInputChange("mttrHours", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Current mean time to contain and resolve threats.</p>
                 </div>
@@ -625,15 +625,15 @@ function SocCalculatorContent() {
             </div>
 
             {/* Section 2: AI-SOC & Autonomous Triage (NEW!) */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-amber-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-amber-950/20 p-6 shadow-xs">
+            <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-indigo-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-indigo-950/20 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-bold">2</span>
+                    <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/20 text-indigo-800 dark:text-indigo-400 text-xs font-bold">2</span>
                     AI-SOC & Autonomous Alert Triage
                   </h3>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-400 border border-amber-500/20">
-                    <LuBot className="size-3 text-amber-600 dark:text-amber-400" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-400 border border-indigo-500/20">
+                    <LuBot className="size-3 text-indigo-600 dark:text-indigo-400" />
                     AI Acceleration
                   </span>
                 </div>
@@ -652,7 +652,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.monthlyAlertVolume}
                     onChange={(e) => handleInputChange("monthlyAlertVolume", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Total raw security alerts per month.</p>
                 </div>
@@ -667,7 +667,7 @@ function SocCalculatorContent() {
                     max="100"
                     value={inputs.autoTriagePct}
                     onChange={(e) => handleInputChange("autoTriagePct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Triaged without human analyst fatigue.</p>
                 </div>
@@ -681,21 +681,21 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.analystHourlyCost}
                     onChange={(e) => handleInputChange("analystHourlyCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fully loaded frontline analyst rate.</p>
                 </div>
               </div>
 
               {/* Dynamic Live AI Benefit Pill */}
-              <div className="mt-4 p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="mt-4 p-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
-                  <LuSparkles className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <LuSparkles className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>
                     Autonomously triaging <strong>{Math.round(results.monthlyTriagedAlerts).toLocaleString()}</strong> alerts/mo saves ~<strong>{Math.round(results.monthlyHoursSaved)} hrs/mo</strong> of manual toil.
                   </span>
                 </div>
-                <div className="font-mono font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                <div className="font-mono font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
                   + {formatMoney(results.aiAnnualSavings)}/yr in AI efficiency
                 </div>
               </div>
@@ -705,7 +705,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">3</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">3</span>
                   SOC Investment – Tooling & Personnel
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -723,7 +723,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.initialTooling}
                     onChange={(e) => handleInputChange("initialTooling", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Upfront SIEM, SOAR, EDR licenses.</p>
                 </div>
@@ -737,7 +737,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.implementationCost}
                     onChange={(e) => handleInputChange("implementationCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Architecture, rule tuning, integrations.</p>
                 </div>
@@ -751,7 +751,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.annualPlatform}
                     onChange={(e) => handleInputChange("annualPlatform", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Cloud ingest, recurring software fees.</p>
                 </div>
@@ -765,7 +765,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.complianceSavings}
                     onChange={(e) => handleInputChange("complianceSavings", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Reduced audit prep & penalties.</p>
                 </div>
@@ -779,7 +779,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.analystCount}
                     onChange={(e) => handleInputChange("analystCount", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Tier 1 & Tier 2 frontline analysts.</p>
                 </div>
@@ -793,7 +793,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.analystSalary}
                     onChange={(e) => handleInputChange("analystSalary", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fully loaded compensation per analyst.</p>
                 </div>
@@ -807,7 +807,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.engineerCount}
                     onChange={(e) => handleInputChange("engineerCount", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Detection engineers & content leads.</p>
                 </div>
@@ -821,7 +821,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.engineerSalary}
                     onChange={(e) => handleInputChange("engineerSalary", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fully loaded compensation per engineer.</p>
                 </div>
@@ -832,7 +832,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">4</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">4</span>
                   Expected Improvements with SOC
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -851,7 +851,7 @@ function SocCalculatorContent() {
                     max="100"
                     value={inputs.breachReduction}
                     onChange={(e) => handleInputChange("breachReduction", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Expected reduction in major breach occurrence.</p>
                 </div>
@@ -866,7 +866,7 @@ function SocCalculatorContent() {
                     max="100"
                     value={inputs.incidentCostReduction}
                     onChange={(e) => handleInputChange("incidentCostReduction", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Lower investigation costs via playbooks.</p>
                 </div>
@@ -881,7 +881,7 @@ function SocCalculatorContent() {
                     max="100"
                     value={inputs.mttdImprovement}
                     onChange={(e) => handleInputChange("mttdImprovement", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Speed improvement in detecting attacks.</p>
                 </div>
@@ -896,7 +896,7 @@ function SocCalculatorContent() {
                     max="100"
                     value={inputs.mttrImprovement}
                     onChange={(e) => handleInputChange("mttrImprovement", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Speed improvement in threat containment.</p>
                 </div>
@@ -910,7 +910,7 @@ function SocCalculatorContent() {
                     min="0"
                     value={inputs.downtimeCostHour}
                     onChange={(e) => handleInputChange("downtimeCostHour", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Operational cost of service interruption during active breaches.</p>
                 </div>
@@ -924,7 +924,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuTrendingUp className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuTrendingUp className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Cumulative Net Savings ({currency})</span>
                 </h3>
                 <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -941,8 +941,8 @@ function SocCalculatorContent() {
                   <svg className="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 500 140">
                     <defs>
                       <linearGradient id="socSavingsGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#d97706" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#d97706" stopOpacity="0.0" />
+                        <stop offset="0%" stopColor="#0b63d6" stopOpacity="0.25" />
+                        <stop offset="100%" stopColor="#0b63d6" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
 
@@ -970,10 +970,10 @@ function SocCalculatorContent() {
 
                       return (
                         <>
-                          <path d={pathD} fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" />
+                          <path d={pathD} fill="none" stroke="#0b63d6" strokeWidth="2.5" strokeLinecap="round" />
                           {points.map((p, idx) => (
                             <g key={idx}>
-                              <circle cx={p.x} cy={p.y} r="4" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+                              <circle cx={p.x} cy={p.y} r="4" fill="#0b63d6" stroke="#ffffff" strokeWidth="2" />
                               <text
                                 x={p.x}
                                 y={p.y - 8}
@@ -1002,7 +1002,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuLayers className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuLayers className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Annual Cost vs. With SOC ({currency})</span>
                 </h3>
                 <span className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -1034,7 +1034,7 @@ function SocCalculatorContent() {
 
                           {/* SOC Operating Cost */}
                           <div
-                            className="w-1/2 max-w-[20px] bg-amber-500/80 hover:bg-amber-500 rounded-t-sm transition-all relative group"
+                            className="w-1/2 max-w-[20px] bg-indigo-500/80 hover:bg-indigo-500 rounded-t-sm transition-all relative group"
                             style={{ height: `${socHeight}%` }}
                           >
                             <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block bg-neutral-900 text-white text-[10px] px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap z-10">
@@ -1056,7 +1056,7 @@ function SocCalculatorContent() {
                     <span className="text-[11px] text-neutral-600 dark:text-neutral-400">Expected Loss (Before)</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="size-2.5 rounded-xs bg-amber-500" />
+                    <span className="size-2.5 rounded-xs bg-indigo-500" />
                     <span className="text-[11px] text-neutral-600 dark:text-neutral-400">SOC Operating Budget</span>
                   </div>
                 </div>
@@ -1067,7 +1067,7 @@ function SocCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-4 shadow-xs text-xs space-y-2">
               <div className="flex items-center justify-between font-bold text-neutral-900 dark:text-white">
                 <span className="flex items-center gap-1.5">
-                  <LuSparkles className="size-3.5 text-amber-600 dark:text-amber-400" />
+                  <LuSparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                   Live Economic Summary
                 </span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">
@@ -1145,7 +1145,7 @@ function SocCalculatorContent() {
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(results.initialInvestment)}</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(results.initialInvestment)}</td>
                 </tr>
-                <tr className="border-t border-neutral-200 dark:border-white/10 bg-amber-500/5 dark:bg-amber-500/10 font-bold text-amber-900 dark:text-amber-300">
+                <tr className="border-t border-neutral-200 dark:border-white/10 bg-indigo-500/5 dark:bg-indigo-500/10 font-bold text-indigo-900 dark:text-indigo-300">
                   <td className="py-3 px-4">Net Economic Value / Benefit</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(results.annualBenefits)}</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(results.net3y)}</td>

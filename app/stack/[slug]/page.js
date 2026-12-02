@@ -9,33 +9,47 @@ import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { stackControlsData } from "@/data/stack-controls";
 import { solutionStacks } from "@/data/stacks";
 import {
-  Shield,
-  Layers,
   ArrowRight,
+  Calculator,
+  Check,
   ChevronLeft,
-  CheckCircle2,
-  TrendingUp,
   FileCheck2,
-  ExternalLink,
-  Laptop2
+  Layers,
+  Minus,
+  TrendingUp
 } from "lucide-react";
+
+function findVerifiedStack(slug) {
+  if (!slug) return null;
+  if (stackControlsData[slug]) return stackControlsData[slug];
+  const lower = slug.toLowerCase();
+  const matchedKey = Object.keys(stackControlsData).find(
+    (k) => k.toLowerCase() === lower
+  );
+  return matchedKey ? stackControlsData[matchedKey] : null;
+}
 
 export async function generateStaticParams() {
   const customSlugs = Object.keys(stackControlsData).map((slug) => ({ slug }));
-  const dataSlugs = solutionStacks.map((s) => ({ slug: s.id }));
+  const seen = new Set(customSlugs.map((s) => s.slug.toLowerCase()));
+  const dataSlugs = solutionStacks
+    .filter((s) => s.id && !seen.has(s.id.toLowerCase()))
+    .map((s) => ({ slug: s.id }));
   return [...customSlugs, ...dataSlugs];
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const customStack = stackControlsData[slug];
-  if (customStack) {
+  const verified = findVerifiedStack(slug);
+  if (verified) {
     return {
-      title: `${customStack.title} | iValue Center of Excellence`,
-      description: customStack.tagline
+      title: `${verified.title} | iValue Center of Excellence`,
+      description: verified.overview || verified.title
     };
   }
-  const fallback = solutionStacks.find((s) => s.id === slug);
+  const fallback = solutionStacks.find(
+    (s) => s.id === slug || s.id?.toLowerCase() === slug?.toLowerCase()
+  );
   if (fallback) {
     return {
       title: `${fallback.title} | iValue Center of Excellence`,
@@ -47,50 +61,358 @@ export async function generateMetadata({ params }) {
   };
 }
 
+function renderMatrixCell(value, colHeader, colIdx) {
+  const trimmed = (value || "").trim();
+
+  if (trimmed === "✅") {
+    return (
+      <span
+        className="inline-flex size-6 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300"
+        title={`${colHeader}: Mapped`}
+        aria-label="Mapped"
+      >
+        <Check className="size-3.5" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (trimmed === "⬜" || trimmed === "") {
+    return (
+      <span
+        className="inline-flex size-6 items-center justify-center rounded-full text-slate-300 dark:text-slate-600"
+        title={`${colHeader}: Not applicable`}
+        aria-label="Not applicable"
+      >
+        <Minus className="size-3.5" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (colIdx === 0) {
+    return (
+      <span className="font-mono text-[11px] font-bold text-indigo-700 dark:text-sky-400">
+        {trimmed}
+      </span>
+    );
+  }
+
+  const headerLower = (colHeader || "").toLowerCase();
+  if (headerLower.includes("control area")) {
+    return (
+      <span className="font-semibold text-slate-900 dark:text-white">
+        {trimmed}
+      </span>
+    );
+  }
+
+  if (
+    headerLower.includes("oem") ||
+    headerLower.includes("stack required") ||
+    headerLower.includes("tools")
+  ) {
+    return (
+      <span className="inline-block rounded-lg border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 dark:border-sky-400/20 dark:bg-sky-500/12 dark:text-sky-200">
+        {trimmed}
+      </span>
+    );
+  }
+
+  if (headerLower.includes("domain") || headerLower.includes("technology")) {
+    return (
+      <span className="inline-block rounded-md border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+        {trimmed}
+      </span>
+    );
+  }
+
+  return (
+    <span className="text-slate-600 dark:text-slate-300 leading-relaxed">
+      {trimmed}
+    </span>
+  );
+}
+
 export default async function StackControlsPage({ params }) {
   const { slug } = await params;
 
-  // Prioritize solutionStacks for 1:1 verbatim data matching the MAIN site
+  // 1. Prioritize verified counterpart Multi-Stack Control Matrices (13 Technology & Vertical stacks)
+  const verifiedStack = findVerifiedStack(slug);
+
+  if (verifiedStack) {
+    const isVertical = verifiedStack.category === "Vertical Industry Stack";
+    const suiteHref = isVertical ? "/vertical-stacks" : "/technology-stacks";
+    const suiteLabel = isVertical
+      ? "Vertical Stacks Suite"
+      : "Technology Stacks Suite";
+
+    const allActions = [
+      ...verifiedStack.relatedCalculators.map((item) => ({
+        ...item,
+        kind: "calculator"
+      })),
+      ...verifiedStack.relatedMultipliers.map((item) => ({
+        ...item,
+        kind: "multiplier"
+      }))
+    ];
+
+    return (
+      <div className="relative min-h-screen flex flex-col bg-transparent text-foreground transition-colors duration-900">
+        <Navbar />
+
+        <main className="flex-1 py-10 md:py-16">
+          <div className="mx-auto max-w-7xl px-6 sm:px-10">
+            {/* Breadcrumb */}
+            <nav className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
+              >
+                <ChevronLeft className="size-3.5" aria-hidden="true" />
+                <span>Home</span>
+              </Link>
+              <span>/</span>
+              <Link
+                href={suiteHref}
+                className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
+              >
+                {suiteLabel}
+              </Link>
+              <span>/</span>
+              <span className="font-semibold text-slate-900 dark:text-white">
+                {verifiedStack.shortTitle}
+              </span>
+            </nav>
+
+            {/* Hero Header + Related Calculators & Multipliers Panel */}
+            <div className="mt-8 grid grid-cols-1 gap-8 pb-10 border-b border-slate-200/80 dark:border-sky-400/15 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-white/85 px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-xs backdrop-blur-md dark:border-sky-400/25 dark:bg-[#0b1430]/80 dark:text-sky-300">
+                  <IValueEmblem className="size-3.5" />
+                  <span>{verifiedStack.category}</span>
+                </div>
+
+                <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12] dark:text-white">
+                  {verifiedStack.title}
+                </h1>
+
+                {verifiedStack.overview && (
+                  <p className="mt-4 font-sans text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {verifiedStack.overview}
+                  </p>
+                )}
+
+                {verifiedStack.note && (
+                  <p className="mt-3 inline-block rounded-lg border border-slate-200/80 bg-slate-100/75 px-3 py-1.5 font-sans text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                    {verifiedStack.note}
+                  </p>
+                )}
+
+                {/* Primary Inline Action Buttons matching counterpart layout */}
+                {allActions.length > 0 && (
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    {allActions.slice(0, 2).map((action, idx) => (
+                      <Link
+                        key={action.href}
+                        href={action.href}
+                        className={
+                          idx === 0
+                            ? "inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-all hover:brightness-110 hover:-translate-y-0.5"
+                            : "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 bg-white/85 px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-xs backdrop-blur-md transition-all hover:border-indigo-400/60 hover:bg-indigo-50/70 hover:text-indigo-700 dark:border-sky-400/25 dark:bg-[#0b1430]/80 dark:text-slate-100 dark:hover:border-sky-400/50 dark:hover:bg-[#101d42]"
+                        }
+                      >
+                        {action.kind === "calculator" ? (
+                          <Calculator className="size-4" aria-hidden="true" />
+                        ) : (
+                          <TrendingUp className="size-4" aria-hidden="true" />
+                        )}
+                        <span>{action.label}</span>
+                        <ArrowRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {/* Computed Matrix Metadata Pills */}
+                <div className="mt-6 flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-white/80 px-3 py-1 text-xs font-semibold text-slate-700 dark:border-sky-400/15 dark:bg-[#0b1430]/75 dark:text-slate-200">
+                    <Layers className="size-3.5 text-indigo-600 dark:text-sky-400" aria-hidden="true" />
+                    <span>{verifiedStack.rows.length} Controls Mapped</span>
+                  </span>
+                  {verifiedStack.frameworks.map((fw) => (
+                    <span
+                      key={fw}
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-500/15 dark:text-emerald-300"
+                    >
+                      <FileCheck2 className="size-3" aria-hidden="true" />
+                      <span>{fw}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Related Calculators & Revenue Multipliers Card (replaces removed Live Lab Access card) */}
+              <aside className="lg:col-span-5 rounded-2xl border border-slate-200/90 bg-white/90 p-6 shadow-md backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#0b1430]/85">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-white/10">
+                  <div>
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
+                      Related Tools & Accelerators
+                    </p>
+                    <h2 className="mt-1 font-display text-base font-bold text-slate-900 dark:text-white">
+                      Calculators & Revenue Multipliers
+                    </h2>
+                  </div>
+                  <Link
+                    href="/calculator"
+                    className="shrink-0 text-[11px] font-bold text-indigo-700 hover:underline dark:text-sky-400"
+                  >
+                    All Calculators
+                  </Link>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {allActions.map((action) => (
+                    <Link
+                      key={action.href}
+                      href={action.href}
+                      className="group block rounded-xl border border-slate-200/80 bg-slate-50/75 p-3.5 transition-all hover:border-indigo-400/60 hover:bg-indigo-50/50 hover:shadow-xs dark:border-sky-400/15 dark:bg-[#060d21]/60 dark:hover:border-sky-400/45 dark:hover:bg-[#101d42]/80"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-sky-300">
+                          {action.kind === "calculator" ? (
+                            <Calculator
+                              className="size-3.5 text-indigo-600 dark:text-sky-400 shrink-0"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <TrendingUp
+                              className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span>{action.label}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-1 shrink-0 rounded-full border border-slate-200/80 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                          {action.kind === "calculator"
+                            ? "ROI Calculator"
+                            : "Multiplier"}
+                          <ArrowRight
+                            className="size-3 transition-transform group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                      {action.relatesTo && (
+                        <p className="mt-1.5 font-sans text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                          {action.relatesTo}
+                        </p>
+                      )}
+                    </Link>
+                  ))}
+                </div>
+              </aside>
+            </div>
+
+            {/* Verified Regulatory Control Matrix Table */}
+            <section className="mt-10">
+              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
+                <div>
+                  <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                    {verifiedStack.title}
+                  </h2>
+                  <p className="mt-1 font-sans text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                    Showing all {verifiedStack.rows.length} verified controls mapped to standards and OEM technologies.
+                  </p>
+                </div>
+
+                <Link
+                  href={suiteHref}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:underline dark:text-sky-400"
+                >
+                  <span>Back to {suiteLabel}</span>
+                  <ArrowRight className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md dark:border-sky-400/15 dark:bg-[#0b1430]/90">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200/90 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-sky-400/15 dark:bg-[#071a5c]/45 dark:text-slate-200">
+                        {verifiedStack.columns.map((col, idx) => (
+                          <th
+                            key={idx}
+                            className={`py-3.5 px-3.5 sm:px-4 whitespace-nowrap ${
+                              verifiedStack.frameworks.includes(col)
+                                ? "text-center"
+                                : ""
+                            }`}
+                          >
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs font-sans">
+                      {verifiedStack.rows.map((row, rIdx) => (
+                        <tr
+                          key={rIdx}
+                          className="hover:bg-indigo-50/40 dark:hover:bg-sky-500/5 transition-colors"
+                        >
+                          {verifiedStack.columns.map((col, cIdx) => (
+                            <td
+                              key={cIdx}
+                              className={`py-3.5 px-3.5 sm:px-4 align-top ${
+                                verifiedStack.frameworks.includes(col)
+                                  ? "text-center whitespace-nowrap"
+                                  : cIdx === 0
+                                    ? "whitespace-nowrap"
+                                    : "min-w-[140px]"
+                              }`}
+                            >
+                              {renderMatrixCell(row[cIdx], col, cIdx)}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <Footer />
+      </div>
+    );
+  }
+
+  // 2. Fallback for generic solutionStacks slugs (no Live Lab Access card)
   const fromSolution = solutionStacks.find(
-    (s) => s.id === slug || s.id.toLowerCase() === slug.toLowerCase()
+    (s) => s.id === slug || s.id?.toLowerCase() === slug?.toLowerCase()
   );
 
-  let stack = null;
-
-  if (fromSolution) {
-    stack = {
-      slug: fromSolution.id,
-      title: fromSolution.title,
-      shortTitle: fromSolution.title,
-      category: fromSolution.category || "Technology Stack",
-      tagline: fromSolution.overview || fromSolution.description || "Validated Multi-OEM Enterprise Solution Stack",
-      overview:
-        fromSolution.overview ||
-        fromSolution.description ||
-        "Enterprise-grade solution architecture integrating pre-validated multi-vendor blueprints and automated compliance controls from iValue Center of Excellence.",
-      compliance: [
-        { name: "CERT-In Guidelines", desc: "Mandatory incident response, logging & baseline security controls" },
-        { name: "RBI Cybersecurity Framework", desc: "Enterprise governance, third-party risk & continuous auditing" },
-        { name: "SEBI CSCRF", desc: "Critical cyber-resilience controls and automated evidence capture" },
-        { name: "ISO 27001:2022 / PCI-DSS v4.0", desc: "Turnkey mappings for enterprise audits and risk assessment" }
-      ],
-      oems: (fromSolution.oems || []).map((o) => ({
-        name: typeof o === "string" ? o : o.name,
-        role: "Certified OEM Partner",
-        logo: typeof o === "string" ? null : o.logo
-      })),
-      controls: (fromSolution.controls || []).map((c, i) => ({
-        id: typeof c === "object" && c.id ? c.id : `CTL-${String(i + 1).padStart(2, "0")}`,
-        name: typeof c === "object" ? (c.name || c.title) : c,
-        desc: typeof c === "object" && c.desc ? c.desc : ""
-      })),
-      multiplier: "Accelerate deployment timeline by 3.5x while minimizing procurement risk."
-    };
-  } else if (stackControlsData[slug]) {
-    stack = stackControlsData[slug];
-  } else {
+  if (!fromSolution) {
     notFound();
   }
+
+  const stack = {
+    slug: fromSolution.id,
+    title: fromSolution.title,
+    shortTitle: fromSolution.title,
+    category: fromSolution.category || "Solution Stack",
+    overview: fromSolution.overview || fromSolution.description || "",
+    oems: (fromSolution.oems || []).map((o) => ({
+      name: typeof o === "string" ? o : o.name,
+      logo: typeof o === "string" ? null : o.logo
+    })),
+    controls: (fromSolution.controls || []).map((c, i) => ({
+      id: typeof c === "object" && c.id ? c.id : String(i + 1),
+      name: typeof c === "object" ? c.name || c.title : c,
+      desc: typeof c === "object" && c.desc ? c.desc : ""
+    }))
+  };
 
   return (
     <div className="relative min-h-screen flex flex-col bg-transparent text-foreground transition-colors duration-900">
@@ -98,106 +420,74 @@ export default async function StackControlsPage({ params }) {
 
       <main className="flex-1 py-10 md:py-16">
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
-          {/* Breadcrumb & Navigation */}
-          <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 hover:text-amber-600 dark:hover:text-orange-400 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
             >
-              <ChevronLeft className="size-3.5" />
+              <ChevronLeft className="size-3.5" aria-hidden="true" />
               <span>Home</span>
             </Link>
             <span>/</span>
             <Link
               href="/#values"
-              className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors"
+              className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
             >
-              Solution Stacks
+              iValue Stacks
             </Link>
             <span>/</span>
-            <span className="text-neutral-800 dark:text-neutral-200 font-semibold truncate max-w-[200px] sm:max-w-none">
+            <span className="font-semibold text-slate-900 dark:text-white truncate">
               {stack.shortTitle}
             </span>
           </div>
 
-          {/* Hero Header */}
-          <div className="mt-8 flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8 pb-10 border-b border-neutral-200/80 dark:border-white/10">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
-                <IValueEmblem className="size-3.5" />
-                <span>{stack.category}</span>
-              </div>
-
-              <h1 className="mt-4 font-sans text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-5xl dark:text-white">
-                {stack.title}
-              </h1>
-
-              <p className="mt-4 font-display text-base sm:text-lg font-medium text-amber-700 dark:text-orange-400">
-                {stack.tagline}
-              </p>
-
-              <p className="mt-3 text-sm sm:text-base text-neutral-600 dark:text-neutral-300 font-sans leading-relaxed">
-                {stack.overview}
-              </p>
+          <div className="mt-8 pb-10 border-b border-slate-200/80 dark:border-sky-400/15">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/90 bg-white/85 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-[#0b1430]/80 dark:text-sky-300">
+              <IValueEmblem className="size-3.5" />
+              <span>{stack.category}</span>
             </div>
 
-            {/* Quick Actions Card */}
-            <div className="w-full lg:w-80 shrink-0 rounded-2xl border border-neutral-200/90 bg-white/90 p-6 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-neutral-900/90">
-              <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
-                <Laptop2 className="size-4" />
-                <span>Live Lab Access</span>
-              </div>
-              <h3 className="mt-2 text-base font-bold text-neutral-900 dark:text-white">
-                Test in Live CoE Lab
-              </h3>
-              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400 font-sans">
-                Experience this multi-stack blueprint running live with dedicated solution architects.
+            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+              {stack.title}
+            </h1>
+
+            {stack.overview && (
+              <p className="mt-4 max-w-3xl text-sm sm:text-base text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
+                {stack.overview}
               </p>
+            )}
 
-              <div className="mt-5 flex flex-col gap-2.5">
-                <Link
-                  href={`/request-access?stack=${encodeURIComponent(stack.slug)}`}
-                  className="flex items-center justify-center gap-2 rounded-xl bg-neutral-900 py-3 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-md transition-all"
-                >
-                  <span>Request Architecture Blueprint & Demo</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-
-                <Link
-                  href="/portal/marketplace"
-                  className="flex items-center justify-center gap-2 rounded-xl border border-neutral-300/80 bg-white py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:bg-neutral-800 transition-all"
-                >
-                  <span>Browse Full Marketplace</span>
-                </Link>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                href="/calculator"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-md transition-all hover:brightness-110"
+              >
+                <Calculator className="size-4" aria-hidden="true" />
+                <span>Explore ROI Calculators</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/technology-stacks"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300/90 bg-white/85 px-5 py-3 text-xs sm:text-sm font-bold text-slate-800 transition-all hover:border-indigo-400/60 dark:border-sky-400/25 dark:bg-[#0b1430]/80 dark:text-slate-100"
+              >
+                <span>Technology Stacks Suite</span>
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
             </div>
           </div>
 
-          {/* OEM Ecosystem Section */}
-          <section className="mt-12">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-sans text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  Validated OEM Ecosystem
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 font-sans">
-                  Best-of-breed technology partners pre-integrated and certified into this stack architecture.
-                </p>
-              </div>
-              <span className="hidden sm:inline-block rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-600 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                {stack.oems.length} OEM Partners
-              </span>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {stack.oems.map((oem, idx) => (
-                <Card
-                  key={idx}
-                  className="flex flex-col justify-between p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 transition-all shadow-sm"
-                >
-                  <div>
-                    {/* Clean white backdrop in dark mode for 100% logo visibility */}
-                    <div className="flex h-14 w-full items-center justify-center rounded-xl bg-neutral-100/90 dark:bg-white/95 p-2 shadow-2xs border border-neutral-200/50 dark:border-white/20 transition-all">
+          {stack.oems.length > 0 && (
+            <section className="mt-12">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                OEM Ecosystem ({stack.oems.length})
+              </h2>
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {stack.oems.map((oem, idx) => (
+                  <Card
+                    key={idx}
+                    className="p-5 border border-slate-200/90 bg-white/90 dark:border-sky-400/15 dark:bg-[#0b1430]/80 shadow-xs"
+                  >
+                    <div className="flex h-14 w-full items-center justify-center rounded-xl bg-slate-100/90 dark:bg-white/95 p-2 border border-slate-200/50 dark:border-white/20">
                       <OemImage
                         src={oem.logo}
                         alt={oem.name}
@@ -205,59 +495,38 @@ export default async function StackControlsPage({ params }) {
                         placeholderClassName="h-9 w-full"
                       />
                     </div>
-                    <CardTitle className="mt-3.5 text-sm font-bold text-neutral-900 dark:text-white">
+                    <CardTitle className="mt-3.5 text-sm font-bold text-slate-900 dark:text-white">
                       {oem.name}
                     </CardTitle>
-                    <CardDescription className="mt-1 text-xs font-sans text-neutral-500 dark:text-neutral-400">
-                      {oem.role}
+                    <CardDescription className="mt-1 text-xs font-sans text-slate-500 dark:text-slate-400">
+                      Integrated OEM Partner
                     </CardDescription>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-white/5 flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-amber-700 dark:text-orange-400">
-                      Certified Integration
-                    </span>
-                    <a
-                      href="https://coe.ivaluegroup.com/index"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-neutral-400 hover:text-neutral-700 dark:hover:text-white transition-colors"
-                    >
-                      <ExternalLink className="size-3.5" />
-                    </a>
-                  </div>
-                </Card>
-              ))}
-            </div>
-          </section>
-
-          {/* Blueprint Controls Section */}
-          {stack.controls && stack.controls.length > 0 && (
-            <section className="mt-16">
-              <div className="max-w-2xl">
-                <h2 className="font-sans text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                  Pre-Engineered Architecture Controls
-                </h2>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 font-sans">
-                  Turnkey controls mapped to regulatory frameworks to guarantee compliance and operational readiness.
-                </p>
+                  </Card>
+                ))}
               </div>
+            </section>
+          )}
 
+          {stack.controls.length > 0 && (
+            <section className="mt-12">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                Stack Controls
+              </h2>
               <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                 {stack.controls.map((control, idx) => (
                   <div
                     key={idx}
-                    className="flex gap-4 rounded-xl border border-neutral-200/80 bg-white/80 p-5 shadow-xs dark:border-white/10 dark:bg-neutral-900/70"
+                    className="flex gap-4 rounded-xl border border-slate-200/80 bg-white/85 p-5 shadow-xs dark:border-sky-400/15 dark:bg-[#0b1430]/80"
                   >
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 font-display text-xs font-bold text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
-                      {control.id || `0${idx + 1}`}
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 font-mono text-xs font-bold text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
+                      {control.id}
                     </span>
                     <div>
-                      <h3 className="font-display text-sm font-bold text-neutral-900 dark:text-white">
+                      <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
                         {control.name}
                       </h3>
                       {control.desc && (
-                        <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
+                        <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 font-sans leading-relaxed">
                           {control.desc}
                         </p>
                       )}
@@ -267,63 +536,6 @@ export default async function StackControlsPage({ params }) {
               </div>
             </section>
           )}
-
-          {/* Compliance & Regulatory Mappings */}
-          <section className="mt-16">
-            <div className="max-w-2xl">
-              <h2 className="font-sans text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                Regulatory Framework Mappings
-              </h2>
-              <p className="mt-1 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 font-sans">
-                Pre-audited against major national and international cybersecurity compliance frameworks.
-              </p>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {stack.compliance.map((comp, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-neutral-200/80 bg-white/70 p-4 shadow-2xs dark:border-white/10 dark:bg-neutral-900/60"
-                >
-                  <div className="flex items-center gap-2">
-                    <FileCheck2 className="size-4 text-emerald-600 dark:text-emerald-400" />
-                    <span className="font-display text-xs font-bold text-neutral-900 dark:text-white">
-                      {comp.name}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[11px] text-neutral-500 dark:text-neutral-400 font-sans">
-                    {comp.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Revenue Multiplier Box */}
-          <section className="mt-16 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent p-6 sm:p-8 dark:border-orange-500/25 dark:from-orange-500/15 dark:via-orange-500/5">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-800 dark:bg-orange-500/25 dark:text-orange-300">
-                  <TrendingUp className="size-3.5" />
-                  <span>Revenue Multiplier Impact</span>
-                </div>
-                <h3 className="mt-3 font-sans text-xl sm:text-2xl font-extrabold text-neutral-900 dark:text-white">
-                  Why Enterprises Choose This Stack Architecture
-                </h3>
-                <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-300 font-sans leading-relaxed">
-                  {stack.multiplier}
-                </p>
-              </div>
-
-              <Link
-                href={`/request-access?stack=${encodeURIComponent(stack.slug)}`}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-3.5 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-md transition-all shrink-0"
-              >
-                <span>Schedule Executive Blueprint Briefing</span>
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
-          </section>
         </div>
       </main>
 

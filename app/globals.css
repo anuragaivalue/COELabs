@@ -1,18 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=search');
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
+/* ============================================================================
+   iValue Virtual Labs CoE — Official Design System Tokens (tokens.css)
+   Brand family: Navy (#071a5c) -> Blue (#0b63d6) -> Cyan (#00c2f2)
+   Typography  : Plus Jakarta Sans (400-800) + Geist Mono
+   ============================================================================ */
+
 @theme inline {
-  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Montserrat', sans-serif;
-  --font-brand: 'Onest', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
+  --radius-xl: calc(var(--radius) + 4px);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -40,63 +47,187 @@
   --color-card-fill: var(--card-fill);
 }
 
+@theme {
+  /* iValue brand */
+  --color-brand-navy: #071a5c;
+  --color-brand-deep: #0a2a8a;
+  --color-brand-blue: #0b63d6;
+  --color-brand-sky: #1aa3ec;
+  --color-brand-cyan: #00c2f2;
+  --color-brand-ink: #0b1430;
+
+  /* Primary accent: Tailwind "indigo-*" is remapped to iValue blue (600 = primary) */
+  --color-indigo-50: #eef6ff;
+  --color-indigo-100: #d9ebff;
+  --color-indigo-200: #bcdbff;
+  --color-indigo-300: #8ec4ff;
+  --color-indigo-400: #58a4fb;
+  --color-indigo-500: #2b84f3;
+  --color-indigo-600: #0b63d6;
+  --color-indigo-700: #0a50b3;
+  --color-indigo-800: #0c4391;
+  --color-indigo-900: #0e3a77;
+  --color-indigo-950: #071a5c;
+
+  /* Secondary accent: Tailwind "sky-*" is remapped to iValue cyan */
+  --color-sky-50: #ecfbff;
+  --color-sky-100: #d2f4ff;
+  --color-sky-200: #a8eaff;
+  --color-sky-300: #6ddcff;
+  --color-sky-400: #2bc9fb;
+  --color-sky-500: #00b4ea;
+  --color-sky-600: #008fc4;
+  --color-sky-700: #03729d;
+  --color-sky-800: #0a5e80;
+  --color-sky-900: #0e4e6a;
+
+  /* Kit motion tokens */
+  --animate-flow: flow 2.4s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-fade-up: fade-up 0.6s ease-out both;
+
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 rgb(0 194 242 / 0.45);
+    }
+    70% {
+      box-shadow: 0 0 0 12px rgb(0 194 242 / 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgb(0 194 242 / 0);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Official Design Kit Utility Classes */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(120deg, #071a5c 0%, #0a3aa8 45%, #0b63d6 70%, #00c2f2 100%);
+}
+@utility bg-brand-soft {
+  background-image: radial-gradient(1200px 400px at 0% 0%, rgb(11 99 214 / 0.08), transparent 60%),
+    radial-gradient(900px 400px at 100% 0%, rgb(0 194 242 / 0.08), transparent 60%);
+}
+@utility text-brand-gradient {
+  background-image: linear-gradient(90deg, #0a2a8a, #0b63d6 50%, #00b4ea);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility bg-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
 :root {
-  --radius: 0.625rem;
-  /* Light Theme - Default */
-  --background: #ffffff;
-  --foreground: #111827;
+  --radius: 0.75rem; /* 12px = rounded-xl */
+
+  /* Plain CSS iValue Design System variables (tokens.css) */
+  --ivl-navy: #071a5c;
+  --ivl-deep: #0a2a8a;
+  --ivl-blue: #0b63d6;
+  --ivl-sky: #1aa3ec;
+  --ivl-cyan: #00c2f2;
+  --ivl-ink: #0b1430;
+  --ivl-gradient: linear-gradient(120deg, #071a5c 0%, #0a3aa8 45%, #0b63d6 70%, #00c2f2 100%);
+  --ivl-page: #f8fafc;        /* slate-50 */
+  --ivl-surface: #ffffff;
+  --ivl-border: #e2e8f0;      /* slate-200 */
+  --ivl-text: #0f172a;        /* slate-900 */
+  --ivl-text-2: #64748b;      /* slate-500 */
+  --ivl-text-3: #94a3b8;      /* slate-400 */
+  --ivl-success: #059669;     /* emerald-600 */
+  --ivl-warning: #d97706;     /* amber-600 (waiting/pending only) */
+  --ivl-danger: #e11d48;      /* rose-600 */
+  --ivl-radius-sm: 8px;
+  --ivl-radius: 12px;         /* rounded-xl: buttons, inputs */
+  --ivl-radius-lg: 16px;      /* rounded-2xl: cards */
+  --ivl-radius-xl: 24px;      /* rounded-3xl: dialogs */
+
+  /* Light Theme — Default (slate-50 page, white cards, slate-900 ink, iValue blue primary) */
+  --background: #f8fafc;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #111827;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #111827;
-  --primary: #0f172a;
+  --popover-foreground: #0f172a;
+  --primary: #0b63d6;
   --primary-foreground: #ffffff;
-  --secondary: #f3f4f6;
-  --secondary-foreground: #1f2937;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #334155;
   --muted: #f8fafc;
   --muted-foreground: #64748b;
-  --accent: #f1f5f9;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;
+  --accent: #eef6ff;
+  --accent-foreground: #0b63d6;
+  --destructive: #e11d48;
   --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #94a3b8;
-  --brand: #f97316;
+  --input: #cbd5e1;
+  --ring: #2b84f3;
+  --brand: #0b63d6;
 
-  --highlight: #b45309;
-  /* amber-700 / yellow-800 */
-  --card-edge: rgba(180, 83, 9, 0.12);
-  --card-edge-hover: rgba(180, 83, 9, 0.28);
-  --card-fill: rgba(255, 255, 255, 0.95);
+  --highlight: #0b63d6;
+  --card-edge: rgba(226, 232, 240, 0.85);
+  --card-edge-hover: #bcdbff;
+  --card-fill: rgba(255, 255, 255, 0.96);
 }
 
 .dark {
-  /* Dark Theme - High-Contrast Black & Warm Orange Telemetry Palette */
-  --background: #080808;
-  --foreground: #f8fafc;
-  --card: #121212;
-  --card-foreground: #f8fafc;
-  --popover: #121212;
-  --popover-foreground: #f8fafc;
-  --primary: #f8fafc;
-  --primary-foreground: #080808;
-  --secondary: #1a1a1a;
-  --secondary-foreground: #f8fafc;
-  --muted: #161616;
-  --muted-foreground: #a1a1aa;
-  --accent: #202020;
-  --accent-foreground: #f8fafc;
-  --destructive: #f87171;
-  --border: rgba(249, 115, 22, 0.16);
-  --input: rgba(249, 115, 22, 0.22);
-  --ring: #f97316;
-  --brand: #f97316;
+  /* Dark Theme — iValue Brand Ink (#0b1430) & Navy (#071a5c) + Luminous Blue/Cyan */
+  --ivl-page: #060d21;
+  --ivl-surface: #0b1430;
+  --ivl-border: rgba(88, 164, 251, 0.16);
+  --ivl-text: #f8fafc;
+  --ivl-text-2: #94a3b8;
+  --ivl-text-3: #64748b;
 
-  --highlight: #fed7aa;
-  /* orange-200 */
-  --card-edge: rgba(249, 115, 22, 0.18);
-  --card-edge-hover: rgba(249, 115, 22, 0.45);
-  --card-fill: rgba(14, 14, 14, 0.78);
+  --background: #060d21;
+  --foreground: #f8fafc;
+  --card: #0b1430;
+  --card-foreground: #f8fafc;
+  --popover: #0b1430;
+  --popover-foreground: #f8fafc;
+  --primary: #2b84f3;
+  --primary-foreground: #ffffff;
+  --secondary: #101d42;
+  --secondary-foreground: #f8fafc;
+  --muted: #0e1938;
+  --muted-foreground: #94a3b8;
+  --accent: #132554;
+  --accent-foreground: #6ddcff;
+  --destructive: #fb7185;
+  --border: rgba(88, 164, 251, 0.18);
+  --input: rgba(88, 164, 251, 0.24);
+  --ring: #2b84f3;
+  --brand: #0b63d6;
+
+  --highlight: #6ddcff;
+  --card-edge: rgba(88, 164, 251, 0.18);
+  --card-edge-hover: rgba(0, 194, 242, 0.45);
+  --card-fill: rgba(11, 20, 48, 0.86);
 }
 
 @layer base {
@@ -104,11 +235,11 @@
     border-color: var(--border);
   }
 
-  /* Smooth Day/Night Theme Transition (<1.05s) without layout thrashing */
+  /* Smooth Day/Night Theme Transition without layout thrashing */
   html,
   body {
-    transition: background-color 750ms cubic-bezier(0.2, 0, 0, 1),
-                color 750ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background-color 500ms cubic-bezier(0.2, 0, 0, 1),
+                color 500ms cubic-bezier(0.2, 0, 0, 1);
   }
 
   header,
@@ -121,12 +252,11 @@
   .card,
   .card-chai,
   .theme-surface {
-    transition: background-color 750ms cubic-bezier(0.2, 0, 0, 1),
-                border-color 750ms cubic-bezier(0.2, 0, 0, 1),
-                box-shadow 750ms cubic-bezier(0.2, 0, 0, 1);
+    transition: background-color 500ms cubic-bezier(0.2, 0, 0, 1),
+                border-color 500ms cubic-bezier(0.2, 0, 0, 1),
+                box-shadow 500ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  /* Exempt canvas, particle simulations, and dynamic animations from theme transition lag */
   canvas,
   [data-particle-canvas],
   .no-theme-transition,
@@ -140,14 +270,29 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-image: radial-gradient(rgba(180, 83, 9, 0.05) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(11, 99, 214, 0.05) 1px, transparent 1px);
     background-size: 32px 32px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
   }
 }
 
 .dark body {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(0, 194, 242, 0.05) 1px, transparent 1px);
   background-size: 32px 32px;
+}
+
+::selection {
+  background: rgb(11 99 214 / 0.18);
+}
+
+.dark ::selection {
+  background: rgb(0 194 242 / 0.25);
 }
 
 /* Google Material Symbols styling */
@@ -168,34 +313,35 @@
   vertical-align: middle;
 }
 
-/* ChaiUI utilities */
+/* Shared Surface & Brand Utilities */
 .highlight {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  text-transform: capitalize;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--highlight);
 }
 
 .card-chai {
-  border-radius: calc(var(--radius) + 4px);
+  border-radius: var(--ivl-radius-lg); /* 16px = rounded-2xl */
   border: 1px solid var(--card-edge);
   background: var(--card-fill);
   backdrop-filter: blur(8px);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
   transition: all 250ms ease;
 }
 
 .card-chai:hover {
   border-color: var(--card-edge-hover);
+  box-shadow: 0 10px 25px -5px rgb(11 99 214 / 0.08), 0 4px 10px -4px rgb(11 99 214 / 0.05);
   transform: translateY(-2px);
 }
 
 .btn-asym {
-  border-radius: 0 var(--radius) 0 var(--radius);
+  border-radius: var(--ivl-radius); /* 12px = rounded-xl */
 }
 
 .btn-asym-mirror {
-  border-radius: var(--radius) 0 var(--radius) 0;
+  border-radius: var(--ivl-radius); /* 12px = rounded-xl */
 }
 
 /* Glint animation for badge */
@@ -203,7 +349,6 @@
   from {
     transform: translate(-50%, -50%) rotate(0deg);
   }
-
   to {
     transform: translate(-50%, -50%) rotate(360deg);
   }
@@ -213,13 +358,13 @@
   animation: chai-spin 4s linear infinite;
 }
 
-/* Subtle glow / background grid effect */
+/* Subtle brand blue/cyan radial glow */
 .chai-mesh-bg {
-  background-image: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.08) 0%, transparent 60%);
+  background-image: radial-gradient(circle at 50% 0%, rgba(11, 99, 214, 0.09) 0%, transparent 60%);
 }
 
 .dark .chai-mesh-bg {
-  background-image: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+  background-image: radial-gradient(circle at 50% 0%, rgba(0, 194, 242, 0.14) 0%, transparent 70%);
 }
 
 /* Smooth scrolling between sections */
@@ -227,7 +372,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Clean Solid Gold Divider Line between sections (No Glow) */
+/* Clean Solid Brand Divider Line between sections */
 .section-divider {
   position: relative;
 }
@@ -241,15 +386,15 @@ html {
   width: 100%;
   max-width: 1200px;
   height: 1.5px;
-  background: #f59e0b;
+  background: linear-gradient(90deg, transparent 0%, #0b63d6 30%, #00c2f2 70%, transparent 100%);
   pointer-events: none;
-  opacity: 0.85;
+  opacity: 0.45;
   z-index: 10;
 }
 
 .dark .section-divider::before {
-  background: #fbbf24;
-  opacity: 0.75;
+  background: linear-gradient(90deg, transparent 0%, #2b84f3 30%, #00c2f2 70%, transparent 100%);
+  opacity: 0.5;
 }
 
 .section-divider::after {
@@ -292,29 +437,37 @@ html {
   scrollbar-width: none;
 }
 
-/* Custom gold scrollbar for dropdown columns (Gold Accents on White) */
+/* Custom iValue brand blue scrollbar for dropdown columns */
 .custom-gold-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(217, 119, 6, 0.5) rgba(0, 0, 0, 0.04);
+  scrollbar-color: rgba(11, 99, 214, 0.45) rgba(15, 23, 42, 0.04);
 }
 .custom-gold-scrollbar::-webkit-scrollbar {
   width: 5px;
 }
 .custom-gold-scrollbar::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.04);
+  background: rgba(15, 23, 42, 0.04);
   border-radius: 9999px;
 }
 .custom-gold-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(217, 119, 6, 0.45);
+  background: rgba(11, 99, 214, 0.45);
   border-radius: 9999px;
 }
 .custom-gold-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(217, 119, 6, 0.8);
+  background: rgba(11, 99, 214, 0.8);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
   .scroll-reveal,

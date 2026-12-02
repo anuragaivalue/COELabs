@@ -36,9 +36,9 @@
       ],
       "Cloud & SaaS": [
         "Cloud / SaaS DLP",
-        "CASB \u2013 Discover",
-        "CASB \u2013 Access Control",
-        "CASB \u2013 Threat Protection",
+        "CASB – Discover",
+        "CASB – Access Control",
+        "CASB – Threat Protection",
         "SSPM"
       ],
       "Data Security": [
@@ -56,7 +56,109 @@
       "high": "Strong stack. Next: harden identity, automate response, and prove compliance evidence.",
       "mid": "Healthy expansion path. Attach across multiple domains for measurable outcomes.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 26,
+        "idKey": "WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m",
+        "oem": "Cloudflare",
+        "title": "Zero Trust Network Access (ZTNA)",
+        "type": "Solution Stack",
+        "subCategory": "Zero Trust Network Access (ZTNA)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 56,
+        "idKey": "4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS",
+        "oem": "Netskope",
+        "title": "NG-SWG",
+        "type": "Solution Stack",
+        "subCategory": "Netskope NGSWG",
+        "comingSoon": false,
+        "href": "/portal/marketplace/4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS?from=stacks"
+      },
+      {
+        "id": 11,
+        "idKey": "lxKMSOwk60dnlKd71721388666pymt9krm9P84o9Es",
+        "oem": "Forcepoint",
+        "title": "Forcepoint ONE SSE",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/lxKMSOwk60dnlKd71721388666pymt9krm9P84o9Es?from=oem"
+      },
+      {
+        "id": 55,
+        "idKey": "fJrZnOJLTWMLATjv1764570999k4E8p46iC9HcIm3v",
+        "oem": "Netskope",
+        "title": "CASB",
+        "type": "OEM Partner",
+        "subCategory": "Netskope",
+        "comingSoon": false,
+        "href": "/portal/marketplace/fJrZnOJLTWMLATjv1764570999k4E8p46iC9HcIm3v?from=oem"
+      },
+      {
+        "id": 57,
+        "idKey": "xX8LwuCu9IS7i6kH1764578641ofHAefcHvskdLLEH",
+        "oem": "Netskope",
+        "title": "SWG",
+        "type": "OEM Partner",
+        "subCategory": "Netskope",
+        "comingSoon": false,
+        "href": "/portal/marketplace/xX8LwuCu9IS7i6kH1764578641ofHAefcHvskdLLEH?from=oem"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 53,
+        "idKey": "XYDo01DYPZ60RIX51763378301EPn55509115MykKZ",
+        "oem": "Checkpoint",
+        "title": "Harmony Endpoint (EDR)",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Harmony Endpoint",
+        "comingSoon": false,
+        "href": "/portal/marketplace/XYDo01DYPZ60RIX51763378301EPn55509115MykKZ?from=oem"
+      }
+    ]
   },
   "SoCmultiplier": {
     "slug": "SoCmultiplier",
@@ -268,9 +370,131 @@
     "tips": {
       "noAnchor": "Select your anchor (Central SIEM Platform) first.",
       "high": "Strong SOC stack. Next: align detections to ATT&CK and operationalize response playbooks.",
-      "mid": "Healthy expansion path. Attach 1\u20132 capabilities per quarter using audit + incident triggers.",
+      "mid": "Healthy expansion path. Attach 1–2 capabilities per quarter using audit + incident triggers.",
       "low": "To increase multiplier, attach across detection, response, and visibility layers."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 9,
+        "idKey": "WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz",
+        "oem": "Opentext",
+        "title": "SIEM",
+        "type": "OEM Partner",
+        "subCategory": "OpenText ArcSight",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz?from=oem"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 66,
+        "idKey": "cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH",
+        "oem": "Datadog",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "Observability",
+        "comingSoon": false,
+        "href": "/portal/marketplace/cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH?from=stacks"
+      },
+      {
+        "id": 67,
+        "idKey": "AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda",
+        "oem": "Dynatrace",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "ALM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda?from=stacks"
+      },
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 21,
+        "idKey": "woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE",
+        "oem": "SentinelOne",
+        "title": "ITDR (Identity Threat Detection and Response)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE?from=oem"
+      },
+      {
+        "id": 50,
+        "idKey": "QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK",
+        "oem": "Confluent",
+        "title": "Kafka",
+        "type": "OEM Partner",
+        "subCategory": "Kafka",
+        "comingSoon": false,
+        "href": "/portal/marketplace/QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK?from=oem"
+      },
+      {
+        "id": 40,
+        "idKey": "CMI2UKkFm1s8rg2d1749815751TIxagrcWTMhjXry0",
+        "oem": "CloudSEK",
+        "title": "CloudSEK",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CMI2UKkFm1s8rg2d1749815751TIxagrcWTMhjXry0?from=oem"
+      },
+      {
+        "id": 91,
+        "idKey": "clQEutSjIVzJlcXO1789563706wqjKPhOwUD9yHktQ",
+        "oem": "Gambit Cyber",
+        "title": "KnightGuard",
+        "type": "OEM Partner",
+        "subCategory": "Gambit Cyber",
+        "comingSoon": true,
+        "href": "/portal/marketplace/clQEutSjIVzJlcXO1789563706wqjKPhOwUD9yHktQ?from=oem"
+      }
+    ]
   },
   "bfsimultiplier": {
     "slug": "bfsimultiplier",
@@ -398,7 +622,179 @@
       "high": "Strong BFSI stack. Next: harden identity, automate response, and prove compliance evidence.",
       "mid": "Healthy expansion path. Attach across identity, endpoint, appsec, data, and governance.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 77,
+        "idKey": "YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng",
+        "oem": "CyberArk",
+        "title": "P-Cloud",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privilege Cloud",
+        "comingSoon": false,
+        "href": "/portal/marketplace/YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng?from=oem"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 38,
+        "idKey": "0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy",
+        "oem": "Thales",
+        "title": "Thales Key Management Solutions (KMS)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy?from=oem"
+      },
+      {
+        "id": 41,
+        "idKey": "dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v",
+        "oem": "eMudhra",
+        "title": "eMsigner",
+        "type": "OEM Partner",
+        "subCategory": "eMsigner",
+        "comingSoon": false,
+        "href": "/portal/marketplace/dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v?from=oem"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 46,
+        "idKey": "FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP",
+        "oem": "Progist",
+        "title": "ProPHISH",
+        "type": "OEM Partner",
+        "subCategory": "Phishing awareness training",
+        "comingSoon": false,
+        "href": "/portal/marketplace/FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP?from=oem"
+      }
+    ]
   },
   "digitalnativesmultiplier": {
     "slug": "digitalnativesmultiplier",
@@ -470,7 +866,199 @@
       "high": "Strong stack. Next: harden identity, automate response, and prove compliance evidence.",
       "mid": "Healthy expansion path. Attach across multiple domains for measurable outcomes.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 65,
+        "idKey": "R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3",
+        "oem": "Opentext",
+        "title": "Fortify SAST",
+        "type": "Solution Stack",
+        "subCategory": "SAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3?from=stacks"
+      },
+      {
+        "id": 68,
+        "idKey": "sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa",
+        "oem": "Opentext",
+        "title": "Fortify DAST",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa?from=stacks"
+      },
+      {
+        "id": 69,
+        "idKey": "T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD",
+        "oem": "Opentext",
+        "title": "Fortify SCA",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 24,
+        "idKey": "iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy",
+        "oem": "Cloudflare",
+        "title": "Bot Management",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy?from=stacks"
+      },
+      {
+        "id": 25,
+        "idKey": "2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE",
+        "oem": "Cloudflare",
+        "title": "API Protection",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE?from=oem"
+      },
+      {
+        "id": 22,
+        "idKey": "AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz",
+        "oem": "Cloudflare",
+        "title": "CDN (Content Delivery Network)",
+        "type": "Solution Stack",
+        "subCategory": "Content Delivery Network",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz?from=stacks"
+      },
+      {
+        "id": 26,
+        "idKey": "WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m",
+        "oem": "Cloudflare",
+        "title": "Zero Trust Network Access (ZTNA)",
+        "type": "Solution Stack",
+        "subCategory": "Zero Trust Network Access (ZTNA)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m?from=stacks"
+      },
+      {
+        "id": 66,
+        "idKey": "cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH",
+        "oem": "Datadog",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "Observability",
+        "comingSoon": false,
+        "href": "/portal/marketplace/cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH?from=stacks"
+      },
+      {
+        "id": 67,
+        "idKey": "AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda",
+        "oem": "Dynatrace",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "ALM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 50,
+        "idKey": "QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK",
+        "oem": "Confluent",
+        "title": "Kafka",
+        "type": "OEM Partner",
+        "subCategory": "Kafka",
+        "comingSoon": false,
+        "href": "/portal/marketplace/QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK?from=oem"
+      },
+      {
+        "id": 64,
+        "idKey": "I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND",
+        "oem": "EDB",
+        "title": "EDB",
+        "type": "OEM Partner",
+        "subCategory": "EDB",
+        "comingSoon": false,
+        "href": "/portal/marketplace/I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND?from=oem"
+      },
+      {
+        "id": 49,
+        "idKey": "v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy",
+        "oem": "Cloudera",
+        "title": "Cloudera",
+        "type": "OEM Partner",
+        "subCategory": "Cloudera",
+        "comingSoon": false,
+        "href": "/portal/marketplace/v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy?from=oem"
+      },
+      {
+        "id": 77,
+        "idKey": "YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng",
+        "oem": "CyberArk",
+        "title": "P-Cloud",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privilege Cloud",
+        "comingSoon": false,
+        "href": "/portal/marketplace/YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 46,
+        "idKey": "FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP",
+        "oem": "Progist",
+        "title": "ProPHISH",
+        "type": "OEM Partner",
+        "subCategory": "Phishing awareness training",
+        "comingSoon": false,
+        "href": "/portal/marketplace/FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP?from=oem"
+      }
+    ]
   },
   "energymultiplier": {
     "slug": "energymultiplier",
@@ -660,7 +1248,109 @@
       "high": "Strong OT stack. Next: validate segmentation, harden remote access, and test recovery.",
       "mid": "Healthy expansion path. Attach segmentation, monitoring, and incident response playbooks.",
       "low": "To increase multiplier, attach across visibility, protection, and resilience layers."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 15,
+        "idKey": "jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh",
+        "oem": "Checkpoint",
+        "title": "Firewall",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Quantum (Firewall)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh?from=oem"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 9,
+        "idKey": "WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz",
+        "oem": "Opentext",
+        "title": "SIEM",
+        "type": "OEM Partner",
+        "subCategory": "OpenText ArcSight",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz?from=oem"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      }
+    ]
   },
   "enterprisemultiplier": {
     "slug": "enterprisemultiplier",
@@ -797,7 +1487,209 @@
       "high": "Strong stack. Next: harden identity, automate response, and prove compliance evidence.",
       "mid": "Healthy expansion path. Attach across multiple domains for measurable outcomes.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 65,
+        "idKey": "R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3",
+        "oem": "Opentext",
+        "title": "Fortify SAST",
+        "type": "Solution Stack",
+        "subCategory": "SAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3?from=stacks"
+      },
+      {
+        "id": 68,
+        "idKey": "sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa",
+        "oem": "Opentext",
+        "title": "Fortify DAST",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa?from=stacks"
+      },
+      {
+        "id": 69,
+        "idKey": "T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD",
+        "oem": "Opentext",
+        "title": "Fortify SCA",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 56,
+        "idKey": "4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS",
+        "oem": "Netskope",
+        "title": "NG-SWG",
+        "type": "Solution Stack",
+        "subCategory": "Netskope NGSWG",
+        "comingSoon": false,
+        "href": "/portal/marketplace/4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 26,
+        "idKey": "WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m",
+        "oem": "Cloudflare",
+        "title": "Zero Trust Network Access (ZTNA)",
+        "type": "Solution Stack",
+        "subCategory": "Zero Trust Network Access (ZTNA)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m?from=stacks"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 66,
+        "idKey": "cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH",
+        "oem": "Datadog",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "Observability",
+        "comingSoon": false,
+        "href": "/portal/marketplace/cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 50,
+        "idKey": "QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK",
+        "oem": "Confluent",
+        "title": "Kafka",
+        "type": "OEM Partner",
+        "subCategory": "Kafka",
+        "comingSoon": false,
+        "href": "/portal/marketplace/QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK?from=oem"
+      },
+      {
+        "id": 28,
+        "idKey": "35TZ8mwmOaFRu9yz1727344788dc5MuALd41rkLoH1",
+        "oem": "SOTI",
+        "title": "SOTI Mobi Control",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/35TZ8mwmOaFRu9yz1727344788dc5MuALd41rkLoH1?from=oem"
+      }
+    ]
   },
   "fintechmultiplier": {
     "slug": "fintechmultiplier",
@@ -873,7 +1765,189 @@
       "high": "Strong fintech stack. Next: reduce fraud, harden identity, and prove PCI controls with evidence.",
       "mid": "Healthy expansion path. Attach CIAM, API security, data controls, and SOC automation.",
       "low": "To increase multiplier, attach across governance, identity, cloud, data, and fraud."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 24,
+        "idKey": "iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy",
+        "oem": "Cloudflare",
+        "title": "Bot Management",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy?from=stacks"
+      },
+      {
+        "id": 25,
+        "idKey": "2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE",
+        "oem": "Cloudflare",
+        "title": "API Protection",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE?from=oem"
+      },
+      {
+        "id": 65,
+        "idKey": "R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3",
+        "oem": "Opentext",
+        "title": "Fortify SAST",
+        "type": "Solution Stack",
+        "subCategory": "SAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3?from=stacks"
+      },
+      {
+        "id": 68,
+        "idKey": "sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa",
+        "oem": "Opentext",
+        "title": "Fortify DAST",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 77,
+        "idKey": "YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng",
+        "oem": "CyberArk",
+        "title": "P-Cloud",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privilege Cloud",
+        "comingSoon": false,
+        "href": "/portal/marketplace/YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng?from=oem"
+      },
+      {
+        "id": 38,
+        "idKey": "0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy",
+        "oem": "Thales",
+        "title": "Thales Key Management Solutions (KMS)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy?from=oem"
+      },
+      {
+        "id": 41,
+        "idKey": "dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v",
+        "oem": "eMudhra",
+        "title": "eMsigner",
+        "type": "OEM Partner",
+        "subCategory": "eMsigner",
+        "comingSoon": false,
+        "href": "/portal/marketplace/dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v?from=oem"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 46,
+        "idKey": "FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP",
+        "oem": "Progist",
+        "title": "ProPHISH",
+        "type": "OEM Partner",
+        "subCategory": "Phishing awareness training",
+        "comingSoon": false,
+        "href": "/portal/marketplace/FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP?from=oem"
+      }
+    ]
   },
   "idammultiplier": {
     "slug": "idammultiplier",
@@ -1045,7 +2119,139 @@
       "high": "Strong IDAM stack. Next: operationalize privileged controls + governance + reviews.",
       "mid": "Healthy expansion path. Attach lifecycle (JML), MFA, and access reviews early.",
       "low": "To increase multiplier, attach across auth, privileged controls, and governance."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 60,
+        "idKey": "VJo63BZA2O5YXHyH1764917092xTdxc9nP5EdKGUKf",
+        "oem": "RSA",
+        "title": "ID Plus",
+        "type": "OEM Partner",
+        "subCategory": "RSA ID Plus",
+        "comingSoon": false,
+        "href": "/portal/marketplace/VJo63BZA2O5YXHyH1764917092xTdxc9nP5EdKGUKf?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 77,
+        "idKey": "YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng",
+        "oem": "CyberArk",
+        "title": "P-Cloud",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privilege Cloud",
+        "comingSoon": false,
+        "href": "/portal/marketplace/YaC6vTlWKwQ9SWVF1776928566lHTyUXCLrLwLIWng?from=oem"
+      },
+      {
+        "id": 17,
+        "idKey": "MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA",
+        "oem": "CyberArk",
+        "title": "EPM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Endpoint Privilege Manager (EPM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA?from=oem"
+      },
+      {
+        "id": 19,
+        "idKey": "z3cf6fBOdQX8JKNz1721667500quP8N5YYt7xtl59z",
+        "oem": "Entrust",
+        "title": "IDaaS",
+        "type": "OEM Partner",
+        "subCategory": "Entrust Identity as a Service (IDaaS)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/z3cf6fBOdQX8JKNz1721667500quP8N5YYt7xtl59z?from=oem"
+      },
+      {
+        "id": 35,
+        "idKey": "JNay40zIlNUyT8BA174109231476gQLzSE3tXq2YvS",
+        "oem": "Entrust",
+        "title": "Identity Essentials",
+        "type": "OEM Partner",
+        "subCategory": "Entrust Identity Enterprise",
+        "comingSoon": false,
+        "href": "/portal/marketplace/JNay40zIlNUyT8BA174109231476gQLzSE3tXq2YvS?from=oem"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 44,
+        "idKey": "gtrxWPwpnNd4CAFv1754389641lpXDOBO0YGt9c5Ka",
+        "oem": "eMudhra",
+        "title": "SecurePass",
+        "type": "OEM Partner",
+        "subCategory": "SecurePass",
+        "comingSoon": false,
+        "href": "/portal/marketplace/gtrxWPwpnNd4CAFv1754389641lpXDOBO0YGt9c5Ka?from=oem"
+      },
+      {
+        "id": 21,
+        "idKey": "woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE",
+        "oem": "SentinelOne",
+        "title": "ITDR (Identity Threat Detection and Response)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE?from=oem"
+      },
+      {
+        "id": 70,
+        "idKey": "fi0nTC5RxGquxOGU1766121800Jh9uv17JZZQYqAQE",
+        "oem": "Yubico",
+        "title": "YubiKey",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Key",
+        "comingSoon": true,
+        "href": "/portal/marketplace/fi0nTC5RxGquxOGU1766121800Jh9uv17JZZQYqAQE?from=stacks"
+      }
+    ]
   },
   "insurancemultiplier": {
     "slug": "insurancemultiplier",
@@ -1295,7 +2501,149 @@
       "high": "Strong insurance stack. Next: lock identity, automate response, and prove governance.",
       "mid": "Healthy expansion path. Attach IGA/SSO, EDR, SIEM, and third-party risk.",
       "low": "To increase multiplier, attach across identity, protection, detection, and governance."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 56,
+        "idKey": "4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS",
+        "oem": "Netskope",
+        "title": "NG-SWG",
+        "type": "Solution Stack",
+        "subCategory": "Netskope NGSWG",
+        "comingSoon": false,
+        "href": "/portal/marketplace/4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 27,
+        "idKey": "OB4Rx6ZfuhqscI8Q1725449762GkNcsX9FqP8Ia0PG",
+        "oem": "Cloudflare",
+        "title": "Email Security",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/OB4Rx6ZfuhqscI8Q1725449762GkNcsX9FqP8Ia0PG?from=oem"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 8,
+        "idKey": "KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl",
+        "oem": "Forcepoint",
+        "title": "Endpoint DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 19,
+        "idKey": "z3cf6fBOdQX8JKNz1721667500quP8N5YYt7xtl59z",
+        "oem": "Entrust",
+        "title": "IDaaS",
+        "type": "OEM Partner",
+        "subCategory": "Entrust Identity as a Service (IDaaS)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/z3cf6fBOdQX8JKNz1721667500quP8N5YYt7xtl59z?from=oem"
+      },
+      {
+        "id": 46,
+        "idKey": "FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP",
+        "oem": "Progist",
+        "title": "ProPHISH",
+        "type": "OEM Partner",
+        "subCategory": "Phishing awareness training",
+        "comingSoon": false,
+        "href": "/portal/marketplace/FZe7oOw4xsu54hiC1758953324cfdalDhNXraNn0AP?from=oem"
+      }
+    ]
   },
   "manufacturingmultiplier": {
     "slug": "manufacturingmultiplier",
@@ -1479,7 +2827,129 @@
       "high": "Strong OT stack. Next: validate segmentation, harden remote access, and test recovery.",
       "mid": "Healthy expansion path. Attach segmentation, monitoring, and incident response playbooks.",
       "low": "To increase multiplier, attach across visibility, protection, and resilience layers."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 10,
+        "idKey": "yooHoWbkQl5TRwQb1721385644qgPOoeSl76bxiyFP",
+        "oem": "Tenable",
+        "title": "Nessus Expert",
+        "type": "OEM Partner",
+        "subCategory": "Nessus Expert",
+        "comingSoon": false,
+        "href": "/portal/marketplace/yooHoWbkQl5TRwQb1721385644qgPOoeSl76bxiyFP?from=oem"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 15,
+        "idKey": "jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh",
+        "oem": "Checkpoint",
+        "title": "Firewall",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Quantum (Firewall)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh?from=oem"
+      },
+      {
+        "id": 53,
+        "idKey": "XYDo01DYPZ60RIX51763378301EPn55509115MykKZ",
+        "oem": "Checkpoint",
+        "title": "Harmony Endpoint (EDR)",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Harmony Endpoint",
+        "comingSoon": false,
+        "href": "/portal/marketplace/XYDo01DYPZ60RIX51763378301EPn55509115MykKZ?from=oem"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 17,
+        "idKey": "MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA",
+        "oem": "CyberArk",
+        "title": "EPM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Endpoint Privilege Manager (EPM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 13,
+        "idKey": "5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq",
+        "oem": "Opentext",
+        "title": "ZENworks Endpoint Software Patch Management",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq?from=oem"
+      }
+    ]
   },
   "pharmamultiplier": {
     "slug": "pharmamultiplier",
@@ -1558,7 +3028,159 @@
       "high": "Strong stack. Next: harden identity, automate response, and prove compliance evidence.",
       "mid": "Healthy expansion path. Attach across multiple domains for measurable outcomes.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 17,
+        "idKey": "MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA",
+        "oem": "CyberArk",
+        "title": "EPM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Endpoint Privilege Manager (EPM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA?from=oem"
+      },
+      {
+        "id": 8,
+        "idKey": "KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl",
+        "oem": "Forcepoint",
+        "title": "Endpoint DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl?from=oem"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 41,
+        "idKey": "dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v",
+        "oem": "eMudhra",
+        "title": "eMsigner",
+        "type": "OEM Partner",
+        "subCategory": "eMsigner",
+        "comingSoon": false,
+        "href": "/portal/marketplace/dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v?from=oem"
+      },
+      {
+        "id": 43,
+        "idKey": "Q9z7vDqNnleghwEQ1754388322DYOgC9yrdjtKB6Ze",
+        "oem": "eMudhra",
+        "title": "CertiNext",
+        "type": "OEM Partner",
+        "subCategory": "CertiNext",
+        "comingSoon": false,
+        "href": "/portal/marketplace/Q9z7vDqNnleghwEQ1754388322DYOgC9yrdjtKB6Ze?from=oem"
+      },
+      {
+        "id": 38,
+        "idKey": "0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy",
+        "oem": "Thales",
+        "title": "Thales Key Management Solutions (KMS)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 13,
+        "idKey": "5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq",
+        "oem": "Opentext",
+        "title": "ZENworks Endpoint Software Patch Management",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq?from=oem"
+      }
+    ]
   },
   "cloudsecuritymultiplier": {
     "slug": "cloudsecuritymultiplier",
@@ -1676,7 +3298,139 @@
       "high": "Strong cloud defense. Next: extend agentless posture to runtime guardrails and automated IaC remediation.",
       "mid": "Healthy expansion path. Attach CWPP, CIEM, and K8s admission controls to establish cloud defense-in-depth.",
       "low": "To increase multiplier, attach across posture management, runtime protection, and IaC pipeline controls."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 66,
+        "idKey": "cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH",
+        "oem": "Datadog",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "Observability",
+        "comingSoon": false,
+        "href": "/portal/marketplace/cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH?from=stacks"
+      },
+      {
+        "id": 67,
+        "idKey": "AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda",
+        "oem": "Dynatrace",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "ALM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda?from=stacks"
+      },
+      {
+        "id": 26,
+        "idKey": "WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m",
+        "oem": "Cloudflare",
+        "title": "Zero Trust Network Access (ZTNA)",
+        "type": "Solution Stack",
+        "subCategory": "Zero Trust Network Access (ZTNA)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WI52p1FLBQtTc04K1725448889tfMbovD7HWlk895m?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 24,
+        "idKey": "iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy",
+        "oem": "Cloudflare",
+        "title": "Bot Management",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 56,
+        "idKey": "4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS",
+        "oem": "Netskope",
+        "title": "NG-SWG",
+        "type": "Solution Stack",
+        "subCategory": "Netskope NGSWG",
+        "comingSoon": false,
+        "href": "/portal/marketplace/4S15StynO7unWdJ41764572721dZtZqrC1kZhJKRHS?from=stacks"
+      },
+      {
+        "id": 55,
+        "idKey": "fJrZnOJLTWMLATjv1764570999k4E8p46iC9HcIm3v",
+        "oem": "Netskope",
+        "title": "CASB",
+        "type": "OEM Partner",
+        "subCategory": "Netskope",
+        "comingSoon": false,
+        "href": "/portal/marketplace/fJrZnOJLTWMLATjv1764570999k4E8p46iC9HcIm3v?from=oem"
+      },
+      {
+        "id": 11,
+        "idKey": "lxKMSOwk60dnlKd71721388666pymt9krm9P84o9Es",
+        "oem": "Forcepoint",
+        "title": "Forcepoint ONE SSE",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/lxKMSOwk60dnlKd71721388666pymt9krm9P84o9Es?from=oem"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 50,
+        "idKey": "QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK",
+        "oem": "Confluent",
+        "title": "Kafka",
+        "type": "OEM Partner",
+        "subCategory": "Kafka",
+        "comingSoon": false,
+        "href": "/portal/marketplace/QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK?from=oem"
+      }
+    ]
   },
   "datasecuritymultiplier": {
     "slug": "datasecuritymultiplier",
@@ -1794,7 +3548,139 @@
       "high": "Strong data defense. Next: enforce zero-trust data access, HSM-backed encryption, and automated DSR fulfillment.",
       "mid": "Healthy expansion path. Attach DSPM, DAM, and Key Management to protect data at rest and in transit.",
       "low": "To increase multiplier, attach across classification, posture management, encryption, and DLP enforcement."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 8,
+        "idKey": "KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl",
+        "oem": "Forcepoint",
+        "title": "Endpoint DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl?from=oem"
+      },
+      {
+        "id": 71,
+        "idKey": "DHiCJ4bLeKeufe0H1766126031zhQ4kRlKfOmE8Dpn",
+        "oem": "Forcepoint",
+        "title": "Forcepoint DLP for Cloud Email (SaaS)",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/DHiCJ4bLeKeufe0H1766126031zhQ4kRlKfOmE8Dpn?from=oem"
+      },
+      {
+        "id": 74,
+        "idKey": "0ug8yg0CvxR4AUnl1766134970ZUIcM0W8EqDhseQL",
+        "oem": "Forcepoint",
+        "title": "Forcepoint ONE Data Security (cloud base Endpoint DLP)",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint ONE Data Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0ug8yg0CvxR4AUnl1766134970ZUIcM0W8EqDhseQL?from=oem"
+      },
+      {
+        "id": 14,
+        "idKey": "v3K33InMB1imi8Z81721639720gfubPXSAnX1cDiSz",
+        "oem": "Cososys",
+        "title": "DLP",
+        "type": "OEM Partner",
+        "subCategory": "Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/v3K33InMB1imi8Z81721639720gfubPXSAnX1cDiSz?from=oem"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 38,
+        "idKey": "0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy",
+        "oem": "Thales",
+        "title": "Thales Key Management Solutions (KMS)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy?from=oem"
+      },
+      {
+        "id": 78,
+        "idKey": "7NkjRnabrgR3hCov1784622676dNBO4shGlqqiNheu",
+        "oem": "Entrust",
+        "title": "Cryptographic Security Platform (CSP)",
+        "type": "OEM Partner",
+        "subCategory": "Entrust Certificate Manager",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7NkjRnabrgR3hCov1784622676dNBO4shGlqqiNheu?from=oem"
+      },
+      {
+        "id": 64,
+        "idKey": "I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND",
+        "oem": "EDB",
+        "title": "EDB",
+        "type": "OEM Partner",
+        "subCategory": "EDB",
+        "comingSoon": false,
+        "href": "/portal/marketplace/I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND?from=oem"
+      },
+      {
+        "id": 49,
+        "idKey": "v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy",
+        "oem": "Cloudera",
+        "title": "Cloudera",
+        "type": "OEM Partner",
+        "subCategory": "Cloudera",
+        "comingSoon": false,
+        "href": "/portal/marketplace/v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy?from=oem"
+      },
+      {
+        "id": 72,
+        "idKey": "W9ZiGKffQxW4Wuxf1766128589TgskZosGzE9mz8FN",
+        "oem": "Forcepoint",
+        "title": "Email DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Email DLP",
+        "comingSoon": true,
+        "href": "/portal/marketplace/W9ZiGKffQxW4Wuxf1766128589TgskZosGzE9mz8FN?from=oem"
+      }
+    ]
   },
   "appsecmultiplier": {
     "slug": "appsecmultiplier",
@@ -1912,7 +3798,109 @@
       "high": "Strong application security stack. Next: enforce RASP runtime protection and secure SLSA build provenance.",
       "mid": "Healthy expansion path. Attach DAST, SCA, and API protection to establish comprehensive DevSecOps coverage.",
       "low": "To increase multiplier, attach across testing, open-source composition, and runtime API protection."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 65,
+        "idKey": "R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3",
+        "oem": "Opentext",
+        "title": "Fortify SAST",
+        "type": "Solution Stack",
+        "subCategory": "SAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/R0PKRCeY9sBjP8QH1765868459lepQs5VjRmfvQlJ3?from=stacks"
+      },
+      {
+        "id": 68,
+        "idKey": "sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa",
+        "oem": "Opentext",
+        "title": "Fortify DAST",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/sOMNFUkIUH21MGKI1765969959He3JlHUMASI4bgOa?from=stacks"
+      },
+      {
+        "id": 69,
+        "idKey": "T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD",
+        "oem": "Opentext",
+        "title": "Fortify SCA",
+        "type": "Solution Stack",
+        "subCategory": "DAST",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T7wKO3b8qov1e9Zk1765971198kQVl23jQMNo1UaRD?from=stacks"
+      },
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 24,
+        "idKey": "iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy",
+        "oem": "Cloudflare",
+        "title": "Bot Management",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy?from=stacks"
+      },
+      {
+        "id": 25,
+        "idKey": "2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE",
+        "oem": "Cloudflare",
+        "title": "API Protection",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/2IuXlAhqGfzxayu81725446957NzhYBMBEnfrEFjPE?from=oem"
+      },
+      {
+        "id": 22,
+        "idKey": "AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz",
+        "oem": "Cloudflare",
+        "title": "CDN (Content Delivery Network)",
+        "type": "Solution Stack",
+        "subCategory": "Content Delivery Network",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz?from=stacks"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 78,
+        "idKey": "7NkjRnabrgR3hCov1784622676dNBO4shGlqqiNheu",
+        "oem": "Entrust",
+        "title": "Cryptographic Security Platform (CSP)",
+        "type": "OEM Partner",
+        "subCategory": "Entrust Certificate Manager",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7NkjRnabrgR3hCov1784622676dNBO4shGlqqiNheu?from=oem"
+      }
+    ]
   },
   "cyberresiliencemultiplier": {
     "slug": "cyberresiliencemultiplier",
@@ -2030,7 +4018,119 @@
       "high": "Strong resilience stack. Next: validate automated DR failover playbooks and test clean-room recovery drills.",
       "mid": "Healthy expansion path. Attach DR orchestration, clean room isolation, and continuous backup anomaly scanning.",
       "low": "To increase multiplier, attach across immutable storage, automated orchestration, and forensic recovery."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 21,
+        "idKey": "woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE",
+        "oem": "SentinelOne",
+        "title": "ITDR (Identity Threat Detection and Response)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/woCzrX88V6wYBbYD172508817086t0vGc14nb0dWgE?from=oem"
+      },
+      {
+        "id": 53,
+        "idKey": "XYDo01DYPZ60RIX51763378301EPn55509115MykKZ",
+        "oem": "Checkpoint",
+        "title": "Harmony Endpoint (EDR)",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Harmony Endpoint",
+        "comingSoon": false,
+        "href": "/portal/marketplace/XYDo01DYPZ60RIX51763378301EPn55509115MykKZ?from=oem"
+      },
+      {
+        "id": 15,
+        "idKey": "jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh",
+        "oem": "Checkpoint",
+        "title": "Firewall",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Quantum (Firewall)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh?from=oem"
+      },
+      {
+        "id": 13,
+        "idKey": "5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq",
+        "oem": "Opentext",
+        "title": "ZENworks Endpoint Software Patch Management",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq?from=oem"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 64,
+        "idKey": "I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND",
+        "oem": "EDB",
+        "title": "EDB",
+        "type": "OEM Partner",
+        "subCategory": "EDB",
+        "comingSoon": false,
+        "href": "/portal/marketplace/I4Vo2D9sFHbE5Lng1765804165uCcAuOqipoRvsnND?from=oem"
+      }
+    ]
   },
   "healthcaremultiplier": {
     "slug": "healthcaremultiplier",
@@ -2094,7 +4194,149 @@
       "high": "Strong healthcare security posture. Next: harden clinical endpoints, enforce IoMT microsegmentation, and validate immutable EMR backups.",
       "mid": "Healthy expansion path. Attach across clinical identity, IoMT discovery, PHI encryption, and resilient backups.",
       "low": "To increase multiplier, attach across at least 3 domains with measurable clinical patient-safety outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 54,
+        "idKey": "7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6",
+        "oem": "Netskope",
+        "title": "DLP",
+        "type": "Solution Stack",
+        "subCategory": "Netskope Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/7dJPGzzL8jmUejHb1764567611ESJAWg3tUL1En0i6?from=stacks"
+      },
+      {
+        "id": 58,
+        "idKey": "d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd",
+        "oem": "Netskope",
+        "title": "ZTNA",
+        "type": "Solution Stack",
+        "subCategory": "Netskope ZTNA",
+        "comingSoon": false,
+        "href": "/portal/marketplace/d9IlbPRyGiPlxUvs1764579020VjS3jvl5uhg9VhMd?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 8,
+        "idKey": "KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl",
+        "oem": "Forcepoint",
+        "title": "Endpoint DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 17,
+        "idKey": "MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA",
+        "oem": "CyberArk",
+        "title": "EPM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Endpoint Privilege Manager (EPM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/MQAn5GRWStGNcAKX1721657389dSDXNdUyGp5DV3cA?from=oem"
+      },
+      {
+        "id": 16,
+        "idKey": "PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e",
+        "oem": "SentinelOne",
+        "title": "EDR",
+        "type": "OEM Partner",
+        "subCategory": "Sentinel One Singularity (EDR)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/PGFLyghKZRXVCP5R1721642527fxKwO4RANG56oF6e?from=oem"
+      },
+      {
+        "id": 28,
+        "idKey": "35TZ8mwmOaFRu9yz1727344788dc5MuALd41rkLoH1",
+        "oem": "SOTI",
+        "title": "SOTI Mobi Control",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/35TZ8mwmOaFRu9yz1727344788dc5MuALd41rkLoH1?from=oem"
+      },
+      {
+        "id": 14,
+        "idKey": "v3K33InMB1imi8Z81721639720gfubPXSAnX1cDiSz",
+        "oem": "Cososys",
+        "title": "DLP",
+        "type": "OEM Partner",
+        "subCategory": "Data Loss Prevention (DLP)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/v3K33InMB1imi8Z81721639720gfubPXSAnX1cDiSz?from=oem"
+      }
+    ]
   },
   "telecommultiplier": {
     "slug": "telecommultiplier",
@@ -2158,7 +4400,149 @@
       "high": "Strong telecom carrier defense. Next: harden 5G network slices, enforce ephemeral NOC PAM, and automate signaling DDoS scrubbing.",
       "mid": "Healthy expansion path. Attach across 5G core firewalls, subscriber PII protection, and cloud NFV isolation.",
       "low": "To increase multiplier, attach across at least 3 domains with critical network availability outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 23,
+        "idKey": "clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C",
+        "oem": "Cloudflare",
+        "title": "WAF (Web Application Firewall)",
+        "type": "Solution Stack",
+        "subCategory": "Firewall Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/clBBRFcLvHt2OiXN17254250617sn78WpH64vdZm1C?from=stacks"
+      },
+      {
+        "id": 22,
+        "idKey": "AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz",
+        "oem": "Cloudflare",
+        "title": "CDN (Content Delivery Network)",
+        "type": "Solution Stack",
+        "subCategory": "Content Delivery Network",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AJNFZoZOBGzUJO2x17253582693VZ6GCkTW4r06Zkz?from=stacks"
+      },
+      {
+        "id": 24,
+        "idKey": "iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy",
+        "oem": "Cloudflare",
+        "title": "Bot Management",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/iO80wOlF0fsApmKo1725444698V43ikSGJH2a6HTUy?from=stacks"
+      },
+      {
+        "id": 66,
+        "idKey": "cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH",
+        "oem": "Datadog",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "Observability",
+        "comingSoon": false,
+        "href": "/portal/marketplace/cQymhzyYpwcd7dA81765952795DPzgGG8FgnrszGtH?from=stacks"
+      },
+      {
+        "id": 67,
+        "idKey": "AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda",
+        "oem": "Dynatrace",
+        "title": "Observability",
+        "type": "Solution Stack",
+        "subCategory": "ALM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/AmzidoflbswHWIQL1765966991bILZa9ohrdPNlvda?from=stacks"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 29,
+        "idKey": "8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R",
+        "oem": "Akamai",
+        "title": "APP And API Protector",
+        "type": "OEM Partner",
+        "subCategory": "Akamai Web Application Firewall (WAF)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/8Z1aaYI9D0SQiWg11727779991zOJFbZtlmueaht2R?from=oem"
+      },
+      {
+        "id": 50,
+        "idKey": "QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK",
+        "oem": "Confluent",
+        "title": "Kafka",
+        "type": "OEM Partner",
+        "subCategory": "Kafka",
+        "comingSoon": false,
+        "href": "/portal/marketplace/QdS4QS1YIN506H0s1760433650AiGadjMThHfXvZJK?from=oem"
+      },
+      {
+        "id": 49,
+        "idKey": "v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy",
+        "oem": "Cloudera",
+        "title": "Cloudera",
+        "type": "OEM Partner",
+        "subCategory": "Cloudera",
+        "comingSoon": false,
+        "href": "/portal/marketplace/v3j59U2tSg1mnPDc1760433007mDp1sjN7RF95FXFy?from=oem"
+      },
+      {
+        "id": 15,
+        "idKey": "jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh",
+        "oem": "Checkpoint",
+        "title": "Firewall",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Quantum (Firewall)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 30,
+        "idKey": "TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f",
+        "oem": "Tenable",
+        "title": "Tenable One",
+        "type": "OEM Partner",
+        "subCategory": "Tenable One",
+        "comingSoon": false,
+        "href": "/portal/marketplace/TQD7or42cZ5ShQbg1729770483Yi0p5p0XDMU0X65f?from=oem"
+      }
+    ]
   },
   "govmultiplier": {
     "slug": "govmultiplier",
@@ -2222,6 +4606,198 @@
       "high": "Strong sovereign defense posture. Next: enforce zero trust across citizen vaults, isolate critical infrastructure, and operationalize 6-hour CERT-In response.",
       "mid": "Healthy expansion path. Attach across citizen identity, SDC infrastructure hardening, sovereign data encryption, and Gov-SOC.",
       "low": "To increase multiplier, attach across at least 3 domains with national mission-critical outcomes."
-    }
+    },
+    "relatedMarketplace": [
+      {
+        "id": 34,
+        "idKey": "b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh",
+        "oem": "Entrust",
+        "title": "Hardware Security Module (HSM)",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Modules (HSM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/b1p8ILeVBZcpFvyk1741088388NGpLSv5UCsKloiIh?from=stacks"
+      },
+      {
+        "id": 20,
+        "idKey": "T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S",
+        "oem": "Entrust",
+        "title": "Key Management Solutions (KMS)",
+        "type": "Solution Stack",
+        "subCategory": "Identity Solution",
+        "comingSoon": false,
+        "href": "/portal/marketplace/T1O5etucAiXWOwN71725084947P6OCggbPulMV1L1S?from=stacks"
+      },
+      {
+        "id": 59,
+        "idKey": "miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz",
+        "oem": "RSA",
+        "title": "Governance & Lifecycle (G&L)",
+        "type": "Solution Stack",
+        "subCategory": "Governance & Lifecycle (G&L)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/miXrVaJfujasQUgR1764914778diS4Uy0NFSY9BEuz?from=stacks"
+      },
+      {
+        "id": 61,
+        "idKey": "9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY",
+        "oem": "RSA",
+        "title": "SecurID",
+        "type": "Solution Stack",
+        "subCategory": "Single Sign-On(SSO)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/9hZfHI7GTT6hTUnx1764919095tEy9COkM8KZGOLuY?from=stacks"
+      },
+      {
+        "id": 79,
+        "idKey": "90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx",
+        "oem": "Checkpoint",
+        "title": "CTEM",
+        "type": "Solution Stack",
+        "subCategory": "Threat Exposure Management",
+        "comingSoon": false,
+        "href": "/portal/marketplace/90Lfi5fMu1kSFJCw17853196230JFp0DXmnfaBTZKx?from=stacks"
+      },
+      {
+        "id": 51,
+        "idKey": "WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR",
+        "oem": "Checkpoint",
+        "title": "EMAIL SECURITY",
+        "type": "Solution Stack",
+        "subCategory": "Email security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WhlAoPLeI7D7YvOH1763377106VfoN6T04m7t8PSLR?from=stacks"
+      },
+      {
+        "id": 12,
+        "idKey": "X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq",
+        "oem": "Tenable",
+        "title": "Security Center",
+        "type": "Solution Stack",
+        "subCategory": "Application Security",
+        "comingSoon": false,
+        "href": "/portal/marketplace/X7W9KP7OeU5IQba71721639057ELXnyEHqaXgWp7Wq?from=stacks"
+      },
+      {
+        "id": 62,
+        "idKey": "jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard",
+        "oem": "Splunk",
+        "title": "Splunk ES",
+        "type": "Solution Stack",
+        "subCategory": "Security Information & Event Management (SIEM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jUDQ0rrghF76Xr8A1765797318ZJvRQf92qkdaUard?from=stacks"
+      },
+      {
+        "id": 38,
+        "idKey": "0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy",
+        "oem": "Thales",
+        "title": "Thales Key Management Solutions (KMS)",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/0p2hws5twRu2uERA1749031089ph6WBGQka4Veixmy?from=oem"
+      },
+      {
+        "id": 43,
+        "idKey": "Q9z7vDqNnleghwEQ1754388322DYOgC9yrdjtKB6Ze",
+        "oem": "eMudhra",
+        "title": "CertiNext",
+        "type": "OEM Partner",
+        "subCategory": "CertiNext",
+        "comingSoon": false,
+        "href": "/portal/marketplace/Q9z7vDqNnleghwEQ1754388322DYOgC9yrdjtKB6Ze?from=oem"
+      },
+      {
+        "id": 41,
+        "idKey": "dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v",
+        "oem": "eMudhra",
+        "title": "eMsigner",
+        "type": "OEM Partner",
+        "subCategory": "eMsigner",
+        "comingSoon": false,
+        "href": "/portal/marketplace/dAxzLd2igOy9jd311754377394MgB7HwnfP2jaU29v?from=oem"
+      },
+      {
+        "id": 44,
+        "idKey": "gtrxWPwpnNd4CAFv1754389641lpXDOBO0YGt9c5Ka",
+        "oem": "eMudhra",
+        "title": "SecurePass",
+        "type": "OEM Partner",
+        "subCategory": "SecurePass",
+        "comingSoon": false,
+        "href": "/portal/marketplace/gtrxWPwpnNd4CAFv1754389641lpXDOBO0YGt9c5Ka?from=oem"
+      },
+      {
+        "id": 48,
+        "idKey": "HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw",
+        "oem": "CyberArk",
+        "title": "PAM",
+        "type": "OEM Partner",
+        "subCategory": "CyberArk Privileged Access Manager (PAM)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/HZozYq9SrIwvGUxg1760421969qXnQH7tzwS4Ye8sw?from=oem"
+      },
+      {
+        "id": 15,
+        "idKey": "jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh",
+        "oem": "Checkpoint",
+        "title": "Firewall",
+        "type": "OEM Partner",
+        "subCategory": "Checkpoint Quantum (Firewall)",
+        "comingSoon": false,
+        "href": "/portal/marketplace/jhZX9oRi7VoXyvmp1721641039SO4wyen8NmnDYhCh?from=oem"
+      },
+      {
+        "id": 8,
+        "idKey": "KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl",
+        "oem": "Forcepoint",
+        "title": "Endpoint DLP On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "Forcepoint Endpoint Data Loss Prevention",
+        "comingSoon": false,
+        "href": "/portal/marketplace/KZuT92AfHrbQmbev1720523591QkUeyKZ4VTMiDtnl?from=oem"
+      },
+      {
+        "id": 36,
+        "idKey": "CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg",
+        "oem": "Forcepoint",
+        "title": "Data Security Posture Management On-Prem",
+        "type": "OEM Partner",
+        "subCategory": "DSPM",
+        "comingSoon": false,
+        "href": "/portal/marketplace/CVThWRsWn0IBCQgL1744794959SCgc3IjzzUVtn5eg?from=oem"
+      },
+      {
+        "id": 9,
+        "idKey": "WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz",
+        "oem": "Opentext",
+        "title": "SIEM",
+        "type": "OEM Partner",
+        "subCategory": "OpenText ArcSight",
+        "comingSoon": false,
+        "href": "/portal/marketplace/WIRelxWckQerKCVO1720524693Tak33shcUKY7sRWz?from=oem"
+      },
+      {
+        "id": 13,
+        "idKey": "5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq",
+        "oem": "Opentext",
+        "title": "ZENworks Endpoint Software Patch Management",
+        "type": "OEM Partner",
+        "subCategory": "",
+        "comingSoon": false,
+        "href": "/portal/marketplace/5vuAzRvwYGSOEdjj1721639422zUUajpWOllVEKmTq?from=oem"
+      },
+      {
+        "id": 70,
+        "idKey": "fi0nTC5RxGquxOGU1766121800Jh9uv17JZZQYqAQE",
+        "oem": "Yubico",
+        "title": "YubiKey",
+        "type": "Solution Stack",
+        "subCategory": "Hardware Security Key",
+        "comingSoon": true,
+        "href": "/portal/marketplace/fi0nTC5RxGquxOGU1766121800Jh9uv17JZZQYqAQE?from=stacks"
+      }
+    ]
   }
 }

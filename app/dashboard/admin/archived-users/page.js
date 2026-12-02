@@ -539,7 +539,7 @@ export default function ArchivedUsersPage() {
             </div>
 
             <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
-              Archived <span className="font-montserrat font-medium tracking-tight capitalize text-yellow-800 dark:text-orange-100">access requests</span>
+              Archived <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">access requests</span>
             </h1>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
@@ -832,7 +832,7 @@ export default function ArchivedUsersPage() {
                       className={cn(
                         "transition-colors cursor-pointer group",
                         isSelected(req.id)
-                          ? "bg-amber-500/[0.08] dark:bg-amber-400/[0.08]"
+                          ? "bg-indigo-500/[0.08] dark:bg-indigo-400/[0.08]"
                           : "hover:bg-neutral-500/[0.03] dark:hover:bg-white/[0.02]"
                       )}
                     >
@@ -1052,14 +1052,14 @@ export default function ArchivedUsersPage() {
             {/* Content */}
             <div className="mt-4 space-y-4 text-xs">
               {/* Archive Meta */}
-              <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-1">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-amber-800 dark:text-amber-400">
+              <div className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3 space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-indigo-800 dark:text-indigo-400">
                   Archive Audit Log
                 </div>
                 <div className="text-xs text-neutral-800 dark:text-neutral-200">
                   Archived on <span className="font-semibold">{formatAuditDate(selectedRequest.deletedAt)}</span>
                   {selectedRequest.deletedBy && (
-                    <span> by <code className="font-mono text-[11px] text-amber-700 dark:text-amber-300">{selectedRequest.deletedBy}</code></span>
+                    <span> by <code className="font-mono text-[11px] text-indigo-700 dark:text-indigo-300">{selectedRequest.deletedBy}</code></span>
                   )}
                 </div>
               </div>

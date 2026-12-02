@@ -36,15 +36,15 @@ export function OemSolutionDetailView({ solution }) {
       {/* Top Breadcrumb & Back Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs font-medium text-neutral-500 dark:text-neutral-400 pb-6 border-b border-neutral-200/80 dark:border-white/10">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
             Home
           </Link>
           <span>/</span>
-          <Link href="/portal/marketplace" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/portal/marketplace" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
             Marketplace
           </Link>
           <span>/</span>
-          <Link href="/portal/marketplace#oem-partners" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+          <Link href="/portal/marketplace#oem-partners" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
             OEM Partners
           </Link>
           <span>/</span>
@@ -55,7 +55,7 @@ export function OemSolutionDetailView({ solution }) {
 
         <Link
           href="/portal/marketplace#oem-partners"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/80 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-2xs shrink-0 self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/80 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-2xs shrink-0 self-start sm:self-auto"
         >
           <ArrowLeft className="size-3.5" />
           <span>Back to OEM Library</span>
@@ -115,7 +115,7 @@ export function OemSolutionDetailView({ solution }) {
           <div className="flex flex-col gap-2.5 shrink-0 min-w-[200px] w-full sm:w-auto">
             <Link
               href={`/request-access?oem=${encodeURIComponent(solution.oem)}&solution=${encodeURIComponent(solution.title)}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md hover:from-amber-700 hover:to-amber-800 transition-all text-center"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-md hover:from-indigo-700 hover:to-indigo-800 transition-all text-center"
             >
               <Laptop2 className="size-4" />
               <span>Request Lab Access</span>
@@ -123,9 +123,9 @@ export function OemSolutionDetailView({ solution }) {
 
             <Link
               href={`/contact?type=partner&solution=${encodeURIComponent(solution.title)}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all text-center"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all text-center"
             >
-              <Mail className="size-4 text-amber-600 dark:text-orange-400" />
+              <Mail className="size-4 text-indigo-600 dark:text-sky-400" />
               <span>Contact Solution Specialist</span>
             </Link>
           </div>
@@ -143,7 +143,7 @@ export function OemSolutionDetailView({ solution }) {
             onClick={() => setActiveTab("overview")}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "overview"
-                ? "bg-amber-600 text-white shadow-md"
+                ? "bg-indigo-600 text-white shadow-md"
                 : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             }`}
           >
@@ -156,7 +156,7 @@ export function OemSolutionDetailView({ solution }) {
             onClick={() => setActiveTab("support")}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "support"
-                ? "bg-amber-600 text-white shadow-md"
+                ? "bg-indigo-600 text-white shadow-md"
                 : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             }`}
           >
@@ -169,7 +169,7 @@ export function OemSolutionDetailView({ solution }) {
             onClick={() => setActiveTab("access")}
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === "access"
-                ? "bg-amber-600 text-white shadow-md"
+                ? "bg-indigo-600 text-white shadow-md"
                 : "bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700"
             }`}
           >
@@ -182,7 +182,7 @@ export function OemSolutionDetailView({ solution }) {
         {activeTab === "overview" && (
           <div className="pt-6">
             <h3 className="text-base font-bold text-neutral-900 dark:text-white font-display mb-4 flex items-center gap-2">
-              <Sparkles className="size-4 text-amber-600 dark:text-orange-400" />
+              <Sparkles className="size-4 text-indigo-600 dark:text-sky-400" />
               <span>Solution Architecture & Capabilities</span>
             </h3>
 
@@ -204,7 +204,7 @@ export function OemSolutionDetailView({ solution }) {
           <div className="pt-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-white font-display mb-2 flex items-center gap-2">
-                <Headphones className="size-4 text-amber-600 dark:text-orange-400" />
+                <Headphones className="size-4 text-indigo-600 dark:text-sky-400" />
                 <span>Certified OEM Support & Escalation</span>
               </h3>
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
@@ -220,28 +220,28 @@ export function OemSolutionDetailView({ solution }) {
             ) : (
               <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/70 dark:border-white/10 dark:bg-neutral-800/60 p-5 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
                 <p className="font-semibold text-neutral-900 dark:text-white">CoE Technical Escalation Desk</p>
-                <p className="mt-1 text-neutral-500 dark:text-neutral-400">Email: <a href="mailto:coe@ivaluegroup.com" className="text-amber-600 underline">coe@ivaluegroup.com</a></p>
+                <p className="mt-1 text-neutral-500 dark:text-neutral-400">Email: <a href="mailto:coe@ivaluegroup.com" className="text-indigo-600 underline">coe@ivaluegroup.com</a></p>
                 <p className="text-neutral-500 dark:text-neutral-400">Escalation SLA: Within 4 business hours for active POC engagements</p>
               </div>
             )}
 
             {/* Enterprise Support Guarantees */}
-            <div className="rounded-xl border border-amber-500/20 bg-amber-50/50 dark:border-amber-500/20 dark:bg-amber-950/20 p-5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-orange-400 flex items-center gap-1.5">
+            <div className="rounded-xl border border-indigo-500/20 bg-indigo-50/50 dark:border-indigo-500/20 dark:bg-indigo-950/20 p-5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-sky-400 flex items-center gap-1.5">
                 <ShieldCheck className="size-4" />
                 <span>iValue Center of Excellence Enterprise SLA</span>
               </h4>
               <ul className="mt-3 space-y-2 text-xs text-neutral-700 dark:text-neutral-300">
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="size-3.5 text-amber-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="size-3.5 text-indigo-600 shrink-0 mt-0.5" />
                   <span>Dedicated L2/L3 certified technical architects during full evaluation cycle.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="size-3.5 text-amber-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="size-3.5 text-indigo-600 shrink-0 mt-0.5" />
                   <span>Direct hardware vaulting and high-fidelity simulated cyber range environments.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="size-3.5 text-amber-600 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="size-3.5 text-indigo-600 shrink-0 mt-0.5" />
                   <span>Joint OEM escalation management for configuration benchmarking and custom RFP validations.</span>
                 </li>
               </ul>
@@ -254,7 +254,7 @@ export function OemSolutionDetailView({ solution }) {
           <div className="pt-6 space-y-6">
             <div>
               <h3 className="text-base font-bold text-neutral-900 dark:text-white font-display mb-2 flex items-center gap-2">
-                <FileText className="size-4 text-amber-600 dark:text-orange-400" />
+                <FileText className="size-4 text-indigo-600 dark:text-sky-400" />
                 <span>Deployment Blueprints & Lab Documentation</span>
               </h3>
               <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
@@ -303,7 +303,7 @@ export function OemSolutionDetailView({ solution }) {
             </div>
             <Link
               href={`/portal/marketplace#oem-partners`}
-              className="text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 inline-flex items-center gap-1"
+              className="text-xs font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300 inline-flex items-center gap-1"
             >
               <span>View All Solutions</span>
               <ArrowRight className="size-3" />
@@ -314,7 +314,7 @@ export function OemSolutionDetailView({ solution }) {
             {relatedSolutions.map((item) => (
               <Card
                 key={`${item.id}-${item.idKey}`}
-                className="flex flex-col justify-between p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 hover:-translate-y-1 transition-all shadow-sm group"
+                className="flex flex-col justify-between p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-indigo-500/40 hover:-translate-y-1 transition-all shadow-sm group"
               >
                 <div>
                   <span className="rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 uppercase dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300">
@@ -331,7 +331,7 @@ export function OemSolutionDetailView({ solution }) {
                 <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-white/5 flex items-center justify-between">
                   <Link
                     href={item.destinationUrl}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400"
                   >
                     <span>View Solution</span>
                     <ArrowRight className="size-3" />
@@ -347,7 +347,7 @@ export function OemSolutionDetailView({ solution }) {
       <div className="mt-16 rounded-2xl border border-neutral-200/90 bg-neutral-900 p-8 text-white shadow-xl dark:border-white/15 dark:bg-neutral-900/90">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-sky-300">
               <Sparkles className="size-3.5" />
               <span>Enterprise Evaluation Program</span>
             </div>

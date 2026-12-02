@@ -52,7 +52,7 @@ export default function PartnersPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 hover:text-amber-600 dark:hover:text-orange-400 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
             >
               <ChevronLeft className="size-3.5" />
               <span>Home</span>
@@ -66,7 +66,7 @@ export default function PartnersPage() {
           {/* Section 1: Hero & Executive Summary */}
           <section className="mt-8">
             <div className="rounded-3xl border border-neutral-200/90 bg-white/95 p-6 sm:p-10 md:p-12 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/90">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-800 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                 <IValueEmblem className="size-3.5" />
                 <span>{heroData.badge}</span>
               </div>
@@ -88,16 +88,16 @@ export default function PartnersPage() {
                   <ul className="mt-4 space-y-3">
                     {heroData.executiveSummary.bullets.map((bullet, idx) => (
                       <li key={idx} className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-300 font-sans">
-                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-amber-500 dark:bg-orange-400" />
+                        <span className="mt-1.5 size-2 shrink-0 rounded-full bg-indigo-500 dark:bg-sky-400" />
                         <span>{bullet}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-2xl border border-amber-500/20 bg-amber-500/5 p-6 sm:p-8 dark:border-orange-500/20 dark:bg-orange-500/5">
+                <div className="flex flex-col justify-between rounded-2xl border border-indigo-500/20 bg-indigo-500/5 p-6 sm:p-8 dark:border-sky-500/20 dark:bg-sky-500/5">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
                       {heroData.executiveSummary.coreShift.title}
                     </span>
                     <h3 className="mt-2 font-display text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
@@ -118,7 +118,7 @@ export default function PartnersPage() {
                     </Link>
                     <Link
                       href="/request-access"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300/90 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300/90 bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer"
                     >
                       <span>Request a Demo Walkthrough</span>
                     </Link>
@@ -149,14 +149,14 @@ export default function PartnersPage() {
               {revenueSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -189,7 +189,7 @@ export default function PartnersPage() {
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-2xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <ShieldCheck className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <ShieldCheck className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Market Positioning</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -206,14 +206,14 @@ export default function PartnersPage() {
               {diffSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -252,14 +252,14 @@ export default function PartnersPage() {
               {costSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -298,14 +298,14 @@ export default function PartnersPage() {
               {enablementSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -344,14 +344,14 @@ export default function PartnersPage() {
               {marketSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -390,14 +390,14 @@ export default function PartnersPage() {
               {riskSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -419,7 +419,7 @@ export default function PartnersPage() {
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-2xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <Repeat className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <Repeat className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Services Attachment</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -436,14 +436,14 @@ export default function PartnersPage() {
               {recurringSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
                       {card.title}
                     </h3>
                     {card.description && (
-                      <p className="mt-2 text-xs sm:text-sm font-medium text-amber-700 dark:text-orange-400 font-sans">
+                      <p className="mt-2 text-xs sm:text-sm font-medium text-indigo-700 dark:text-sky-400 font-sans">
                         {card.description}
                       </p>
                     )}
@@ -465,7 +465,7 @@ export default function PartnersPage() {
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-2xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <Trophy className="size-3.5 text-amber-500" />
+                <Trophy className="size-3.5 text-indigo-500" />
                 <span>Empirical Case Studies</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -482,7 +482,7 @@ export default function PartnersPage() {
               {scenariosSec.cards.map((card, cIdx) => (
                 <Card
                   key={cIdx}
-                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-orange-500/50"
+                  className="flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1 hover:shadow-lg dark:hover:border-sky-500/50"
                 >
                   <div>
                     <h3 className="font-display text-lg font-bold text-neutral-900 dark:text-white">
@@ -491,7 +491,7 @@ export default function PartnersPage() {
                     <ul className="mt-4 space-y-3">
                       {card.bullets.map((bullet, bIdx) => (
                         <li key={bIdx} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 font-sans leading-relaxed">
-                          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-amber-500 dark:bg-orange-400" />
+                          <span className="mt-1.5 size-2 shrink-0 rounded-full bg-indigo-500 dark:bg-sky-400" />
                           <span>{bullet}</span>
                         </li>
                       ))}
@@ -543,7 +543,7 @@ export default function PartnersPage() {
                 </a>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3.5 text-sm font-bold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3.5 text-sm font-bold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all cursor-pointer"
                 >
                   <Briefcase className="size-4" />
                   <span>Talk to a Solution Architect</span>
@@ -555,8 +555,8 @@ export default function PartnersPage() {
           {/* Section 11: Enterprise Partner Registration System */}
           <section id="partner-registration" className="mt-16 sm:mt-24 mb-16 scroll-mt-24">
             <div className="text-center max-w-2xl mx-auto mb-8">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-800 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
-                <Handshake className="size-3.5 text-amber-600 dark:text-orange-400" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
+                <Handshake className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Ecosystem Onboarding</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">

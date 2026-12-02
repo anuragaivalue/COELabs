@@ -108,7 +108,7 @@ export function Navbar() {
     cn(
       "relative rounded-lg px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-medium transition-all duration-150 cursor-pointer inline-flex items-center gap-1 shrink-0 whitespace-nowrap",
       isActive
-        ? "text-amber-700 dark:text-amber-400 font-semibold"
+        ? "text-indigo-700 dark:text-indigo-400 font-semibold"
         : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800/60"
     );
 
@@ -117,8 +117,8 @@ export function Navbar() {
       className={cn(
         "sticky top-0 z-50 w-full transition-all duration-300",
         scrolled
-          ? "border-b border-neutral-200/80 bg-white/95 backdrop-blur-md dark:border-white/10 dark:bg-neutral-950/95 shadow-2xs"
-          : "border-b border-transparent bg-white/90 dark:bg-neutral-950/90 backdrop-blur-xs"
+          ? "border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-indigo-400/15 dark:bg-[#0b1430]/95 shadow-2xs"
+          : "border-b border-transparent bg-white/90 dark:bg-[#0b1430]/90 backdrop-blur-xs"
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3">
@@ -144,7 +144,7 @@ export function Navbar() {
           <Link href="/" className={getNavLinkClass(isHomeActive)}>
             <span>Home</span>
             {isHomeActive && (
-              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-400 dark:to-amber-500 animate-in fade-in zoom-in-90 duration-200" />
+              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 animate-in fade-in zoom-in-90 duration-200" />
             )}
           </Link>
 
@@ -152,7 +152,7 @@ export function Navbar() {
           <a href="/oem" className={getNavLinkClass(isOemActive)}>
             <span>OEM</span>
             {isOemActive && (
-              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-400 dark:to-amber-500 animate-in fade-in zoom-in-90 duration-200" />
+              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 animate-in fade-in zoom-in-90 duration-200" />
             )}
           </a>
 
@@ -163,7 +163,7 @@ export function Navbar() {
           >
             <span>Customer</span>
             {isCustomerActive && (
-              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-400 dark:to-amber-500 animate-in fade-in zoom-in-90 duration-200" />
+              <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 animate-in fade-in zoom-in-90 duration-200" />
             )}
           </Link>
 
@@ -186,20 +186,20 @@ export function Navbar() {
               className={cn(
                 "flex items-center gap-1 rounded-lg px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap",
                 isMultiStacksActive
-                  ? "text-amber-700 dark:text-amber-400 font-semibold"
+                  ? "text-indigo-700 dark:text-indigo-400 font-semibold"
                   : "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800/60",
-                activeDropdown === "multistacks" && "bg-amber-500/10 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300"
+                activeDropdown === "multistacks" && "bg-indigo-500/10 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-300"
               )}
             >
               <span>Multi Stacks</span>
               <ChevronDown
                 className={cn(
                   "size-3 transition-transform duration-200",
-                  activeDropdown === "multistacks" && "rotate-180 text-amber-600 dark:text-amber-400"
+                  activeDropdown === "multistacks" && "rotate-180 text-indigo-600 dark:text-indigo-400"
                 )}
               />
               {isMultiStacksActive && (
-                <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-400 dark:to-amber-500 animate-in fade-in zoom-in-90 duration-200" />
+                <span className="absolute -bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-indigo-600 dark:from-indigo-400 dark:to-indigo-500 animate-in fade-in zoom-in-90 duration-200" />
               )}
             </button>
 
@@ -212,7 +212,7 @@ export function Navbar() {
               >
                 <div
                   style={{ backgroundColor: "var(--card)" }}
-                  className="w-[580px] xl:w-[620px] max-w-full rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#111113] p-4 shadow-2xl overflow-x-hidden isolate"
+                  className="w-[580px] xl:w-[620px] max-w-full rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#0b1430] p-4 shadow-2xl overflow-x-hidden isolate"
                 >
                   <div className="grid grid-cols-2 gap-4">
 
@@ -221,7 +221,7 @@ export function Navbar() {
                       <Link
                         href="/technology-stacks"
                         onClick={() => setActiveDropdown(null)}
-                        className="mb-2.5 flex items-center justify-between px-2 text-[11px] font-bold uppercase tracking-wider text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 transition-colors"
+                        className="mb-2.5 flex items-center justify-between px-2 text-[11px] font-bold uppercase tracking-wider text-indigo-700 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors"
                       >
                         <div className="flex items-center gap-1.5">
                           <Cpu className="size-3.5" />
@@ -235,17 +235,17 @@ export function Navbar() {
                             key={idx}
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
-                            className="group flex items-start justify-between rounded-lg p-2 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all duration-150"
+                            className="group flex items-start justify-between rounded-lg p-2 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-all duration-150"
                           >
                             <div>
-                              <span className="block font-display text-xs font-semibold text-neutral-900 group-hover:text-amber-700 dark:text-neutral-200 dark:group-hover:text-amber-400 transition-colors">
+                              <span className="block font-display text-xs font-semibold text-neutral-900 group-hover:text-indigo-700 dark:text-neutral-200 dark:group-hover:text-indigo-400 transition-colors">
                                 {item.label}
                               </span>
                               <span className="block text-[10px] text-neutral-500 dark:text-neutral-400 line-clamp-1">
                                 {item.desc}
                               </span>
                             </div>
-                            <ChevronRight className="size-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 ml-1" />
+                            <ChevronRight className="size-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5 ml-1" />
                           </a>
                         ))}
                       </div>
@@ -256,7 +256,7 @@ export function Navbar() {
                       <Link
                         href="/vertical-stacks"
                         onClick={() => setActiveDropdown(null)}
-                        className="mb-2.5 flex items-center justify-between px-2 text-[11px] font-bold uppercase tracking-wider text-neutral-600 hover:text-amber-700 dark:text-neutral-400 dark:hover:text-amber-300 transition-colors"
+                        className="mb-2.5 flex items-center justify-between px-2 text-[11px] font-bold uppercase tracking-wider text-neutral-600 hover:text-indigo-700 dark:text-neutral-400 dark:hover:text-indigo-300 transition-colors"
                       >
                         <div className="flex items-center gap-1.5">
                           <Building2 className="size-3.5" />
@@ -270,17 +270,17 @@ export function Navbar() {
                             key={idx}
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
-                            className="group flex items-start justify-between rounded-lg p-2 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all duration-150"
+                            className="group flex items-start justify-between rounded-lg p-2 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-all duration-150"
                           >
                             <div>
-                              <span className="block font-display text-xs font-semibold text-neutral-900 group-hover:text-amber-700 dark:text-neutral-200 dark:group-hover:text-amber-400 transition-colors">
+                              <span className="block font-display text-xs font-semibold text-neutral-900 group-hover:text-indigo-700 dark:text-neutral-200 dark:group-hover:text-indigo-400 transition-colors">
                                 {item.label}
                               </span>
                               <span className="block text-[10px] text-neutral-500 dark:text-neutral-400 line-clamp-1">
                                 {item.desc}
                               </span>
                             </div>
-                            <ChevronRight className="size-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-amber-600 dark:text-amber-400 shrink-0 mt-0.5 ml-1" />
+                            <ChevronRight className="size-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5 ml-1" />
                           </a>
                         ))}
                       </div>
@@ -295,7 +295,7 @@ export function Navbar() {
                       <Link
                         href="/technology-stacks"
                         onClick={() => setActiveDropdown(null)}
-                        className="font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 inline-flex items-center gap-1"
+                        className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 inline-flex items-center gap-1"
                       >
                         <span>Tech Suite</span>
                         <ArrowRight className="size-3" />
@@ -304,7 +304,7 @@ export function Navbar() {
                       <Link
                         href="/vertical-stacks"
                         onClick={() => setActiveDropdown(null)}
-                        className="font-semibold text-amber-700 hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300 inline-flex items-center gap-1"
+                        className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 inline-flex items-center gap-1"
                       >
                         <span>Vertical Suite</span>
                         <ArrowRight className="size-3" />
@@ -334,7 +334,7 @@ export function Navbar() {
               type="button"
               className={cn(
                 "flex items-center gap-1 rounded-lg px-2 xl:px-2.5 py-1.5 text-xs xl:text-[13px] font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap",
-                activeDropdown === "accelerators" && "bg-amber-500/10 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300",
+                activeDropdown === "accelerators" && "bg-indigo-500/10 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-300",
                 "text-neutral-700 hover:text-neutral-900 hover:bg-neutral-100/70 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800/60"
               )}
             >
@@ -342,7 +342,7 @@ export function Navbar() {
               <ChevronDown
                 className={cn(
                   "size-3 transition-transform duration-200",
-                  activeDropdown === "accelerators" && "rotate-180 text-amber-600 dark:text-amber-400"
+                  activeDropdown === "accelerators" && "rotate-180 text-indigo-600 dark:text-indigo-400"
                 )}
               />
             </button>
@@ -356,7 +356,7 @@ export function Navbar() {
               >
                 <div
                   style={{ backgroundColor: "var(--card)" }}
-                  className="w-[min(94vw,1140px)] rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#111113] p-5 sm:p-6 shadow-2xl overflow-x-hidden isolate"
+                  className="w-[min(94vw,1140px)] rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#0b1430] p-5 sm:p-6 shadow-2xl overflow-x-hidden isolate"
                 >
 
                   {/* Top 3-Column Grid matching Image 2 */}
@@ -364,8 +364,8 @@ export function Navbar() {
 
                     {/* Column 1: REVENUE MULTIPLIERS */}
                     <div className="flex flex-col">
-                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 font-display">
-                        <span className="inline-block w-1 h-3.5 rounded-full bg-amber-500 mr-2 shrink-0" />
+                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
+                        <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
                         <span>REVENUE MULTIPLIERS</span>
                       </div>
                       <div className="space-y-1 max-h-[300px] overflow-y-auto pr-2 custom-gold-scrollbar">
@@ -375,10 +375,10 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
                             title={item.label}
-                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all duration-150"
+                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-indigo-800 dark:hover:text-indigo-300 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-all duration-150"
                           >
                             <span className="truncate">{item.label}</span>
-                            <ChevronRight className="size-3 text-amber-600 dark:text-amber-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
+                            <ChevronRight className="size-3 text-indigo-600 dark:text-indigo-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
                           </Link>
                         ))}
                       </div>
@@ -386,8 +386,8 @@ export function Navbar() {
 
                     {/* Column 2: IMPLEMENTATION SERVICES */}
                     <div className="flex flex-col">
-                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 font-display">
-                        <span className="inline-block w-1 h-3.5 rounded-full bg-amber-500 mr-2 shrink-0" />
+                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
+                        <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
                         <span>IMPLEMENTATION SERVICES</span>
                       </div>
                       <div className="space-y-1 max-h-[300px] overflow-y-auto pr-2 custom-gold-scrollbar">
@@ -397,10 +397,10 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
                             title={item.label}
-                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all duration-150"
+                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-indigo-800 dark:hover:text-indigo-300 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-all duration-150"
                           >
                             <span className="truncate">{item.label}</span>
-                            <ChevronRight className="size-3 text-amber-600 dark:text-amber-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
+                            <ChevronRight className="size-3 text-indigo-600 dark:text-indigo-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
                           </Link>
                         ))}
                       </div>
@@ -408,8 +408,8 @@ export function Navbar() {
 
                     {/* Column 3: MIGRATION SERVICES */}
                     <div className="flex flex-col">
-                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 font-display">
-                        <span className="inline-block w-1 h-3.5 rounded-full bg-amber-500 mr-2 shrink-0" />
+                      <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
+                        <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
                         <span>MIGRATION SERVICES</span>
                       </div>
                       <div className="space-y-1 max-h-[300px] overflow-y-auto pr-2 custom-gold-scrollbar">
@@ -419,10 +419,10 @@ export function Navbar() {
                             href={item.href}
                             onClick={() => setActiveDropdown(null)}
                             title={item.label}
-                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-50/80 dark:hover:bg-amber-500/10 transition-all duration-150"
+                            className="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs text-neutral-700 dark:text-neutral-300 hover:text-indigo-800 dark:hover:text-indigo-300 hover:bg-indigo-50/80 dark:hover:bg-indigo-500/10 transition-all duration-150"
                           >
                             <span className="truncate">{item.label}</span>
-                            <ChevronRight className="size-3 text-amber-600 dark:text-amber-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
+                            <ChevronRight className="size-3 text-indigo-600 dark:text-indigo-400 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0 ml-1.5" />
                           </Link>
                         ))}
                       </div>
@@ -432,8 +432,8 @@ export function Navbar() {
 
                   {/* Bottom Section: CALCULATOR matching Image 2 */}
                   <div className="mt-6 pt-4 border-t border-neutral-200/80 dark:border-white/10">
-                    <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300 font-display">
-                      <span className="inline-block w-1 h-3.5 rounded-full bg-amber-500 mr-2 shrink-0" />
+                    <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
+                      <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
                       <span>CALCULATOR</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -442,20 +442,20 @@ export function Navbar() {
                           key={idx}
                           href={calc.href}
                           onClick={() => setActiveDropdown(null)}
-                          className="flex items-center gap-3 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-800/40 p-3 hover:border-amber-500/50 hover:bg-amber-50/70 dark:hover:border-amber-400/40 dark:hover:bg-amber-500/10 transition-all duration-150 group"
+                          className="flex items-center gap-3 rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-800/40 p-3 hover:border-indigo-500/50 hover:bg-indigo-50/70 dark:hover:border-indigo-400/40 dark:hover:bg-indigo-500/10 transition-all duration-150 group"
                         >
-                          <div className="flex size-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 group-hover:scale-105 transition-transform shrink-0">
+                          <div className="flex size-8 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-700 dark:bg-indigo-500/25 dark:text-indigo-300 group-hover:scale-105 transition-transform shrink-0">
                             <Calculator className="size-4" />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors truncate">
+                            <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 group-hover:text-indigo-800 dark:group-hover:text-indigo-300 transition-colors truncate">
                               {calc.label}
                             </span>
                             <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
                               Interactive ROI Model
                             </span>
                           </div>
-                          <ChevronRight className="size-3.5 text-neutral-400 group-hover:text-amber-600 dark:group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all ml-auto shrink-0" />
+                          <ChevronRight className="size-3.5 text-neutral-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-0.5 transition-all ml-auto shrink-0" />
                         </Link>
                       ))}
                     </div>
@@ -481,17 +481,17 @@ export function Navbar() {
           {/* Theme Toggle */}
           <ThemeToggle />
 
-          {/* Marketplace Button (linked to internal /portal/marketplace with Gold accent) */}
+          {/* Marketplace Button (iValue Brand Gradient Primary CTA) */}
           <a
             href="/portal/marketplace"
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs xl:text-sm font-semibold transition-all whitespace-nowrap shadow-2xs cursor-pointer",
+              "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs xl:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer",
               isMarketplaceActive
-                ? "border-amber-500 bg-amber-500/20 text-amber-950 dark:border-amber-400 dark:bg-amber-500/25 dark:text-amber-200"
-                : "border-amber-500/40 bg-amber-500/10 text-amber-900 hover:bg-amber-500/20 hover:border-amber-500/60 dark:border-amber-400/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25 dark:hover:border-amber-400/70"
+                ? "bg-brand-gradient text-white shadow-md shadow-indigo-600/25 ring-2 ring-indigo-300/60 dark:ring-sky-400/40"
+                : "border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100/80 hover:border-indigo-300 dark:border-sky-400/30 dark:bg-indigo-500/15 dark:text-sky-300 dark:hover:bg-indigo-500/25 dark:hover:border-sky-400/60 shadow-2xs"
             )}
           >
-            <ShoppingBag className="size-3.5 text-amber-600 dark:text-amber-400" />
+            <ShoppingBag className={cn("size-3.5", isMarketplaceActive ? "text-white" : "text-indigo-600 dark:text-sky-300")} />
             <span>Marketplace</span>
           </a>
 
@@ -501,7 +501,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="relative flex items-center justify-center size-8 sm:size-8.5 rounded-full ring-2 ring-amber-500/70 hover:ring-amber-500 dark:ring-amber-400/80 transition-all shadow-xs cursor-pointer overflow-hidden bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold text-xs focus:outline-none"
+                className="relative flex items-center justify-center size-8 sm:size-8.5 rounded-full ring-2 ring-indigo-500/70 hover:ring-indigo-500 dark:ring-indigo-400/80 transition-all shadow-xs cursor-pointer overflow-hidden bg-gradient-to-tr from-indigo-500 to-sky-500 text-white font-bold text-xs focus:outline-none"
                 title={`${userName} (${userType}) - Click for options`}
                 aria-label="User Profile Menu"
               >
@@ -522,7 +522,7 @@ export function Navbar() {
               {profileDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl p-3 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="flex items-center gap-2.5 pb-2.5 mb-2 border-b border-neutral-200/80 dark:border-white/10">
-                    <div className="size-8 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
+                    <div className="size-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
                       {userImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={userImage} alt={userName} className="size-full object-cover" />
@@ -541,7 +541,7 @@ export function Navbar() {
                         className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                           userType === "admin"
                             ? "bg-red-500/10 text-red-600 dark:text-red-400"
-                            : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                            : "bg-indigo-500/10 text-indigo-700 dark:text-indigo-400"
                         }`}
                       >
                         {userType}
@@ -555,7 +555,7 @@ export function Navbar() {
                       onClick={() => setProfileDropdownOpen(false)}
                       className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
                     >
-                      <ShieldCheck className="size-3.5 text-amber-600 dark:text-amber-400" />
+                      <ShieldCheck className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>{userType === "admin" ? "Admin Dashboard" : "User Dashboard"}</span>
                     </Link>
 
@@ -584,8 +584,8 @@ export function Navbar() {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs xl:text-sm font-semibold transition-all whitespace-nowrap shadow-2xs cursor-pointer",
                 isLoginActive
-                  ? "border-amber-500 bg-amber-500/20 text-amber-950 dark:border-amber-400 dark:bg-amber-500/25 dark:text-amber-200"
-                  : "border-neutral-300 dark:border-white/20 bg-white/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 hover:border-amber-500/40 dark:hover:bg-neutral-800 dark:hover:border-amber-400/30"
+                  ? "border-indigo-500 bg-indigo-500/20 text-indigo-950 dark:border-indigo-400 dark:bg-indigo-500/25 dark:text-indigo-200"
+                  : "border-neutral-300 dark:border-white/20 bg-white/90 dark:bg-neutral-900/90 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 hover:border-indigo-500/40 dark:hover:bg-neutral-800 dark:hover:border-indigo-400/30"
               )}
             >
               <LogIn className="size-3.5 text-neutral-700 dark:text-neutral-300" />
@@ -621,7 +621,7 @@ export function Navbar() {
               className={cn(
                 "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
                 isHomeActive
-                  ? "bg-amber-500/15 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 border-l-4 border-amber-500 dark:border-amber-400"
+                  ? "bg-indigo-500/15 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-300 border-l-4 border-indigo-500 dark:border-indigo-400"
                   : "text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
               )}
             >
@@ -634,7 +634,7 @@ export function Navbar() {
               className={cn(
                 "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
                 isOemActive
-                  ? "bg-amber-500/15 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 border-l-4 border-amber-500 dark:border-amber-400"
+                  ? "bg-indigo-500/15 text-indigo-900 dark:bg-indigo-500/20 dark:text-indigo-300 border-l-4 border-indigo-500 dark:border-indigo-400"
                   : "text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
               )}
             >
@@ -647,7 +647,7 @@ export function Navbar() {
               className={cn(
                 "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
                 isCustomerActive
-                  ? "bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 font-bold"
+                  ? "bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400 font-bold"
                   : "text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
               )}
             >
@@ -660,7 +660,7 @@ export function Navbar() {
               className={cn(
                 "rounded-lg px-3 py-2 text-sm font-semibold transition-colors",
                 isPartnersActive
-                  ? "bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-400 font-bold"
+                  ? "bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400 font-bold"
                   : "text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
               )}
             >
@@ -679,7 +679,7 @@ export function Navbar() {
               </button>
               {mobileSubmenu === "multistacks" && (
                 <div className="ml-3 mt-1 space-y-1 border-l-2 border-neutral-200 pl-3 dark:border-white/10">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 pt-1">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 pt-1">
                     Technology Stacks
                   </span>
                   {techStacks.map((s, idx) => (
@@ -687,7 +687,7 @@ export function Navbar() {
                       key={idx}
                       href={s.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {s.label}
                     </a>
@@ -695,7 +695,7 @@ export function Navbar() {
                   <Link
                     href="/technology-stacks"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block py-1 text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                    className="block py-1 text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline"
                   >
                     → Explore All Technology Stacks
                   </Link>
@@ -707,7 +707,7 @@ export function Navbar() {
                       key={idx}
                       href={s.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-1 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {s.label}
                     </a>
@@ -715,7 +715,7 @@ export function Navbar() {
                   <Link
                     href="/vertical-stacks"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="block py-1 text-xs font-bold text-amber-700 dark:text-amber-400 hover:underline"
+                    className="block py-1 text-xs font-bold text-indigo-700 dark:text-indigo-400 hover:underline"
                   >
                     → Explore All Vertical Stacks
                   </Link>
@@ -735,7 +735,7 @@ export function Navbar() {
               </button>
               {mobileSubmenu === "accelerators" && (
                 <div className="ml-3 mt-1 space-y-2 border-l-2 border-neutral-200 pl-3 dark:border-white/10 max-h-[300px] overflow-y-auto custom-gold-scrollbar">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 pt-1">
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 pt-1">
                     Revenue Multipliers
                   </span>
                   {revenueMultipliers.map((a, idx) => (
@@ -743,7 +743,7 @@ export function Navbar() {
                       key={idx}
                       href={a.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {a.label}
                     </Link>
@@ -756,7 +756,7 @@ export function Navbar() {
                       key={idx}
                       href={a.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {a.label}
                     </Link>
@@ -769,7 +769,7 @@ export function Navbar() {
                       key={idx}
                       href={m.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {m.label}
                     </Link>
@@ -782,7 +782,7 @@ export function Navbar() {
                       key={idx}
                       href={c.href}
                       onClick={() => setMobileMenuOpen(false)}
-                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-amber-700 dark:hover:text-amber-300"
+                      className="block py-0.5 text-xs text-neutral-600 dark:text-neutral-400 hover:text-indigo-700 dark:hover:text-indigo-300"
                     >
                       {c.label}
                     </Link>
@@ -804,9 +804,9 @@ export function Navbar() {
               <a
                 href="/portal/marketplace"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 py-2.5 text-center text-xs font-semibold text-amber-900 dark:text-amber-300 dark:border-amber-400/40 dark:bg-amber-500/15 shadow-2xs"
+                className="flex items-center justify-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 py-2.5 text-center text-xs font-semibold text-indigo-900 dark:text-indigo-300 dark:border-indigo-400/40 dark:bg-indigo-500/15 shadow-2xs"
               >
-                <ShoppingBag className="size-4 text-amber-600 dark:text-amber-400" />
+                <ShoppingBag className="size-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Marketplace</span>
               </a>
               {isAuthenticated ? (
@@ -814,9 +814,9 @@ export function Navbar() {
                   <Link
                     href={dashboardLink}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs font-semibold text-neutral-900 dark:text-white"
+                    className="flex items-center gap-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-2.5 text-xs font-semibold text-neutral-900 dark:text-white"
                   >
-                    <div className="size-8 rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold text-xs overflow-hidden shrink-0">
+                    <div className="size-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-white font-bold text-xs overflow-hidden shrink-0">
                       {userImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={userImage} alt={userName} className="size-full object-cover" />
@@ -826,9 +826,9 @@ export function Navbar() {
                     </div>
                     <div className="flex-1 min-w-0 text-left">
                       <p className="truncate font-bold text-neutral-900 dark:text-white">{userName}</p>
-                      <p className="text-[10px] text-amber-700 dark:text-amber-400 capitalize">{userType} Dashboard</p>
+                      <p className="text-[10px] text-indigo-700 dark:text-indigo-400 capitalize">{userType} Dashboard</p>
                     </div>
-                    <ChevronRight className="size-4 text-amber-600 dark:text-amber-400" />
+                    <ChevronRight className="size-4 text-indigo-600 dark:text-indigo-400" />
                   </Link>
 
                   <button
@@ -854,7 +854,7 @@ export function Navbar() {
                   className={cn(
                     "flex items-center justify-center gap-2 rounded-lg border py-2.5 text-center text-xs font-semibold shadow-2xs transition-all",
                     isLoginActive
-                      ? "border-amber-500 bg-amber-500/15 text-amber-900 dark:border-amber-400 dark:bg-amber-500/20 dark:text-amber-300"
+                      ? "border-indigo-500 bg-indigo-500/15 text-indigo-900 dark:border-indigo-400 dark:bg-indigo-500/20 dark:text-indigo-300"
                       : "border-neutral-300 dark:border-white/20 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200"
                   )}
                 >

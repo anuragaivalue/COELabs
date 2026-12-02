@@ -439,7 +439,7 @@ export default function AdminOEMsPage() {
 
             <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
               OEM{" "}
-              <span className="font-montserrat font-medium tracking-tight capitalize text-yellow-800 dark:text-orange-100">
+              <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">
                 brands &amp; technology partners
               </span>
             </h1>
@@ -510,10 +510,10 @@ export default function AdminOEMsPage() {
 
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between text-neutral-500 mb-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-yellow-800 dark:text-orange-100">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
               CDN Storage Root
             </span>
-            <UploadCloud className="size-3.5 text-yellow-800 dark:text-orange-200" />
+            <UploadCloud className="size-3.5 text-indigo-600 dark:text-sky-200" />
           </div>
           <p className="text-xs font-mono font-medium text-neutral-900 dark:text-white truncate pt-1">
             cdn.ivaluetv.com/oem
@@ -822,7 +822,7 @@ export default function AdminOEMsPage() {
                     key={oem.id}
                     className={cn(
                       "relative rounded-xl border border-neutral-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] p-4 flex flex-col justify-between gap-3 backdrop-blur-xs transition hover:border-neutral-400 dark:hover:border-white/25",
-                      isSelected && "ring-2 ring-yellow-800/60 dark:ring-orange-200/60 bg-amber-500/[0.03]"
+                      isSelected && "ring-2 ring-indigo-600/60 dark:ring-sky-200/60 bg-indigo-500/[0.03]"
                     )}
                   >
                     {/* Top Row: Checkbox & ID */}
@@ -1172,7 +1172,7 @@ export default function AdminOEMsPage() {
                         <span className="text-[11px] font-mono text-neutral-700 dark:text-neutral-300 truncate">
                           {fileToUpload?.name || formData.logo || "Current logo"}
                         </span>
-                        <label className="text-[11px] text-yellow-800 dark:text-orange-200 hover:underline cursor-pointer mt-1">
+                        <label className="text-[11px] text-indigo-600 dark:text-sky-200 hover:underline cursor-pointer mt-1">
                           Replace with new image
                           <input
                             type="file"

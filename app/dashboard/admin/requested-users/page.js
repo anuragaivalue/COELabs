@@ -669,7 +669,7 @@ export default function RequestedUsersPage() {
             </div>
 
             <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
-              Laboratory <span className="font-montserrat font-medium tracking-tight capitalize text-yellow-800 dark:text-orange-100">access requests</span>
+              Laboratory <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">access requests</span>
             </h1>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
@@ -723,8 +723,8 @@ export default function RequestedUsersPage() {
 
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between text-neutral-500 mb-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-yellow-800 dark:text-orange-100">Action Required</span>
-            <Clock className="size-3.5 text-yellow-800 dark:text-orange-200" />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">Action Required</span>
+            <Clock className="size-3.5 text-indigo-600 dark:text-sky-200" />
           </div>
           <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-montserrat">
             {stats.pending}
@@ -787,7 +787,7 @@ export default function RequestedUsersPage() {
                   isActive
                     ? "bg-white/20 text-white"
                     : tab.alert
-                      ? "bg-amber-500/20 text-amber-800 dark:text-amber-300 font-bold"
+                      ? "bg-indigo-500/20 text-indigo-800 dark:text-indigo-300 font-bold"
                       : "bg-neutral-100 dark:bg-white/5 text-neutral-500"
                 )}
               >
@@ -881,7 +881,7 @@ export default function RequestedUsersPage() {
                 setStatusFilter("requested");
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 text-[11px] rounded-full px-2.5 py-0.5 border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] rounded-full px-2.5 py-0.5 border border-indigo-500/30 bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 hover:bg-indigo-500/20 transition cursor-pointer"
             >
               <span>⚡ Pending Action</span>
               <span className="font-mono text-[9px] font-bold">({stats.pending})</span>
@@ -1009,7 +1009,7 @@ export default function RequestedUsersPage() {
                       className={cn(
                         "transition-colors cursor-pointer group",
                         isSelected(req.id)
-                          ? "bg-amber-500/[0.08] dark:bg-amber-400/[0.08]"
+                          ? "bg-indigo-500/[0.08] dark:bg-indigo-400/[0.08]"
                           : "hover:bg-neutral-500/[0.03] dark:hover:bg-white/[0.02]"
                       )}
                     >
@@ -1324,7 +1324,7 @@ export default function RequestedUsersPage() {
 
               {/* Admin Evaluation Form */}
               <form onSubmit={handleSaveDossier} className="rounded-lg border border-neutral-200 dark:border-white/10 p-3 space-y-3">
-                <div className="text-[10px] font-mono uppercase tracking-wider text-yellow-800 dark:text-orange-100 font-medium">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100 font-medium">
                   Administrator Evaluation &amp; Provisioning
                 </div>
 
@@ -1452,7 +1452,7 @@ export default function RequestedUsersPage() {
 
             <div className="text-xs text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-white/[0.02] p-3 rounded-lg border border-neutral-200/60 dark:border-white/5 space-y-1.5">
               <p>
-                This request will be moved to <span className="font-semibold text-neutral-900 dark:text-white">Archived Users</span> (<code className="font-mono text-[10px] text-amber-700 dark:text-amber-300">ivaluecoe.deletedrequesteduser</code>).
+                This request will be moved to <span className="font-semibold text-neutral-900 dark:text-white">Archived Users</span> (<code className="font-mono text-[10px] text-indigo-700 dark:text-indigo-300">ivaluecoe.deletedrequesteduser</code>).
               </p>
               <p className="text-[11px] text-neutral-500">
                 ✓ Not permanently deleted — can be restored at any time with a single click.
@@ -1546,12 +1546,12 @@ export default function RequestedUsersPage() {
               type="button"
               onClick={handleBatchExpire}
               disabled={batchLoading}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-indigo-500/40 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 transition cursor-pointer disabled:opacity-50"
             >
               {batchLoading ? (
                 <Loader2 className="size-3 animate-spin" />
               ) : (
-                <Clock className="size-3.5 text-amber-400" />
+                <Clock className="size-3.5 text-indigo-400" />
               )}
               <span>Expire ({selectedIds.length})</span>
             </button>
@@ -1590,7 +1590,7 @@ export default function RequestedUsersPage() {
 
             <div className="text-xs text-neutral-600 dark:text-neutral-400 bg-neutral-50 dark:bg-white/[0.02] p-3 rounded-lg border border-neutral-200/60 dark:border-white/5 space-y-1.5">
               <p>
-                These <span className="font-semibold text-neutral-900 dark:text-white">{selectedIds.length} requests</span> will be transferred to <span className="font-semibold text-neutral-900 dark:text-white">Archived Users</span> (<code className="font-mono text-[10px] text-amber-700 dark:text-amber-300">ivaluecoe.deletedrequesteduser</code>).
+                These <span className="font-semibold text-neutral-900 dark:text-white">{selectedIds.length} requests</span> will be transferred to <span className="font-semibold text-neutral-900 dark:text-white">Archived Users</span> (<code className="font-mono text-[10px] text-indigo-700 dark:text-indigo-300">ivaluecoe.deletedrequesteduser</code>).
               </p>
               <p className="text-[11px] text-neutral-500">
                 ✓ No data loss — you can restore any or all of them anytime with one click.

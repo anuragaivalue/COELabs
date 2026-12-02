@@ -146,7 +146,7 @@ export default function CalculatorHubPage() {
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-4">
-          <Link href="/" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+          <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
             Home
           </Link>
           <LuChevronRight className="size-3.5" />
@@ -156,16 +156,16 @@ export default function CalculatorHubPage() {
         </nav>
 
         {/* Hero Header */}
-        <div className="relative overflow-hidden rounded-3xl border border-neutral-200/80 bg-gradient-to-br from-amber-50/50 via-white to-amber-100/20 p-8 sm:p-12 mb-8 dark:border-white/10 dark:from-neutral-900 dark:via-neutral-950 dark:to-amber-950/20 shadow-xs">
+        <div className="relative overflow-hidden rounded-3xl border border-neutral-200/80 bg-gradient-to-br from-indigo-50/50 via-white to-indigo-100/20 p-8 sm:p-12 mb-8 dark:border-white/10 dark:from-neutral-900 dark:via-neutral-950 dark:to-indigo-950/20 shadow-xs">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 mb-4">
-              <LuCalculator className="size-3.5 text-amber-600 dark:text-amber-400" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/30 mb-4">
+              <LuCalculator className="size-3.5 text-indigo-600 dark:text-indigo-400" />
               <span>Executive Financial Intelligence Suite</span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-neutral-900 dark:text-white">
               Enterprise ROI & <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-amber-600 via-orange-500 to-amber-700 bg-clip-text text-transparent dark:from-orange-400 dark:via-amber-400 dark:to-orange-500">
+              <span className="bg-gradient-to-r from-indigo-600 via-sky-500 to-indigo-700 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-400 dark:to-sky-500">
                 Risk Modeling Suite
               </span>
             </h1>
@@ -180,7 +180,7 @@ export default function CalculatorHubPage() {
                 <div className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                   Calculators
                 </div>
-                <div className="mt-1 text-2xl font-black text-amber-600 dark:text-amber-400">7 Models</div>
+                <div className="mt-1 text-2xl font-black text-indigo-600 dark:text-indigo-400">7 Models</div>
                 <div className="text-[11px] text-neutral-500 dark:text-neutral-400">SecOps to Observability</div>
               </div>
 
@@ -220,7 +220,7 @@ export default function CalculatorHubPage() {
             <section key={catIdx} className="space-y-4">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3">
                 <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-black">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-black">
                     {catIdx + 1}
                   </span>
                   <span>{cat.category}</span>
@@ -236,12 +236,12 @@ export default function CalculatorHubPage() {
                   return (
                     <div
                       key={model.id}
-                      className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white dark:border-white/10 dark:bg-neutral-900/80 p-6 shadow-xs hover:border-amber-500/50 hover:shadow-md transition-all duration-200"
+                      className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white dark:border-white/10 dark:bg-neutral-900/80 p-6 shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all duration-200"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/20">
-                            <Icon className="size-3 text-amber-600 dark:text-amber-400" />
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/20">
+                            <Icon className="size-3 text-indigo-600 dark:text-indigo-400" />
                             <span>{model.badge}</span>
                           </span>
                           <span className="text-[10px] font-mono text-neutral-400">
@@ -249,7 +249,7 @@ export default function CalculatorHubPage() {
                           </span>
                         </div>
 
-                        <h3 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                        <h3 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {model.title}
                         </h3>
 
@@ -259,7 +259,7 @@ export default function CalculatorHubPage() {
 
                         {/* Formula Breakdown Card */}
                         <div className="mt-4 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-white/5 text-[11px]">
-                          <span className="block font-mono font-bold text-amber-800 dark:text-amber-300 text-[10px] uppercase tracking-wider mb-1">
+                          <span className="block font-mono font-bold text-indigo-800 dark:text-indigo-300 text-[10px] uppercase tracking-wider mb-1">
                             Formula Breakdown:
                           </span>
                           <code className="block text-neutral-700 dark:text-neutral-300 font-mono text-[10px] leading-tight">

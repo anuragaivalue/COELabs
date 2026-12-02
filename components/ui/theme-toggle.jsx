@@ -14,12 +14,11 @@ export function ThemeToggle({ className }) {
         aria-label="Toggle theme"
         className={cn(
           "relative inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-xs font-semibold shadow-sm transition-all duration-200",
-          "bg-neutral-900 text-white border border-neutral-800",
+          "bg-brand-navy text-white border border-indigo-900",
           className
         )}
       >
-        <Moon className="size-3.5 text-white" />
-        <span className="font-display tracking-tight"></span>
+        <Moon className="size-3.5 text-sky-300" />
       </button>
     );
   }
@@ -30,26 +29,23 @@ export function ThemeToggle({ className }) {
     <button
       onClick={toggleTheme}
       type="button"
-      aria-label={`Switch to ${isDark ? "white" : "dark"} theme`}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       className={cn(
-        "group relative inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-xs font-semibold shadow-md transition-all duration-200 cursor-pointer",
-        // When theme is dark -> button is opposite: solid WHITE with black text in white accent
-        isDark && "bg-white text-black border border-white hover:bg-neutral-100 ring-2 ring-white/30",
-        // When theme is white/light -> button is opposite: solid DARK with white text in dark accent
-        !isDark && "bg-neutral-900 text-white border border-neutral-800 hover:bg-black ring-2 ring-neutral-900/20",
+        "group relative inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-xs font-semibold shadow-sm transition-all duration-200 cursor-pointer",
+        isDark &&
+          "bg-white text-brand-navy border border-slate-200 hover:bg-indigo-50 ring-2 ring-sky-400/25",
+        !isDark &&
+          "bg-brand-navy text-white border border-indigo-900 hover:bg-brand-deep ring-2 ring-indigo-600/15",
         className
       )}
     >
       <div className="relative flex items-center justify-center">
         {isDark ? (
-          <Sun className="size-3.5 text-amber-500 transition-transform group-hover:rotate-45" />
+          <Sun className="size-3.5 text-indigo-600 transition-transform group-hover:rotate-45" />
         ) : (
-          <Moon className="size-3.5 text-orange-300 transition-transform group-hover:-rotate-12" />
+          <Moon className="size-3.5 text-sky-300 transition-transform group-hover:-rotate-12" />
         )}
       </div>
-      {/* <span className="font-display tracking-tight">
-        {isDark ? "White" : "Dark"}
-      </span> */}
     </button>
   );
 }

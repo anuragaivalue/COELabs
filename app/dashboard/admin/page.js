@@ -90,7 +90,7 @@ export default function AdminDashboardOverview() {
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-neutral-900 dark:text-white">
-              Administrator <span className="font-montserrat font-medium tracking-tight capitalize text-yellow-800 dark:text-orange-100">control centre</span>
+              Administrator <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">control centre</span>
             </h1>
 
             <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
@@ -202,7 +202,7 @@ export default function AdminDashboardOverview() {
               Directory
             </span>
             <h2 className="text-lg font-medium text-neutral-900 dark:text-white font-montserrat">
-              Userlist <span className="text-yellow-800 dark:text-orange-100 font-normal">management</span>
+              Userlist <span className="text-indigo-600 dark:text-sky-100 font-normal">management</span>
             </h2>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
               Maintain accounts in the MySQL <code className="font-mono text-neutral-900 dark:text-neutral-200">userlist</code> table. Create accounts, update details, switch userType between <code className="font-mono">&apos;user&apos;</code> and <code className="font-mono">&apos;admin&apos;</code>, or manage access expiry.
@@ -228,7 +228,7 @@ export default function AdminDashboardOverview() {
               Approvals
             </span>
             <h2 className="text-lg font-medium text-neutral-900 dark:text-white font-montserrat">
-              Requested <span className="text-yellow-800 dark:text-orange-100 font-normal">lab access</span>
+              Requested <span className="text-indigo-600 dark:text-sky-100 font-normal">lab access</span>
             </h2>
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
               Evaluate and process user submissions in <code className="font-mono text-neutral-900 dark:text-neutral-200">requesteduserlist</code>. Review OEM requirements, configure timeline access, and issue VDI credentials.

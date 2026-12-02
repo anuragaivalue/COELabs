@@ -14,7 +14,7 @@ export default function MotionTestPage() {
       <div className="w-full max-w-xl text-center mb-8">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-amber-600 dark:text-neutral-400 dark:hover:text-amber-400 mb-6 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-500 hover:text-indigo-600 dark:text-neutral-400 dark:hover:text-indigo-400 mb-6 transition-colors"
         >
           <ArrowLeft className="size-3.5" />
           <span>Return Home</span>

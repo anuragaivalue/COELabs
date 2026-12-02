@@ -278,7 +278,7 @@ export default function UserProductsPage() {
         <div>
           <div className="flex items-center gap-2.5 mb-1">
             <span className="p-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 shadow-2xs text-neutral-800 dark:text-neutral-200">
-              <Boxes className="size-5 text-amber-500" />
+              <Boxes className="size-5 text-indigo-500" />
             </span>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
               COE Products & Solutions
@@ -297,7 +297,7 @@ export default function UserProductsPage() {
           href="/dashboard/user/track"
           className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-750 text-xs font-semibold text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 shadow-2xs transition-colors self-start md:self-auto"
         >
-          <Clock className="size-3.5 text-amber-500" />
+          <Clock className="size-3.5 text-indigo-500" />
           <span>My Requested Solutions</span>
         </Link>
       </div>
@@ -316,7 +316,7 @@ export default function UserProductsPage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+              className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
             />
             {searchQuery && (
               <button
@@ -403,7 +403,7 @@ export default function UserProductsPage() {
       {/* Products Grid (15 per page) */}
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-          <Loader2 className="size-8 animate-spin text-amber-500 mb-3" />
+          <Loader2 className="size-8 animate-spin text-indigo-500 mb-3" />
           <p className="text-xs">Loading solutions catalog...</p>
         </div>
       ) : products.length === 0 ? (
@@ -421,7 +421,7 @@ export default function UserProductsPage() {
               setOemFilter("all");
               setPage(1);
             }}
-            className="px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold"
+            className="px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
           >
             Reset Filters
           </button>
@@ -431,7 +431,7 @@ export default function UserProductsPage() {
           {products.map((item) => (
             <div
               key={item.id}
-              className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-amber-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
+              className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-indigo-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
             >
               <div className="p-5 space-y-3">
                 {/* Header row: OEM Logo & Status */}
@@ -453,12 +453,12 @@ export default function UserProductsPage() {
                   </div>
 
                   <div className="flex flex-col items-end gap-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                       {item.oem}
                     </span>
                     {item.comingSoon === "Yes" ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                        <span className="size-1 rounded-full bg-amber-500" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                        <span className="size-1 rounded-full bg-indigo-500" />
                         Coming Soon
                       </span>
                     ) : (
@@ -472,7 +472,7 @@ export default function UserProductsPage() {
 
                 {/* Title & Description */}
                 <div>
-                  <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                  <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                     {item.head}
                   </h3>
                   <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
@@ -486,7 +486,7 @@ export default function UserProductsPage() {
               <div className="px-5 py-3 bg-neutral-50/70 dark:bg-neutral-900/60 border-t border-neutral-200/70 dark:border-white/5 flex items-center justify-between gap-3">
                 <Link
                   href={`/dashboard/user/products/${item.id}`}
-                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-1.5 transition-colors group/link cursor-pointer"
+                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1.5 transition-colors group/link cursor-pointer"
                 >
                   <span>Overview & Details</span>
                   <ExternalLink className="size-3 transition-transform group-hover/link:translate-x-0.5" />
@@ -511,7 +511,7 @@ export default function UserProductsPage() {
                   }}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
                 >
-                  <KeyRound className="size-3.5 text-amber-500" />
+                  <KeyRound className="size-3.5 text-indigo-500" />
                   <span>Request Access</span>
                 </button>
               </div>
@@ -615,7 +615,7 @@ export default function UserProductsPage() {
                   )}
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                     {selectedProduct.oem}
                   </span>
                   <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
@@ -627,7 +627,7 @@ export default function UserProductsPage() {
               <div className="flex items-center gap-2">
                 <Link
                   href={`/dashboard/user/products/${selectedProduct.id}`}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-amber-600 dark:hover:text-amber-400 hover:border-amber-500 shadow-2xs transition-colors"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-500 shadow-2xs transition-colors"
                 >
                   <span>Full Page View</span>
                   <ExternalLink className="size-3" />
@@ -654,7 +654,7 @@ export default function UserProductsPage() {
                 className={cn(
                   "py-3 border-b-2 transition-colors cursor-pointer",
                   modalTab === "overview"
-                    ? "border-amber-500 text-amber-600 dark:text-amber-400"
+                    ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
                     : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                 )}
               >
@@ -666,11 +666,11 @@ export default function UserProductsPage() {
                 className={cn(
                   "py-3 border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer",
                   modalTab === "videos"
-                    ? "border-amber-500 text-amber-600 dark:text-amber-400"
+                    ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
                     : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                 )}
               >
-                <Video className="size-3.5 text-amber-500" />
+                <Video className="size-3.5 text-indigo-500" />
                 <span>Videos & Demos</span>
                 <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-neutral-200 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
                   {fullProductData?.ytvideos?.length || 0}
@@ -682,11 +682,11 @@ export default function UserProductsPage() {
                 className={cn(
                   "py-3 border-b-2 transition-colors flex items-center gap-1.5 cursor-pointer",
                   modalTab === "support"
-                    ? "border-amber-500 text-amber-600 dark:text-amber-400"
+                    ? "border-indigo-500 text-indigo-600 dark:text-indigo-400"
                     : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                 )}
               >
-                <Headphones className="size-3.5 text-amber-500" />
+                <Headphones className="size-3.5 text-indigo-500" />
                 <span>Support</span>
                 {selectedProduct.supportContent ? (
                   <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -704,7 +704,7 @@ export default function UserProductsPage() {
             <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-gold-scrollbar text-xs">
               {productDetailsLoading ? (
                 <div className="p-12 flex flex-col items-center justify-center text-neutral-400">
-                  <Loader2 className="size-6 animate-spin text-amber-500 mb-2" />
+                  <Loader2 className="size-6 animate-spin text-indigo-500 mb-2" />
                   <p className="text-xs">Loading complete solution details...</p>
                 </div>
               ) : (
@@ -712,8 +712,8 @@ export default function UserProductsPage() {
                   {modalTab === "overview" && (
                     <div className="space-y-6">
                       {selectedProduct.headDetails && (
-                        <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-neutral-700 dark:text-neutral-300">
-                          <h4 className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1">
+                        <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-neutral-700 dark:text-neutral-300">
+                          <h4 className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider mb-1">
                             Executive Summary
                           </h4>
                           <p className="leading-relaxed">
@@ -775,11 +775,11 @@ export default function UserProductsPage() {
                       {selectedProduct.supportContent ? (
                         <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4">
                           <div className="flex items-center gap-3">
-                            <div className="size-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                            <div className="size-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
                               <UserCheck className="size-5" />
                             </div>
                             <div>
-                              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
                                 Designated Solution Lead / Engineer
                               </span>
                               <h4 className="text-xs font-bold text-neutral-900 dark:text-white">
@@ -807,7 +807,7 @@ export default function UserProductsPage() {
                           </h4>
                           <p className="text-[11px] text-neutral-400 max-w-sm mx-auto">
                             No dedicated individual engineer assigned. Contact our central support desk at{" "}
-                            <span className="font-mono text-amber-600 dark:text-amber-400">coe-support@ivaluegroup.com</span> for assistance.
+                            <span className="font-mono text-indigo-600 dark:text-indigo-400">coe-support@ivaluegroup.com</span> for assistance.
                           </p>
                         </div>
                       )}
@@ -850,7 +850,7 @@ export default function UserProductsPage() {
                     comments: `Requesting evaluation sandbox for ${p.head}`,
                   });
                 }}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs shadow-md shadow-amber-500/20"
+                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-md shadow-indigo-500/20"
               >
                 <KeyRound className="size-3.5" />
                 <span>Request Access</span>
@@ -868,7 +868,7 @@ export default function UserProductsPage() {
           <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
             <div className="flex items-start justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   COE Reservation
                 </span>
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
@@ -912,7 +912,7 @@ export default function UserProductsPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.startDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.startDate && (
@@ -940,7 +940,7 @@ export default function UserProductsPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.endDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.endDate && (
@@ -968,7 +968,7 @@ export default function UserProductsPage() {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none cursor-pointer",
                     formErrors.timezone
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 >
                   {GLOBAL_TIMEZONES.map((tz, i) => (
@@ -1006,7 +1006,7 @@ export default function UserProductsPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.organizationName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.organizationName && (
@@ -1034,7 +1034,7 @@ export default function UserProductsPage() {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.countryName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.countryName && (
@@ -1077,7 +1077,7 @@ export default function UserProductsPage() {
                         className={cn(
                           "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between",
                           isSelected
-                            ? "border-amber-500 bg-amber-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-amber-500/30"
+                            ? "border-indigo-500 bg-indigo-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-indigo-500/30"
                             : "border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-600 dark:text-neutral-400"
                         )}
                       >
@@ -1086,7 +1086,7 @@ export default function UserProductsPage() {
                             <Icon
                               className={cn(
                                 "size-3.5",
-                                isSelected ? "text-amber-500" : "text-neutral-400"
+                                isSelected ? "text-indigo-500" : "text-neutral-400"
                               )}
                             />
                             <span>{purpose.title}</span>
@@ -1095,7 +1095,7 @@ export default function UserProductsPage() {
                             className={cn(
                               "size-3 rounded-full border flex items-center justify-center",
                               isSelected
-                                ? "border-amber-500 bg-amber-500"
+                                ? "border-indigo-500 bg-indigo-500"
                                 : "border-neutral-400"
                             )}
                           >
@@ -1137,7 +1137,7 @@ export default function UserProductsPage() {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white resize-none transition-all outline-none",
                     formErrors.comments
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 />
                 {formErrors.comments && (
@@ -1163,9 +1163,9 @@ export default function UserProductsPage() {
                   className="flex items-center gap-2 px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRequest ? (
-                    <Loader2 className="size-4 animate-spin text-amber-500" />
+                    <Loader2 className="size-4 animate-spin text-indigo-500" />
                   ) : (
-                    <KeyRound className="size-3.5 text-amber-500" />
+                    <KeyRound className="size-3.5 text-indigo-500" />
                   )}
                   <span>Submit Request</span>
                 </button>

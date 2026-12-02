@@ -77,7 +77,7 @@ export function HeroSection() {
   return (
     <section id="hero" className="relative pt-4 pb-16 sm:pt-6 md:pt-15 md:pb-1 overflow-hidden scroll-mt-20">
       {/* Background radial glow */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[500px] w-full max-w-7xl -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(249,115,22,0.15),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(249,115,22,0.2),transparent)]" />
+      <div className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[500px] w-full max-w-7xl -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.15),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.2),transparent)]" />
 
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <div className="flex flex-col items-center text-center">
@@ -85,12 +85,12 @@ export function HeroSection() {
           {/* 1. Main Heading */}
           <h1 className="max-w-4xl font-sans text-4xl font-extrabold tracking-tight text-neutral-900 sm:text-5xl md:text-6xl lg:text-5xl dark:text-white leading-[1.12]">
             Unlock the Full Potential of Your IT Infrastructure with Our{" "}
-            <span className="text-amber-600 dark:text-orange-400">COE</span>
+            <span className="text-indigo-600 dark:text-sky-400">COE</span>
           </h1>
 
           {/* Dynamic rotating headlines matching MAIN site */}
           <div className="mt-4 min-h-[3rem] flex items-center justify-center">
-            <p className="font-display text-sm sm:text-base font-semibold text-amber-800 dark:text-orange-300 transition-all duration-500">
+            <p className="font-display text-sm sm:text-base font-semibold text-indigo-800 dark:text-sky-300 transition-all duration-500">
               {rotatingTaglines[taglineIndex]}
             </p>
           </div>

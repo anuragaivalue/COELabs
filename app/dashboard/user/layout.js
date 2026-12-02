@@ -13,7 +13,7 @@ export default function UserLayout({ children }) {
     <div className="h-screen w-screen flex bg-neutral-50 dark:bg-[#0a0a0a] text-neutral-900 dark:text-neutral-100 antialiased font-sans selection:bg-neutral-800 selection:text-white dark:selection:bg-white dark:selection:text-black relative isolate overflow-hidden">
       {/* ChaiUI Ambient Background Glow */}
       <div
-        className="pointer-events-none fixed -top-40 left-1/2 -z-10 h-[500px] w-[1000px] -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(249,115,22,0.06),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(249,115,22,0.08),rgba(0,0,0,0))] opacity-80"
+        className="pointer-events-none fixed -top-40 left-1/2 -z-10 h-[500px] w-[1000px] -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.06),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.08),rgba(0,0,0,0))] opacity-80"
         aria-hidden="true"
       />
 

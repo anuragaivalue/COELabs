@@ -171,7 +171,7 @@ export default function PrivacyPolicyPage() {
           
           {/* Breadcrumbs Navigation */}
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400 font-sans">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -181,14 +181,14 @@ export default function PrivacyPolicyPage() {
           {/* Header & Title Area */}
           <div className="border-b border-neutral-200/80 pb-10 dark:border-white/10">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:text-orange-400 shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-sky-400 shadow-sm">
                 <IValueEmblem className="size-3.5" />
                 <span>iValue Group • Data Governance & Trust</span>
               </div>
 
               {/* Last Updated Badge */}
               <div className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-600 shadow-xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 font-sans">
-                <Calendar className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <Calendar className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Last Updated: November 2026</span>
               </div>
             </div>
@@ -224,11 +224,11 @@ export default function PrivacyPolicyPage() {
               return (
                 <div
                   key={section.number}
-                  className="rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-amber-500/40 dark:border-white/10 dark:bg-neutral-900/80"
+                  className="rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-indigo-500/40 dark:border-white/10 dark:bg-neutral-900/80"
                 >
                   <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-5 dark:border-white/5">
                     <div className="flex items-center gap-3">
-                      <span className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 font-mono text-xs font-bold text-amber-700 dark:text-orange-400 border border-amber-500/20">
+                      <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-500/10 font-mono text-xs font-bold text-indigo-700 dark:text-sky-400 border border-indigo-500/20">
                         {section.number}
                       </span>
                       <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
@@ -269,7 +269,7 @@ export default function PrivacyPolicyPage() {
           {/* Section 06: Data Protection Officer & Grievance Mechanism Card */}
           <div className="mt-10 rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-neutral-900/80">
             <div className="flex items-center gap-3 border-b border-neutral-100 pb-5 dark:border-white/5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 font-mono text-xs font-bold text-amber-700 dark:text-orange-400 border border-amber-500/20">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-500/10 font-mono text-xs font-bold text-indigo-700 dark:text-sky-400 border border-indigo-500/20">
                 06
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
@@ -283,14 +283,14 @@ export default function PrivacyPolicyPage() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
               <div className="flex items-start gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-4 dark:border-white/5 dark:bg-neutral-800/40">
-                <Mail className="size-4.5 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                <Mail className="size-4.5 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-xs font-bold text-neutral-900 dark:text-white">
                     Data Protection Officer (DPO)
                   </h3>
                   <a
                     href="mailto:dpo@ivalue.co.in"
-                    className="text-xs text-amber-700 dark:text-orange-400 font-semibold hover:underline block mt-0.5"
+                    className="text-xs text-indigo-700 dark:text-sky-400 font-semibold hover:underline block mt-0.5"
                   >
                     dpo@ivalue.co.in
                   </a>
@@ -301,7 +301,7 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <div className="flex items-start gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-4 dark:border-white/5 dark:bg-neutral-800/40">
-                <Building2 className="size-4.5 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                <Building2 className="size-4.5 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-xs font-bold text-neutral-900 dark:text-white">
                     Corporate Headquarters
@@ -316,7 +316,7 @@ export default function PrivacyPolicyPage() {
             </div>
 
             <div className="mt-6 rounded-xl border border-neutral-200/60 bg-neutral-100/50 p-4 text-xs text-neutral-500 dark:border-white/5 dark:bg-neutral-800/30 font-sans flex items-center gap-2.5">
-              <AlertCircle className="size-4 shrink-0 text-amber-600 dark:text-orange-400" />
+              <AlertCircle className="size-4 shrink-0 text-indigo-600 dark:text-sky-400" />
               <span>
                 <strong>Grievance Resolution:</strong> We acknowledge requests within 24 hours and resolve inquiries within the statutory timelines prescribed under India&apos;s DPDP Act.
               </span>

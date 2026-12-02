@@ -136,7 +136,7 @@ export function ContactSection() {
             {/* Global HQ Bangalore */}
             <div className="rounded-2xl border border-neutral-200/80 bg-white/90 p-5 dark:border-white/10 dark:bg-neutral-900/80 shadow-xs backdrop-blur-md">
               <div className="flex items-start gap-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                   <MapPin className="size-5" />
                 </div>
                 <div>
@@ -153,7 +153,7 @@ export function ContactSection() {
             {/* Regional Office Singapore */}
             <div className="rounded-2xl border border-neutral-200/80 bg-white/90 p-5 dark:border-white/10 dark:bg-neutral-900/80 shadow-xs backdrop-blur-md">
               <div className="flex items-start gap-3.5">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                   <Globe className="size-5" />
                 </div>
                 <div>
@@ -171,9 +171,9 @@ export function ContactSection() {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <a
                 href="mailto:info@ivalue.co.in"
-                className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-white/90 p-4 hover:border-amber-500/40 dark:border-white/10 dark:bg-neutral-900/80 transition-all shadow-xs"
+                className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-white/90 p-4 hover:border-indigo-500/40 dark:border-white/10 dark:bg-neutral-900/80 transition-all shadow-xs"
               >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-orange-950/40 dark:text-orange-400">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-sky-400">
                   <Mail className="size-4" />
                 </div>
                 <div className="min-w-0">
@@ -186,9 +186,9 @@ export function ContactSection() {
 
               <a
                 href="tel:+919535999473"
-                className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-white/90 p-4 hover:border-amber-500/40 dark:border-white/10 dark:bg-neutral-900/80 transition-all shadow-xs"
+                className="flex items-center gap-3 rounded-2xl border border-neutral-200/80 bg-white/90 p-4 hover:border-indigo-500/40 dark:border-white/10 dark:bg-neutral-900/80 transition-all shadow-xs"
               >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-orange-950/40 dark:text-orange-400">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40 dark:text-sky-400">
                   <Phone className="size-4" />
                 </div>
                 <div className="min-w-0">
@@ -286,7 +286,7 @@ export function ContactSection() {
                         className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                           errors.fullName
                             ? "border-red-500 focus:ring-red-500/20"
-                            : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                            : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
                         }`}
                       />
                       {errors.fullName && (
@@ -308,7 +308,7 @@ export function ContactSection() {
                         className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                           errors.workEmail
                             ? "border-red-500 focus:ring-red-500/20"
-                            : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                            : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
                         }`}
                       />
                       {errors.workEmail ? (
@@ -334,7 +334,7 @@ export function ContactSection() {
                         className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                           errors.company
                             ? "border-red-500 focus:ring-red-500/20"
-                            : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                            : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
                         }`}
                       />
                       {errors.company && (
@@ -353,7 +353,7 @@ export function ContactSection() {
                         value={formData.title}
                         onChange={handleChange}
                         placeholder="e.g. Chief Information Security Officer"
-                        className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all"
+                        className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all"
                       />
                     </div>
                   </div>
@@ -367,7 +367,7 @@ export function ContactSection() {
                       name="interestArea"
                       value={formData.interestArea}
                       onChange={handleChange}
-                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
+                      className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
                     >
                       {INTEREST_AREAS.map((area, idx) => (
                         <option key={idx} value={area}>
@@ -391,7 +391,7 @@ export function ContactSection() {
                       className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all resize-y ${
                         errors.message
                           ? "border-red-500 focus:ring-red-500/20"
-                          : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                          : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
                       }`}
                     />
                     {errors.message && (
@@ -407,14 +407,14 @@ export function ContactSection() {
                         name="privacyConsent"
                         checked={formData.privacyConsent}
                         onChange={handleChange}
-                        className="mt-0.5 size-4 rounded border-neutral-300 text-amber-600 focus:ring-amber-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-amber-600"
+                        className="mt-0.5 size-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-indigo-600"
                       />
                       <span className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
                         I agree to the{" "}
                         <Link
                           href="/privacy-policy"
                           target="_blank"
-                          className="font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 underline"
+                          className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300 underline"
                         >
                           Privacy Policy
                         </Link>{" "}
@@ -466,7 +466,7 @@ export function ContactSection() {
         <div className="mt-16 rounded-3xl border border-neutral-200/90 bg-gradient-to-r from-neutral-900 to-neutral-950 p-8 sm:p-12 text-white shadow-xl dark:border-white/10">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-400">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-400">
                 <IValueEmblem className="size-3.5" />
                 <span>Hands-on Live Lab Testing</span>
               </div>

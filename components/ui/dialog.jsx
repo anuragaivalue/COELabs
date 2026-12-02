@@ -9,9 +9,6 @@ import {
   ShieldCheck,
   FileCheck2,
   Zap,
-  ArrowRight,
-  ExternalLink,
-  Laptop2,
   Building2,
   Check
 } from "lucide-react";
@@ -119,13 +116,9 @@ export function Dialog({ open, onClose, stack }) {
         <div className="flex items-start justify-between border-b border-neutral-200/90 bg-neutral-50/80 px-6 py-5 dark:border-white/10 dark:bg-neutral-950/80">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/30 bg-amber-500/10 px-3 py-0.5 text-[11px] font-semibold text-amber-800 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-600/30 bg-indigo-500/10 px-3 py-0.5 text-[11px] font-semibold text-indigo-800 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300">
                 <Layers className="size-3" />
                 {stack.category}
-              </span>
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live CoE Blueprint Certified
               </span>
             </div>
             <h2
@@ -154,7 +147,7 @@ export function Dialog({ open, onClose, stack }) {
 
           {/* Stack Architecture Overview */}
           <div>
-            <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+            <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
               <ShieldCheck className="size-4" />
               <span>Stack Architecture Overview</span>
             </h4>
@@ -186,7 +179,7 @@ export function Dialog({ open, onClose, stack }) {
           {/* Integrated OEM Ecosystem with Enlarged High-Contrast Logos */}
           <div>
             <div className="flex items-center justify-between">
-              <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+              <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
                 <Building2 className="size-4" />
                 <span>Integrated OEM Solutions ({oemsList.length})</span>
               </h4>
@@ -204,7 +197,7 @@ export function Dialog({ open, onClose, stack }) {
                   return (
                     <div
                       key={idx}
-                      className="group/oem flex flex-col items-center justify-between rounded-xl border border-neutral-200/90 bg-neutral-50/70 p-3 text-center transition-all duration-200 hover:border-amber-500/50 hover:shadow-md dark:border-white/10 dark:bg-neutral-800/40"
+                      className="group/oem flex flex-col items-center justify-between rounded-xl border border-neutral-200/90 bg-neutral-50/70 p-3 text-center transition-all duration-200 hover:border-indigo-500/50 hover:shadow-md dark:border-white/10 dark:bg-neutral-800/40"
                     >
                       {/* Prominent High-Contrast Logo Container */}
                       <div className="flex h-14 sm:h-16 w-full items-center justify-center rounded-lg bg-white p-2.5 shadow-2xs border border-neutral-200/80 dark:bg-white dark:border-white/25 transition-transform duration-200 group-hover/oem:scale-105">
@@ -239,7 +232,7 @@ export function Dialog({ open, onClose, stack }) {
           {controlsList.length > 0 && (
             <div>
               <div className="flex items-center justify-between">
-                <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+                <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
                   <FileCheck2 className="size-4" />
                   <span>Core Security Controls & Blueprint Verification ({controlsList.length})</span>
                 </h4>
@@ -260,7 +253,7 @@ export function Dialog({ open, onClose, stack }) {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         {ctl.id && (
-                          <span className="font-mono text-[10px] font-bold text-amber-700 dark:text-orange-400">
+                          <span className="font-mono text-[10px] font-bold text-indigo-700 dark:text-sky-400">
                             {ctl.id}
                           </span>
                         )}
@@ -282,7 +275,7 @@ export function Dialog({ open, onClose, stack }) {
 
           {/* Compliance & Regulatory Framework Alignment */}
           <div>
-            <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+            <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
               <Zap className="size-4" />
               <span>Compliance & Regulatory Framework Alignment</span>
             </h4>
@@ -305,8 +298,8 @@ export function Dialog({ open, onClose, stack }) {
 
           {/* Business Impact Multiplier */}
           {detailedMeta?.multiplier && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 dark:border-orange-500/30 dark:bg-orange-500/15">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-orange-300">
+            <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 dark:border-sky-500/30 dark:bg-sky-500/15">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-800 dark:text-sky-300">
                 Revenue & Deployment Multiplier
               </span>
               <p className="mt-1 font-display text-xs sm:text-sm font-semibold text-neutral-900 dark:text-white">
@@ -318,27 +311,18 @@ export function Dialog({ open, onClose, stack }) {
         </div>
 
         {/* High-Contrast Footer Action Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-neutral-200/90 bg-neutral-50/90 px-6 py-4 dark:border-white/10 dark:bg-neutral-950/90">
-          <div className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-            <IValueEmblem className="size-4 shrink-0" />
-            <span>Validated by iValue Center of Excellence Labs (Bangalore & Singapore)</span>
+        <div className="flex items-center justify-between gap-3 border-t border-neutral-200/90 bg-neutral-50/90 px-6 py-4 dark:border-white/10 dark:bg-neutral-950/90">
+          <div className="flex items-center">
+            <IValueEmblem className="size-6 shrink-0" />
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex items-center justify-end">
             <button
               onClick={onClose}
               className="rounded-xl border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700 transition-colors cursor-pointer"
             >
               Close
             </button>
-            <a
-              href={`/request-access?stack=${encodeURIComponent(stack.title)}`}
-              onClick={onClose}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-neutral-900 px-5 py-2 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-200 shadow-md transition-all cursor-pointer"
-            >
-              <span>Request Access & Blueprint</span>
-              <ArrowRight className="size-3.5" />
-            </a>
           </div>
         </div>
       </div>

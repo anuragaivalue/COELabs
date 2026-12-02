@@ -124,7 +124,7 @@ export function OemShowcase() {
               style={{ transitionDelay: `${(idx % 6) * 80}ms` }}
             >
               <Card
-                className="flex h-full flex-col items-center justify-between p-6 text-center transition-all duration-300 hover:border-amber-500/40 hover:-translate-y-2 shadow-sm hover:shadow-md"
+                className="flex h-full flex-col items-center justify-between p-6 text-center transition-all duration-300 hover:border-indigo-500/40 hover:-translate-y-2 shadow-sm hover:shadow-md"
               >
                 <div className="flex h-16 w-full items-center justify-center p-2.5 rounded-xl bg-neutral-100/90 dark:bg-white/95 shadow-xs border border-neutral-200/60 dark:border-white/30 transition-all duration-300">
                   <OemImage
@@ -136,10 +136,10 @@ export function OemShowcase() {
                 </div>
 
                 <div className="mt-4 flex-1">
-                  <CardTitle className="text-sm font-bold group-hover:text-amber-600 dark:group-hover:text-orange-400 transition-colors">
+                  <CardTitle className="text-sm font-bold group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
                     {partner.name}
                   </CardTitle>
-                  <CardDescription className="mt-1 text-[11px] font-medium text-amber-700 dark:text-orange-400 line-clamp-1">
+                  <CardDescription className="mt-1 text-[11px] font-medium text-indigo-700 dark:text-sky-400 line-clamp-1">
                     {partner.category}
                   </CardDescription>
                   <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 font-sans">
@@ -147,7 +147,7 @@ export function OemShowcase() {
                   </p>
                 </div>
 
-                <span className="mt-4 text-[10px] font-display font-semibold text-neutral-600 dark:text-neutral-300 flex items-center gap-1 group-hover:text-amber-600 dark:group-hover:text-orange-400 transition-colors">
+                <span className="mt-4 text-[10px] font-display font-semibold text-neutral-600 dark:text-neutral-300 flex items-center gap-1 group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
                   Explore OEM Stack →
                 </span>
               </Card>

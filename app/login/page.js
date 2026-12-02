@@ -194,8 +194,8 @@ function LoginForm() {
 
       <main id="main" className="flex-1 min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center relative overflow-hidden">
         {/* Ambient Gradient Backgrounds matching MAIN site structure */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(245,158,11,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_30%_20%,rgba(245,158,11,0.12),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(249,115,22,0.06),transparent_60%)] dark:bg-[radial-gradient(circle_at_70%_80%,rgba(249,115,22,0.10),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(0, 194, 242,0.08),transparent_60%)] dark:bg-[radial-gradient(circle_at_30%_20%,rgba(0, 194, 242,0.12),transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(11, 99, 214,0.06),transparent_60%)] dark:bg-[radial-gradient(circle_at_70%_80%,rgba(11, 99, 214,0.10),transparent_60%)]" />
 
         {/* Login Section Container */}
         <section className="w-full py-16 sm:py-24 px-4 sm:px-6 relative z-10 flex flex-col items-center justify-center my-auto">
@@ -211,7 +211,7 @@ function LoginForm() {
               {/* Exact Subtitle from MAIN site */}
               <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 mb-8 text-center font-sans">
                 Choose your authentication method to access iValue{" "}
-                <span className="text-amber-700 dark:text-amber-400 font-semibold">CoE</span>
+                <span className="text-indigo-700 dark:text-indigo-400 font-semibold">CoE</span>
               </p>
 
               {/* Feedback States */}
@@ -246,16 +246,16 @@ function LoginForm() {
                   aria-disabled={isAnyLoading}
                   className={`h-11 sm:h-12 w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border text-sm font-medium tracking-wide transition-all duration-200 cursor-pointer no-underline overflow-hidden select-none ${
                     loadingProvider === "microsoft"
-                      ? "ring-2 ring-amber-500 border-amber-500 bg-amber-50/60 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200"
+                      ? "ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50/60 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-200"
                       : isAnyLoading
                       ? "border-neutral-200 dark:border-white/10 opacity-40 bg-neutral-50 dark:bg-neutral-900 text-neutral-400 pointer-events-none"
-                      : "border-neutral-200/90 dark:border-white/15 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 hover:border-amber-500/70 dark:hover:border-amber-400/70 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/80 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                      : "border-neutral-200/90 dark:border-white/15 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 hover:border-indigo-500/70 dark:hover:border-indigo-400/70 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/80 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                   }`}
                 >
                   {loadingProvider === "microsoft" ? (
                     <>
                       <Loader2
-                        className="w-4 h-4 min-w-[16px] min-h-[16px] animate-spin text-amber-600 dark:text-amber-400 shrink-0"
+                        className="w-4 h-4 min-w-[16px] min-h-[16px] animate-spin text-indigo-600 dark:text-indigo-400 shrink-0"
                         style={{ width: "16px", height: "16px" }}
                       />
                       <span className="truncate whitespace-nowrap">Signing in with Microsoft...</span>
@@ -294,16 +294,16 @@ function LoginForm() {
                   aria-disabled={isAnyLoading}
                   className={`h-11 sm:h-12 w-full inline-flex items-center justify-center gap-3 px-4 py-2.5 rounded-xl border text-sm font-medium tracking-wide transition-all duration-200 cursor-pointer no-underline overflow-hidden select-none ${
                     loadingProvider === "google"
-                      ? "ring-2 ring-amber-500 border-amber-500 bg-amber-50/60 dark:bg-amber-500/15 text-amber-900 dark:text-amber-200"
+                      ? "ring-2 ring-indigo-500 border-indigo-500 bg-indigo-50/60 dark:bg-indigo-500/15 text-indigo-900 dark:text-indigo-200"
                       : isAnyLoading
                       ? "border-neutral-200 dark:border-white/10 opacity-40 bg-neutral-50 dark:bg-neutral-900 text-neutral-400 pointer-events-none"
-                      : "border-neutral-200/90 dark:border-white/15 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 hover:border-amber-500/70 dark:hover:border-amber-400/70 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/80 shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                      : "border-neutral-200/90 dark:border-white/15 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-100 hover:border-indigo-500/70 dark:hover:border-indigo-400/70 hover:bg-neutral-50/80 dark:hover:bg-neutral-800/80 shadow-sm hover:shadow-md hover:-translate-y-0.5"
                   }`}
                 >
                   {loadingProvider === "google" ? (
                     <>
                       <Loader2
-                        className="w-4 h-4 min-w-[16px] min-h-[16px] animate-spin text-amber-600 dark:text-amber-400 shrink-0"
+                        className="w-4 h-4 min-w-[16px] min-h-[16px] animate-spin text-indigo-600 dark:text-indigo-400 shrink-0"
                         style={{ width: "16px", height: "16px" }}
                       />
                       <span className="truncate whitespace-nowrap">Signing in with Google...</span>
@@ -361,8 +361,8 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#111113]">
-          <Loader2 className="size-8 animate-spin text-amber-600" />
+        <div className="min-h-screen flex items-center justify-center bg-white dark:bg-[#0b1430]">
+          <Loader2 className="size-8 animate-spin text-indigo-600" />
         </div>
       }
     >

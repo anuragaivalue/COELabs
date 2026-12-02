@@ -19,7 +19,7 @@ import { oemIntroContent } from "@/data/oem-intro-content";
 
 // Icon mapping helper
 function renderValuePropIcon(iconName) {
-  const className = "size-5 text-amber-600 dark:text-orange-400";
+  const className = "size-5 text-indigo-600 dark:text-sky-400";
   switch (iconName) {
     case "Cpu":
       return <Cpu className={className} />;
@@ -46,7 +46,7 @@ export function OemIntroSection() {
     <div className="relative mt-8">
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
           <IValueEmblem className="size-3.5" />
           <span>{badge}</span>
         </div>
@@ -57,7 +57,7 @@ export function OemIntroSection() {
 
         <p className="mt-3 font-sans text-sm sm:text-base text-neutral-600 dark:text-neutral-300 leading-relaxed">
           Discover certified global OEMs powering the{" "}
-          <span className="font-semibold text-neutral-900 dark:text-white underline decoration-amber-500 decoration-2 underline-offset-4">
+          <span className="font-semibold text-neutral-900 dark:text-white underline decoration-indigo-500 decoration-2 underline-offset-4">
             iValue Center of Excellence
           </span>{" "}
           solution stacks. Pre-integrated, multi-brand blueprints tested in live lab environments.
@@ -69,15 +69,15 @@ export function OemIntroSection() {
         {valueProps.map((prop) => (
           <div
             key={prop.id}
-            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/80 p-6 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/40 hover:shadow-lg dark:border-white/10 dark:bg-neutral-900/70"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/80 p-6 sm:p-7 shadow-xs backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/40 hover:shadow-lg dark:border-white/10 dark:bg-neutral-900/70"
           >
             {/* Ambient telemetry gradient top-border */}
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 opacity-60 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-sky-500 to-indigo-600 opacity-60 group-hover:opacity-100 transition-opacity" />
 
             <div>
               {/* Header row with icon and badge */}
               <div className="flex items-center justify-between">
-                <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 dark:bg-orange-500/15 border border-amber-500/20 dark:border-orange-400/20">
+                <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-500/10 dark:bg-sky-500/15 border border-indigo-500/20 dark:border-sky-400/20">
                   {renderValuePropIcon(prop.icon)}
                 </div>
                 <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-bold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 border border-neutral-200 dark:border-white/10">
@@ -89,7 +89,7 @@ export function OemIntroSection() {
               <h2 className="mt-4 font-sans text-lg font-bold text-neutral-900 dark:text-white">
                 {prop.title}
               </h2>
-              <p className="mt-0.5 text-xs font-semibold text-amber-700 dark:text-orange-400">
+              <p className="mt-0.5 text-xs font-semibold text-indigo-700 dark:text-sky-400">
                 {prop.tagline}
               </p>
 
@@ -155,15 +155,15 @@ export function OemClosingSection() {
 
   return (
     <section className="relative mt-20 mb-8 sm:mb-12">
-      <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 bg-gradient-to-br from-white via-neutral-50/90 to-amber-50/40 p-8 sm:p-12 md:p-16 shadow-xl backdrop-blur-md dark:border-white/10 dark:from-neutral-900/90 dark:via-neutral-950 dark:to-amber-950/20 transition-all">
+      <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 bg-gradient-to-br from-white via-neutral-50/90 to-indigo-50/40 p-8 sm:p-12 md:p-16 shadow-xl backdrop-blur-md dark:border-white/10 dark:from-neutral-900/90 dark:via-neutral-950 dark:to-indigo-950/20 transition-all">
         {/* Ambient background telemetry glows */}
-        <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-amber-500/10 blur-3xl dark:bg-orange-500/10" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-orange-500/10 blur-3xl dark:bg-amber-600/10" />
+        <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-indigo-500/10 blur-3xl dark:bg-sky-500/10" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 size-96 rounded-full bg-sky-500/10 blur-3xl dark:bg-indigo-600/10" />
 
         <div className="relative mx-auto max-w-4xl text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-4 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/30 dark:bg-orange-500/15 dark:text-orange-300">
-            <Sparkles className="size-3.5 text-amber-600 dark:text-orange-400" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300">
+            <Sparkles className="size-3.5 text-indigo-600 dark:text-sky-400" />
             <span>{closing.badge}</span>
           </div>
 

@@ -229,7 +229,7 @@ export default function ProductDetailPage({ params }) {
   if (loading) {
     return (
       <div className="p-24 flex flex-col items-center justify-center text-neutral-400 min-h-[60vh]">
-        <Loader2 className="size-9 animate-spin text-amber-500 mb-3" />
+        <Loader2 className="size-9 animate-spin text-indigo-500 mb-3" />
         <p className="text-sm font-medium">Loading solution specifications...</p>
       </div>
     );
@@ -338,7 +338,7 @@ export default function ProductDetailPage({ params }) {
               </>
             ) : (
               <>
-                <Share2 className="size-3.5 text-amber-500" />
+                <Share2 className="size-3.5 text-indigo-500" />
                 <span>Share</span>
               </>
             )}
@@ -352,7 +352,7 @@ export default function ProductDetailPage({ params }) {
             }}
             className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
           >
-            <KeyRound className="size-3.5 text-amber-500" />
+            <KeyRound className="size-3.5 text-indigo-500" />
             <span>Request Access</span>
           </button>
         </div>
@@ -381,13 +381,13 @@ export default function ProductDetailPage({ params }) {
 
             <div className="space-y-1.5">
               <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                   {product.oem}
                 </span>
 
                 {product.comingSoon === "Yes" ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                    <span className="size-1 rounded-full bg-amber-500" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                    <span className="size-1 rounded-full bg-indigo-500" />
                     Coming Soon
                   </span>
                 ) : (
@@ -411,8 +411,8 @@ export default function ProductDetailPage({ params }) {
 
         {/* Executive Summary */}
         {product.headDetails && (
-          <div className="mt-6 p-4.5 rounded-xl bg-amber-500/5 border border-amber-500/20">
-            <h3 className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <div className="mt-6 p-4.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
+            <h3 className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <ShieldCheck className="size-3.5" />
               <span>Executive Briefing</span>
             </h3>
@@ -433,7 +433,7 @@ export default function ProductDetailPage({ params }) {
             className={cn(
               "py-4 px-2 border-b-2 font-bold transition-all whitespace-nowrap cursor-pointer",
               activeTab === "overview"
-                ? "border-amber-500 text-neutral-900 dark:text-white"
+                ? "border-indigo-500 text-neutral-900 dark:text-white"
                 : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
             )}
           >
@@ -446,17 +446,17 @@ export default function ProductDetailPage({ params }) {
             className={cn(
               "py-4 px-2 border-b-2 font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5",
               activeTab === "videos"
-                ? "border-amber-500 text-neutral-900 dark:text-white"
+                ? "border-indigo-500 text-neutral-900 dark:text-white"
                 : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
             )}
           >
-            <Video className="size-3.5 text-amber-500" />
+            <Video className="size-3.5 text-indigo-500" />
             <span>Videos & Demonstrations</span>
             <span
               className={cn(
                 "px-2 py-0.5 rounded-full text-[10px] font-mono",
                 (product.ytvideos?.length || 0) > 0
-                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold"
+                  ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold"
                   : "bg-neutral-200 dark:bg-neutral-800 text-neutral-500"
               )}
             >
@@ -470,11 +470,11 @@ export default function ProductDetailPage({ params }) {
             className={cn(
               "py-4 px-2 border-b-2 font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5",
               activeTab === "support"
-                ? "border-amber-500 text-neutral-900 dark:text-white"
+                ? "border-indigo-500 text-neutral-900 dark:text-white"
                 : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
             )}
           >
-            <Headphones className="size-3.5 text-amber-500" />
+            <Headphones className="size-3.5 text-indigo-500" />
             <span>Support</span>
             {product.supportContent ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">
@@ -572,14 +572,14 @@ export default function ProductDetailPage({ params }) {
             <div className="pb-3 border-b border-neutral-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <Headphones className="size-4 text-amber-500" />
+                  <Headphones className="size-4 text-indigo-500" />
                   <span>Technical Support & Assigned Solution Lead</span>
                 </h2>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                   Designated enterprise engineers and escalation matrix responsible for this OEM solution.
                 </p>
               </div>
-              <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-bold self-start sm:self-auto">
+              <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-bold self-start sm:self-auto">
                 {product.oem} Solution Desk
               </span>
             </div>
@@ -587,13 +587,13 @@ export default function ProductDetailPage({ params }) {
             {decodedSupport ? (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Designated Engineer Card */}
-                <div className="lg:col-span-2 p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-br from-neutral-50/70 via-white to-amber-500/5 dark:from-neutral-900 dark:via-neutral-900/90 dark:to-neutral-800/40 shadow-xs space-y-5">
+                <div className="lg:col-span-2 p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-br from-neutral-50/70 via-white to-indigo-500/5 dark:from-neutral-900 dark:via-neutral-900/90 dark:to-neutral-800/40 shadow-xs space-y-5">
                   <div className="flex items-start gap-4">
-                    <div className="size-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <div className="size-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
                       <UserCheck className="size-6" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-0.5">
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-0.5">
                         Assigned Solution Lead / Engineer
                       </span>
                       <h3 className="text-base font-bold text-neutral-900 dark:text-white">
@@ -623,7 +623,7 @@ export default function ProductDetailPage({ params }) {
                         )}`}
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all"
                       >
-                        <Mail className="size-3.5 text-amber-500" />
+                        <Mail className="size-3.5 text-indigo-500" />
                         <span>Email Lead Engineer</span>
                         <ExternalLink className="size-2.5 opacity-60" />
                       </a>
@@ -634,9 +634,9 @@ export default function ProductDetailPage({ params }) {
                         setFormErrors({});
                         setRequestModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:border-amber-500 font-semibold text-xs shadow-2xs transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 hover:border-indigo-500 font-semibold text-xs shadow-2xs transition-colors cursor-pointer"
                     >
-                      <KeyRound className="size-3.5 text-amber-500" />
+                      <KeyRound className="size-3.5 text-indigo-500" />
                       <span>Request Guided Sandbox Session</span>
                     </button>
                   </div>
@@ -691,7 +691,7 @@ export default function ProductDetailPage({ params }) {
             ) : (
               /* If no specific engineer assigned, show clean Central Desk */
               <div className="p-12 text-center rounded-2xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-white/10 space-y-4 max-w-xl mx-auto">
-                <div className="size-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center mx-auto">
+                <div className="size-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center mx-auto">
                   <Headphones className="size-6" />
                 </div>
                 <div>
@@ -709,7 +709,7 @@ export default function ProductDetailPage({ params }) {
                     )}`}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs"
                   >
-                    <Mail className="size-3.5 text-amber-500" />
+                    <Mail className="size-3.5 text-indigo-500" />
                     <span>Contact Support Desk</span>
                   </a>
                   <button
@@ -718,9 +718,9 @@ export default function ProductDetailPage({ params }) {
                       setFormErrors({});
                       setRequestModalOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold hover:border-amber-500"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold hover:border-indigo-500"
                   >
-                    <KeyRound className="size-3.5 text-amber-500" />
+                    <KeyRound className="size-3.5 text-indigo-500" />
                     <span>Request Sandbox</span>
                   </button>
                 </div>
@@ -739,7 +739,7 @@ export default function ProductDetailPage({ params }) {
             {/* Modal Header */}
             <div className="p-5 border-b border-neutral-200 dark:border-white/10 flex items-start justify-between gap-3 bg-neutral-50/50 dark:bg-neutral-900/50">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   COE Solution Access
                 </span>
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
@@ -784,7 +784,7 @@ export default function ProductDetailPage({ params }) {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.startDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.startDate && (
@@ -812,7 +812,7 @@ export default function ProductDetailPage({ params }) {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.endDate
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.endDate && (
@@ -840,7 +840,7 @@ export default function ProductDetailPage({ params }) {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none cursor-pointer",
                     formErrors.timezone
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 >
                   {GLOBAL_TIMEZONES.map((tz, i) => (
@@ -878,7 +878,7 @@ export default function ProductDetailPage({ params }) {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.organizationName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.organizationName && (
@@ -906,7 +906,7 @@ export default function ProductDetailPage({ params }) {
                       "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white transition-all outline-none",
                       formErrors.countryName
                         ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                        : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                        : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                     )}
                   />
                   {formErrors.countryName && (
@@ -949,7 +949,7 @@ export default function ProductDetailPage({ params }) {
                         className={cn(
                           "p-3 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between",
                           isSelected
-                            ? "border-amber-500 bg-amber-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-amber-500/30"
+                            ? "border-indigo-500 bg-indigo-500/10 text-neutral-900 dark:text-white shadow-2xs ring-1 ring-indigo-500/30"
                             : "border-neutral-200 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900 hover:border-neutral-300 dark:hover:border-neutral-700 text-neutral-600 dark:text-neutral-400"
                         )}
                       >
@@ -958,7 +958,7 @@ export default function ProductDetailPage({ params }) {
                             <Icon
                               className={cn(
                                 "size-3.5",
-                                isSelected ? "text-amber-500" : "text-neutral-400"
+                                isSelected ? "text-indigo-500" : "text-neutral-400"
                               )}
                             />
                             <span>{purpose.title}</span>
@@ -967,7 +967,7 @@ export default function ProductDetailPage({ params }) {
                             className={cn(
                               "size-3 rounded-full border flex items-center justify-center",
                               isSelected
-                                ? "border-amber-500 bg-amber-500"
+                                ? "border-indigo-500 bg-indigo-500"
                                 : "border-neutral-400"
                             )}
                           >
@@ -1009,7 +1009,7 @@ export default function ProductDetailPage({ params }) {
                     "w-full p-2.5 rounded-xl border bg-neutral-50 dark:bg-neutral-800/80 text-neutral-900 dark:text-white resize-none transition-all outline-none",
                     formErrors.comments
                       ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/20"
-                      : "border-neutral-300 dark:border-neutral-700 focus:border-amber-500"
+                      : "border-neutral-300 dark:border-neutral-700 focus:border-indigo-500"
                   )}
                 />
                 {formErrors.comments && (
@@ -1036,9 +1036,9 @@ export default function ProductDetailPage({ params }) {
                   className="flex items-center gap-2 px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold shadow-md disabled:opacity-50 cursor-pointer"
                 >
                   {submittingRequest ? (
-                    <Loader2 className="size-4 animate-spin text-amber-500" />
+                    <Loader2 className="size-4 animate-spin text-indigo-500" />
                   ) : (
-                    <KeyRound className="size-3.5 text-amber-500" />
+                    <KeyRound className="size-3.5 text-indigo-500" />
                   )}
                   <span>Submit Request</span>
                 </button>

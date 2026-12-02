@@ -2,315 +2,389 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { OemImage } from "@/components/ui/oem-image";
-import { Card } from "@/components/ui/card";
 import { TECHNOLOGY_DOMAINS } from "@/data/technology-stacks-data";
 import {
-  ShieldAlert,
-  KeyRound,
-  Laptop,
+  ArrowRight,
+  Calculator,
+  Check,
   Cloud,
   Code,
-  CheckCircle2,
-  ArrowRight,
-  ShieldCheck,
-  Search,
-  ExternalLink,
+  FileCheck2,
+  Filter,
+  KeyRound,
+  Laptop,
   Layers,
-  Sparkles,
-  Zap,
-  Filter
+  Minus,
+  Search,
+  ShieldAlert,
+  TrendingUp
 } from "lucide-react";
 
-// Icon mapping helper
-function renderDomainIcon(iconName, className = "size-5") {
+function renderDomainIcon(iconName, className = "size-4") {
   switch (iconName) {
     case "ShieldAlert":
-      return <ShieldAlert className={className} />;
+      return <ShieldAlert className={className} aria-hidden="true" />;
     case "KeyRound":
-      return <KeyRound className={className} />;
+      return <KeyRound className={className} aria-hidden="true" />;
     case "Laptop":
-      return <Laptop className={className} />;
+      return <Laptop className={className} aria-hidden="true" />;
     case "Cloud":
-      return <Cloud className={className} />;
+      return <Cloud className={className} aria-hidden="true" />;
     case "Code":
-      return <Code className={className} />;
+      return <Code className={className} aria-hidden="true" />;
     default:
-      return <Layers className={className} />;
+      return <Layers className={className} aria-hidden="true" />;
   }
+}
+
+function renderCell(value, colHeader, colIdx) {
+  const trimmed = (value || "").trim();
+
+  if (trimmed === "✅") {
+    return (
+      <span
+        className="inline-flex size-6 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-300"
+        title={`${colHeader}: Mapped`}
+        aria-label="Mapped"
+      >
+        <Check className="size-3.5" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (trimmed === "⬜" || trimmed === "") {
+    return (
+      <span
+        className="inline-flex size-6 items-center justify-center rounded-full text-slate-300 dark:text-slate-600"
+        title={`${colHeader}: Not applicable`}
+        aria-label="Not applicable"
+      >
+        <Minus className="size-3.5" aria-hidden="true" />
+      </span>
+    );
+  }
+
+  if (colIdx === 0) {
+    return (
+      <span className="font-mono text-[11px] font-bold text-indigo-700 dark:text-sky-400">
+        {trimmed}
+      </span>
+    );
+  }
+
+  const lower = (colHeader || "").toLowerCase();
+  if (lower.includes("control area")) {
+    return (
+      <span className="font-semibold text-slate-900 dark:text-white">
+        {trimmed}
+      </span>
+    );
+  }
+
+  if (lower.includes("oem") || lower.includes("stack required") || lower.includes("tools")) {
+    return (
+      <span className="inline-block rounded-lg border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 dark:border-sky-400/20 dark:bg-sky-500/12 dark:text-sky-200">
+        {trimmed}
+      </span>
+    );
+  }
+
+  if (lower.includes("technology")) {
+    return (
+      <span className="inline-block rounded-md border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[11px] font-semibold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+        {trimmed}
+      </span>
+    );
+  }
+
+  return (
+    <span className="text-slate-600 dark:text-slate-300 leading-relaxed">
+      {trimmed}
+    </span>
+  );
 }
 
 export function TechnologyStackMatrix() {
   const [activeDomainId, setActiveDomainId] = useState(TECHNOLOGY_DOMAINS[0].id);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedTier, setSelectedTier] = useState("All");
+  const [selectedFramework, setSelectedFramework] = useState("All");
 
   const currentDomain = useMemo(() => {
-    return TECHNOLOGY_DOMAINS.find((d) => d.id === activeDomainId) || TECHNOLOGY_DOMAINS[0];
+    return (
+      TECHNOLOGY_DOMAINS.find((d) => d.id === activeDomainId) ||
+      TECHNOLOGY_DOMAINS[0]
+    );
   }, [activeDomainId]);
 
-  // Unique tiers for filtering
-  const tiers = ["All", "Mandatory Core", "Advanced Detection", "Advanced Prevention", "Governance Core", "Compliance Mandate"];
+  const frameworkFilters = useMemo(
+    () => ["All", ...currentDomain.frameworks],
+    [currentDomain]
+  );
 
-  // Filtered Matrix Controls
-  const filteredControls = useMemo(() => {
-    return currentDomain.matrixControls.filter((ctrl) => {
-      const q = searchQuery.toLowerCase().trim();
-      const matchesSearch =
-        q === "" ||
-        ctrl.controlId.toLowerCase().includes(q) ||
-        ctrl.capability.toLowerCase().includes(q) ||
-        ctrl.primaryOem.toLowerCase().includes(q) ||
-        ctrl.blueprintSpec.toLowerCase().includes(q) ||
-        ctrl.complianceRef.toLowerCase().includes(q) ||
-        ctrl.complementaryOems.some((o) => o.toLowerCase().includes(q));
+  const filteredRows = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    const fwColIdx =
+      selectedFramework === "All"
+        ? -1
+        : currentDomain.columns.indexOf(selectedFramework);
 
-      const matchesTier =
-        selectedTier === "All" ||
-        ctrl.requirementTier.toLowerCase().includes(selectedTier.toLowerCase().split(" ")[0]);
-
-      return matchesSearch && matchesTier;
+    return currentDomain.rows.filter((cells) => {
+      const matchesFramework =
+        fwColIdx === -1 || (cells[fwColIdx] || "").trim() === "✅";
+      if (!matchesFramework) return false;
+      if (!q) return true;
+      return cells.some((c) => (c || "").toLowerCase().includes(q));
     });
-  }, [currentDomain, searchQuery, selectedTier]);
+  }, [currentDomain, searchQuery, selectedFramework]);
+
+  const relatedTools = [
+    ...currentDomain.relatedCalculators.map((item) => ({
+      ...item,
+      kind: "calculator"
+    })),
+    ...currentDomain.relatedMultipliers.map((item) => ({
+      ...item,
+      kind: "multiplier"
+    }))
+  ];
 
   return (
     <div className="w-full">
       {/* 1. Technology Domain Switcher Tabs */}
-      <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl border border-neutral-200/90 bg-white/80 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-center gap-2 p-1.5 rounded-2xl border border-slate-200/90 bg-white/85 dark:border-sky-400/15 dark:bg-[#0b1430]/80 shadow-xs backdrop-blur-md">
         {TECHNOLOGY_DOMAINS.map((domain) => {
           const isActive = domain.id === activeDomainId;
           return (
             <button
               key={domain.id}
+              type="button"
               onClick={() => {
                 setActiveDomainId(domain.id);
                 setSearchQuery("");
-                setSelectedTier("All");
+                setSelectedFramework("All");
               }}
               className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 isActive
-                  ? "bg-neutral-900 text-white shadow-md dark:bg-white dark:text-black scale-[1.02]"
-                  : "text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100/70 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800/60"
+                  ? "bg-brand-gradient text-white shadow-md shadow-indigo-600/20"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5"
               }`}
             >
-              <span className={isActive ? "text-amber-400 dark:text-orange-500" : "text-neutral-400"}>
+              <span className={isActive ? "text-sky-200" : "text-indigo-600 dark:text-sky-400"}>
                 {renderDomainIcon(domain.icon, "size-4")}
               </span>
               <span>{domain.shortTitle}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold ${
+                  isActive
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300"
+                }`}
+              >
+                {domain.rows.length}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* 2. Domain Overview Banner */}
-      <div className="mt-8 rounded-3xl border border-neutral-200/90 bg-gradient-to-br from-white via-neutral-50/80 to-amber-50/30 p-6 sm:p-10 shadow-md backdrop-blur-md dark:border-white/10 dark:from-neutral-900/90 dark:via-neutral-950 dark:to-amber-950/20">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-neutral-200/80 dark:border-white/10">
-          <div>
+      {/* 2. Domain Overview + Related Calculators & Multipliers */}
+      <div className="mt-8 rounded-3xl border border-slate-200/90 bg-white/90 p-6 sm:p-8 shadow-sm backdrop-blur-md dark:border-sky-400/15 dark:bg-[#0b1430]/85">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 pb-6 border-b border-slate-200/80 dark:border-white/10">
+          <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-0.5 text-xs font-bold text-amber-800 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300">
-                <Sparkles className="size-3.5 text-amber-600 dark:text-orange-400" />
-                <span>{currentDomain.badge}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-3 py-0.5 text-xs font-bold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
+                {renderDomainIcon(currentDomain.icon, "size-3.5")}
+                <span>{currentDomain.category}</span>
               </span>
-              <span className="rounded-md bg-neutral-100 dark:bg-neutral-800 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-white/10">
-                {currentDomain.architectureTier}
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                {currentDomain.rows.length} Controls
               </span>
             </div>
 
-            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white">
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
               {currentDomain.title}
             </h2>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-amber-700 dark:text-orange-400">
-              {currentDomain.tagline}
-            </p>
-            <p className="mt-3 max-w-3xl text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 font-sans leading-relaxed">
-              {currentDomain.overview}
-            </p>
+
+            {currentDomain.overview && (
+              <p className="mt-2.5 text-sm text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
+                {currentDomain.overview}
+              </p>
+            )}
+
+            {currentDomain.note && (
+              <p className="mt-3 inline-block rounded-lg border border-slate-200/80 bg-slate-100/75 px-3 py-1 text-xs font-medium text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+                {currentDomain.note}
+              </p>
+            )}
           </div>
 
-          <div className="flex flex-col items-start lg:items-end justify-center shrink-0">
-            <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-400">
-              Validated Benchmark Advantage
-            </span>
-            <span className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white mt-0.5">
-              {currentDomain.multiplier}
-            </span>
+          <div className="shrink-0">
             <Link
               href={`/stack/${currentDomain.slug}`}
-              className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 underline"
+              className="inline-flex items-center gap-2 rounded-xl border border-indigo-200/90 bg-indigo-50/80 px-4 py-2.5 text-xs font-bold text-indigo-700 transition-all hover:bg-indigo-100 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
             >
-              <span>View Deep Architecture Blueprint</span>
-              <ArrowRight className="size-3" />
+              <span>Open Full Stack Control Page</span>
+              <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
 
-        {/* Primary OEM Lineup for this domain */}
-        <div className="mt-6">
-          <span className="text-[10px] uppercase font-bold tracking-wider text-neutral-400 block mb-3">
-            Primary Certified OEM Providers ({currentDomain.primaryOems.length})
-          </span>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {currentDomain.primaryOems.map((oem, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2.5 rounded-xl border border-neutral-200/80 bg-white/80 p-2.5 dark:border-white/10 dark:bg-neutral-800/70"
+        {/* Related ROI Calculators & Revenue Multipliers */}
+        {relatedTools.length > 0 && (
+          <div className="mt-6">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Related Calculators & Revenue Multipliers
+              </span>
+              <Link
+                href="/calculator"
+                className="text-xs font-bold text-indigo-700 hover:underline dark:text-sky-400"
               >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-2xs border border-neutral-200/60 dark:border-white/20">
-                  <OemImage
-                    src={oem.logo}
-                    darkSrc={oem.logoDark}
-                    alt={oem.name}
-                    className="max-h-6 max-w-[28px] object-contain"
-                    placeholderClassName="text-[7px]"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-neutral-900 dark:text-white truncate">
-                    {oem.name}
-                  </span>
-                  <span className="block text-[10px] text-neutral-500 dark:text-neutral-400 line-clamp-1">
-                    {oem.role}
-                  </span>
-                </div>
-              </div>
-            ))}
+                View All 7 Calculators
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {relatedTools.map((tool) => (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="group flex flex-col justify-between rounded-xl border border-slate-200/85 bg-slate-50/80 p-4 transition-all hover:-translate-y-0.5 hover:border-indigo-400/60 hover:bg-indigo-50/50 hover:shadow-xs dark:border-sky-400/15 dark:bg-[#060d21]/60 dark:hover:border-sky-400/45 dark:hover:bg-[#101d42]/80"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-900 group-hover:text-indigo-700 dark:text-white dark:group-hover:text-sky-300">
+                        {tool.kind === "calculator" ? (
+                          <Calculator className="size-3.5 text-indigo-600 dark:text-sky-400 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <TrendingUp className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{tool.label}</span>
+                      </span>
+                      <ArrowRight className="size-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-indigo-600 dark:group-hover:text-sky-400" aria-hidden="true" />
+                    </div>
+                    {tool.relatesTo && (
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+                        {tool.relatesTo}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* 3. Search & Filter Bar */}
-      <div className="mt-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        {/* Search */}
+      {/* 3. Search & Regulatory Standard Filter Bar */}
+      <div className="mt-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute top-1/2 left-3.5 -translate-y-1/2 size-4 text-neutral-400 select-none pointer-events-none" />
+          <Search
+            className="absolute top-1/2 left-3.5 -translate-y-1/2 size-4 text-slate-400 select-none pointer-events-none"
+            aria-hidden="true"
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={`Search ${currentDomain.shortTitle} capabilities, OEMs, or protocols...`}
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 py-2.5 pr-10 pl-10 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white dark:placeholder:text-neutral-500 transition-all"
+            placeholder={`Search ${currentDomain.shortTitle} controls, OEMs, or requirements...`}
+            className="w-full rounded-xl border border-slate-200 bg-white/90 py-2.5 pr-12 pl-10 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-sky-400/20 dark:bg-[#0b1430]/85 dark:text-white dark:placeholder:text-slate-500 transition-all"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+              className="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
             >
               Clear
             </button>
           )}
         </div>
 
-        {/* Tier filter */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-          <span className="text-[11px] font-semibold text-neutral-400 mr-1 flex items-center gap-1">
-            <Filter className="size-3" />
-            Tier:
-          </span>
-          {tiers.slice(0, 4).map((t) => (
-            <button
-              key={t}
-              onClick={() => setSelectedTier(t)}
-              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${
-                selectedTier === t
-                  ? "bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold"
-                  : "border border-neutral-200 bg-white/70 text-neutral-600 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-400"
-              }`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        {frameworkFilters.length > 1 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1 inline-flex items-center gap-1">
+              <Filter className="size-3" aria-hidden="true" />
+              <span>Standard:</span>
+            </span>
+            {frameworkFilters.map((fw) => (
+              <button
+                key={fw}
+                type="button"
+                onClick={() => setSelectedFramework(fw)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all cursor-pointer ${
+                  selectedFramework === fw
+                    ? "bg-brand-gradient text-white shadow-xs"
+                    : "border border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-100 dark:border-sky-400/15 dark:bg-[#0b1430]/75 dark:text-slate-300 dark:hover:bg-white/5"
+                }`}
+              >
+                {fw}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* 4. Interactive Capability Matrix Table */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/95 shadow-sm dark:border-white/10 dark:bg-neutral-900/90">
+      {/* 4. Verified Counterpart Capability Matrix Table */}
+      <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md dark:border-sky-400/15 dark:bg-[#0b1430]/90">
+        <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+          <span>
+            Showing <strong className="text-slate-900 dark:text-white">{filteredRows.length}</strong> of{" "}
+            <strong className="text-slate-900 dark:text-white">{currentDomain.rows.length}</strong> verified controls
+          </span>
+          {selectedFramework !== "All" && (
+            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
+              <FileCheck2 className="size-3.5" aria-hidden="true" />
+              <span>Filtered by {selectedFramework}</span>
+            </span>
+          )}
+        </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-200/80 bg-neutral-50/80 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:border-white/10 dark:bg-neutral-800/80 dark:text-neutral-400">
-                <th className="py-3.5 px-4 sm:px-6">Control ID & Capability Requirement</th>
-                <th className="py-3.5 px-4">Tier</th>
-                <th className="py-3.5 px-4">Primary OEM Provider</th>
-                <th className="py-3.5 px-4">Integration Blueprint Spec & Protocols</th>
-                <th className="py-3.5 px-4">Compliance Reference</th>
+              <tr className="border-b border-slate-200/90 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-sky-400/15 dark:bg-[#071a5c]/45 dark:text-slate-200">
+                {currentDomain.columns.map((col, idx) => (
+                  <th
+                    key={idx}
+                    className={`py-3.5 px-3.5 sm:px-4 whitespace-nowrap ${
+                      currentDomain.frameworks.includes(col) ? "text-center" : ""
+                    }`}
+                  >
+                    {col}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-100 dark:divide-white/5 text-xs font-sans">
-              {filteredControls.map((ctrl) => (
+            <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs font-sans">
+              {filteredRows.map((row, rIdx) => (
                 <tr
-                  key={ctrl.controlId}
-                  className="hover:bg-neutral-50/70 dark:hover:bg-neutral-800/40 transition-colors"
+                  key={rIdx}
+                  className="hover:bg-indigo-50/40 dark:hover:bg-sky-500/5 transition-colors"
                 >
-                  {/* Control ID & Capability */}
-                  <td className="py-4 px-4 sm:px-6 font-medium text-neutral-900 dark:text-white max-w-xs">
-                    <div className="flex items-center gap-2">
-                      <code className="rounded bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 text-[10px] font-mono font-bold text-amber-700 dark:text-orange-400 border border-neutral-200 dark:border-white/10">
-                        {ctrl.controlId}
-                      </code>
-                    </div>
-                    <div className="mt-1 font-semibold text-neutral-800 dark:text-neutral-200">
-                      {ctrl.capability}
-                    </div>
-                  </td>
-
-                  {/* Requirement Tier */}
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    <span className="inline-flex items-center rounded-md bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-orange-500/15 dark:text-orange-300 border border-amber-500/20">
-                      {ctrl.requirementTier}
-                    </span>
-                  </td>
-
-                  {/* Primary OEM Provider */}
-                  <td className="py-4 px-4">
-                    <div className="flex items-center gap-2">
-                      <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white p-1 shadow-2xs border border-neutral-200 dark:border-white/15">
-                        <OemImage
-                          src={ctrl.primaryOemLogo}
-                          alt={ctrl.primaryOem}
-                          className="max-h-5 max-w-[20px] object-contain"
-                          placeholderClassName="text-[6px]"
-                        />
-                      </div>
-                      <span className="font-bold text-neutral-900 dark:text-white whitespace-nowrap">
-                        {ctrl.primaryOem}
-                      </span>
-                    </div>
-                  </td>
-
-                  {/* Integration Blueprint Spec & Complementary */}
-                  <td className="py-4 px-4 max-w-sm">
-                    <p className="text-neutral-600 dark:text-neutral-300 leading-relaxed text-[11px]">
-                      {ctrl.blueprintSpec}
-                    </p>
-                    {ctrl.complementaryOems.length > 0 && (
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1">
-                        <span className="text-[10px] text-neutral-400">Tested with:</span>
-                        {ctrl.complementaryOems.map((coem, cIdx) => (
-                          <span
-                            key={cIdx}
-                            className="rounded bg-neutral-100 dark:bg-neutral-800 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 dark:text-neutral-300"
-                          >
-                            {coem}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </td>
-
-                  {/* Compliance Reference */}
-                  <td className="py-4 px-4 whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                      <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>{ctrl.complianceRef}</span>
-                    </span>
-                  </td>
+                  {currentDomain.columns.map((col, cIdx) => (
+                    <td
+                      key={cIdx}
+                      className={`py-3.5 px-3.5 sm:px-4 align-top ${
+                        currentDomain.frameworks.includes(col)
+                          ? "text-center whitespace-nowrap"
+                          : cIdx === 0
+                            ? "whitespace-nowrap"
+                            : "min-w-[140px]"
+                      }`}
+                    >
+                      {renderCell(row[cIdx], col, cIdx)}
+                    </td>
+                  ))}
                 </tr>
               ))}
 
-              {filteredControls.length === 0 && (
+              {filteredRows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-neutral-500">
-                    No capability requirements match your search query &ldquo;{searchQuery}&rdquo;.
+                  <td
+                    colSpan={currentDomain.columns.length}
+                    className="py-12 text-center text-slate-500 dark:text-slate-400"
+                  >
+                    No controls match your current search or regulatory filter.
                   </td>
                 </tr>
               )}
@@ -318,73 +392,6 @@ export function TechnologyStackMatrix() {
           </table>
         </div>
       </div>
-
-      {/* 5. Pre-Validated Integration Blueprints Showcase */}
-      {currentDomain.integrationBlueprints.length > 0 && (
-        <div className="mt-12">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h3 className="text-lg font-bold text-neutral-900 dark:text-white">
-                Pre-Validated {currentDomain.shortTitle} Architecture Blueprints
-              </h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                Fully documented blueprints with Terraform baselines and live CoE lab configurations.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {currentDomain.integrationBlueprints.map((bp, bIdx) => (
-              <Card
-                key={bIdx}
-                className="flex flex-col justify-between p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 transition-all shadow-xs"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {bp.oems.map((o, oIdx) => (
-                        <span
-                          key={oIdx}
-                          className="rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-800 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200"
-                        >
-                          {o}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                      {bp.timeToDeploy}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-3 text-base font-bold text-neutral-900 dark:text-white">
-                    {bp.name}
-                  </h4>
-                  <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-300 font-sans leading-relaxed">
-                    {bp.description}
-                  </p>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-white/5 flex items-center justify-between">
-                  <Link
-                    href={bp.link}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300"
-                  >
-                    <span>View Specifications</span>
-                    <ArrowRight className="size-3" />
-                  </Link>
-
-                  <Link
-                    href={`/request-access?blueprint=${encodeURIComponent(bp.name)}`}
-                    className="rounded-lg bg-neutral-900 px-3.5 py-1.5 text-[11px] font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-all"
-                  >
-                    Request Demo
-                  </Link>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

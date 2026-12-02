@@ -107,14 +107,15 @@ export async function GET(_request, context) {
         head: true,
         headDetails: true,
         overView: true,
-        supportContent: true
+        supportContent: true,
+        comingSoon: true
       }
     });
 
     // Optional fallback lookup by `content.oem` slug if an OEM name was passed in the URL
     if (!record) {
       const byOemRows = await prisma.$queryRaw`
-        SELECT id, idKey, oem, oemImage, head, headDetails, overView, supportContent
+        SELECT id, idKey, oem, oemImage, head, headDetails, overView, supportContent, comingSoon
         FROM content
         WHERE LOWER(oem) = LOWER(${rawIdentifier})
         ORDER BY id DESC
@@ -173,6 +174,7 @@ export async function GET(_request, context) {
         logoUrl: resolveContentOemImageUrl(record.oemImage),
         head: String(record.head || "").trim(),
         headDetails: String(record.headDetails || "").replace(/\r\n/g, "\n").trim(),
+        comingSoon: String(record.comingSoon || "No").trim(),
         overview: normalizeDbHtml(record.overView),
         supportContent: normalizeDbHtml(record.supportContent),
         videos

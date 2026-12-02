@@ -5,7 +5,7 @@ export function Card({ children, className, ...props }) {
   return (
     <div
       className={cn(
-        "card-chai relative flex flex-col overflow-hidden p-6 text-card-foreground",
+        "card-chai relative flex flex-col overflow-hidden rounded-2xl p-6 text-card-foreground",
         className
       )}
       {...props}
@@ -27,7 +27,7 @@ export function CardTitle({ children, className, ...props }) {
   return (
     <h3
       className={cn(
-        "font-display text-lg font-semibold tracking-tight text-neutral-900 dark:text-neutral-50",
+        "font-display text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50",
         className
       )}
       {...props}
@@ -40,7 +40,7 @@ export function CardTitle({ children, className, ...props }) {
 export function CardDescription({ children, className, ...props }) {
   return (
     <p
-      className={cn("text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed", className)}
+      className={cn("text-xs text-slate-500 dark:text-slate-400 leading-relaxed", className)}
       {...props}
     >
       {children}

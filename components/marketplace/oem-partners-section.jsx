@@ -9,7 +9,6 @@ import {
   Layers,
   ArrowRight,
   Clock,
-  Search,
   X,
   ChevronDown,
   AlertCircle,
@@ -47,12 +46,40 @@ function ContentOemLogo({ logoUrl, oem }) {
   );
 }
 
-export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}) {
+export function OemPartnersSection({
+  solutionStacksCount,
+  globalOemsCount,
+  unifiedSearchQuery,
+  onUnifiedSearchChange,
+  onClearUnifiedSearch,
+  onFilteredCountChange,
+  onSolutionsLoaded,
+  embeddedInTab = false
+} = {}) {
   const searchParams = useSearchParams();
   const initialPartnerParam = searchParams.get("partner") || "";
-  const [searchQuery, setSearchQuery] = useState(initialPartnerParam);
+  const [localSearchQuery, setLocalSearchQuery] = useState(initialPartnerParam);
   const [selectedOem, setSelectedOem] = useState("All");
   const [visibleCount, setVisibleCount] = useState(12);
+
+  const isControlledSearch = typeof unifiedSearchQuery === "string";
+  const searchQuery = isControlledSearch ? unifiedSearchQuery : localSearchQuery;
+
+  const setSearchQuery = useCallback(
+    (nextVal, options) => {
+      if (isControlledSearch && typeof onUnifiedSearchChange === "function") {
+        onUnifiedSearchChange(nextVal, options);
+      } else {
+        setLocalSearchQuery(nextVal);
+      }
+    },
+    [isControlledSearch, onUnifiedSearchChange]
+  );
+
+  // Reset pagination whenever unified search changes
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [searchQuery]);
 
   // Live DB-backed content rows (NO local/static fallback)
   const [solutions, setSolutions] = useState([]);
@@ -73,14 +100,20 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
         throw new Error(data?.message || "Failed to load OEM partner solutions.");
       }
       setSolutions(data.solutions);
+      if (typeof onSolutionsLoaded === "function") {
+        onSolutionsLoaded(data.solutions);
+      }
     } catch (err) {
       if (err?.name === "AbortError") return;
       setSolutions([]);
+      if (typeof onSolutionsLoaded === "function") {
+        onSolutionsLoaded([]);
+      }
       setErrorMessage(err?.message || "Unable to fetch OEM partner solutions from the database.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onSolutionsLoaded]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -93,19 +126,25 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
     const partnerParam = searchParams.get("partner");
     if (partnerParam) {
       const timer = setTimeout(() => {
-        setSearchQuery(partnerParam);
+        setSearchQuery(partnerParam, { openDropdown: false });
         setSelectedOem("All");
         setVisibleCount(12);
-        const elem = document.getElementById("oem-partners");
+        const elem =
+          document.getElementById("marketplace-catalog") ||
+          document.getElementById("oem-partners");
         if (elem) {
           elem.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [searchParams]);
+  }, [searchParams, setSearchQuery]);
 
   const clearPartnerUrlParam = () => {
+    if (typeof onClearUnifiedSearch === "function") {
+      onClearUnifiedSearch();
+      return;
+    }
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       if (url.searchParams.has("partner")) {
@@ -165,14 +204,28 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
     });
   }, [solutions, searchQuery, selectedOem]);
 
+  // Report filtered count up to Marketplace Hero unified search indicator
+  useEffect(() => {
+    if (typeof onFilteredCountChange === "function") {
+      onFilteredCountChange(filteredSolutions.length, loading);
+    }
+  }, [filteredSolutions.length, loading, onFilteredCountChange]);
+
   const displayedSolutions = filteredSolutions.slice(0, visibleCount);
 
   return (
-    <section id="oem-partners" className="scroll-mt-24 mt-16 pt-8 border-t border-neutral-200/80 dark:border-white/10">
+    <section
+      id="oem-partners"
+      className={
+        embeddedInTab
+          ? "scroll-mt-24 mt-8 pt-2"
+          : "scroll-mt-24 mt-16 pt-8 border-t border-neutral-200/80 dark:border-white/10"
+      }
+    >
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto">
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
-          <Building2 className="size-3.5 text-amber-600 dark:text-orange-400" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
+          <Building2 className="size-3.5 text-indigo-600 dark:text-sky-400" />
           <span>OEM Partners Solutions Library</span>
         </div>
 
@@ -185,39 +238,10 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
         </p>
       </div>
 
-      {/* Search & OEM Filter Bar (Replicating Solutions Stack design tokens) */}
-      <div className="mt-10 rounded-2xl border border-neutral-200/90 bg-white/80 p-4 sm:p-6 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/70">
-        {/* Search Input */}
-        <div className="relative">
-          <Search className="absolute top-1/2 left-3.5 -translate-y-1/2 size-4 text-neutral-400 dark:text-neutral-500 select-none pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setVisibleCount(12);
-            }}
-            placeholder="Search partner solutions by name, OEM, or capability (e.g. YubiKey, Thales KMS, Tenable One, SentinelOne EDR, Fortify)..."
-            className="w-full rounded-xl border border-neutral-200 bg-white/90 py-3.5 pr-14 pl-11 text-xs sm:text-sm font-sans text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/15 dark:bg-neutral-800/80 dark:text-white dark:placeholder:text-neutral-500 transition-all"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => {
-                setSearchQuery("");
-                setVisibleCount(12);
-                clearPartnerUrlParam();
-              }}
-              className="absolute top-1/2 right-3.5 -translate-y-1/2 text-xs font-semibold text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer px-2 py-1 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
-              title="Clear search filter"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
-        {/* Dynamic OEM Filter Pills from live `content` rows */}
-        {oemFilterPills.length > 1 && (
-          <div className="mt-4 flex flex-wrap gap-2 pt-2 border-t border-neutral-100 dark:border-white/5">
+      {/* Dynamic OEM Filter Pills from live `content` rows (global search lives in Hero) */}
+      {oemFilterPills.length > 1 && (
+        <div className="mt-10 rounded-2xl border border-neutral-200/90 bg-white/80 p-4 sm:p-5 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/70">
+          <div className="flex flex-wrap gap-2">
             {oemFilterPills.map((oem) => (
               <button
                 key={oem}
@@ -234,8 +258,8 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
               </button>
             ))}
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Results Summary & Filter Tag */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
@@ -246,7 +270,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
             <>
               Showing <strong className="text-neutral-900 dark:text-white">{displayedSolutions.length}</strong> of <strong className="text-neutral-900 dark:text-white">{filteredSolutions.length}</strong> partner solutions
               {selectedOem !== "All" && (
-                <span> for OEM: <strong className="text-amber-700 dark:text-orange-400">{selectedOem}</strong></span>
+                <span> for OEM: <strong className="text-indigo-700 dark:text-sky-400">{selectedOem}</strong></span>
               )}
             </>
           )}
@@ -259,7 +283,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
               setVisibleCount(12);
               clearPartnerUrlParam();
             }}
-            className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-2 py-0.5 font-bold text-amber-700 dark:bg-orange-500/15 dark:text-orange-300 border border-amber-500/20 hover:bg-amber-500/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 px-2 py-0.5 font-bold text-indigo-700 dark:bg-sky-500/15 dark:text-sky-300 border border-indigo-500/20 hover:bg-indigo-500/20 transition-colors cursor-pointer"
           >
             <span>Reset OEM Filters</span>
             <X className="size-3" />
@@ -287,7 +311,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
           <button
             type="button"
             onClick={() => fetchLiveSolutions()}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 transition-all cursor-pointer"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 transition-all cursor-pointer"
           >
             <RefreshCw className="size-3.5" />
             <span>Retry</span>
@@ -314,7 +338,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
             return (
               <Card
                 key={`${item.idKey || item.oem}-${idx}`}
-                className="min-w-0 h-full flex flex-col justify-between p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-200 shadow-sm hover:shadow-md group"
+                className="min-w-0 h-full flex flex-col justify-between p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-200 shadow-sm hover:shadow-md group"
               >
                 <div className="min-w-0">
                   {/* OEM & `comingSoon` Status Badge */}
@@ -353,9 +377,9 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
                 <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-white/5">
                   <Link
                     href={exploreHref}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300/80 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700/80 transition-all text-center"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300/80 bg-white px-4 py-2.5 text-xs font-semibold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700/80 transition-all text-center"
                   >
-                    <Layers className="size-3.5 text-amber-600 dark:text-orange-400" />
+                    <Layers className="size-3.5 text-indigo-600 dark:text-sky-400" />
                     <span>Explore Solution</span>
                     <ArrowRight className="size-3.5" />
                   </Link>
@@ -372,7 +396,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
           <button
             type="button"
             onClick={() => setVisibleCount((prev) => Math.min(prev + 12, filteredSolutions.length))}
-            className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 py-2.5 text-xs font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-6 py-2.5 text-xs font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-xs cursor-pointer"
           >
             <span>Load More ({filteredSolutions.length - visibleCount} remaining)</span>
             <ChevronDown className="size-3.5" />
@@ -381,7 +405,7 @@ export function OemPartnersSection({ solutionStacksCount, globalOemsCount } = {}
           <button
             type="button"
             onClick={() => setVisibleCount(filteredSolutions.length)}
-            className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-2.5 text-xs font-semibold text-white hover:bg-amber-700 transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient px-6 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 hover:brightness-110 transition-all cursor-pointer"
           >
             <span>Show All {filteredSolutions.length} Solutions</span>
           </button>

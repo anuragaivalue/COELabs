@@ -123,7 +123,7 @@ export default function ContactPage() {
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -132,7 +132,7 @@ export default function ContactPage() {
 
           {/* Hero Header */}
           <div className="mt-8 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <IValueEmblem className="size-3.5" />
               <span>Center of Excellence Engagement</span>
             </div>
@@ -207,7 +207,7 @@ export default function ContactPage() {
                           className={`mt-2 w-full rounded-lg border bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:outline-none dark:bg-neutral-800 dark:text-white ${
                             errors.fullName
                               ? "border-red-500 focus:border-red-500"
-                              : "border-neutral-300 focus:border-amber-500 dark:border-white/10"
+                              : "border-neutral-300 focus:border-indigo-500 dark:border-white/10"
                           }`}
                         />
                         {errors.fullName && (
@@ -229,7 +229,7 @@ export default function ContactPage() {
                           className={`mt-2 w-full rounded-lg border bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:outline-none dark:bg-neutral-800 dark:text-white ${
                             errors.workEmail
                               ? "border-red-500 focus:border-red-500"
-                              : "border-neutral-300 focus:border-amber-500 dark:border-white/10"
+                              : "border-neutral-300 focus:border-indigo-500 dark:border-white/10"
                           }`}
                         />
                         {errors.workEmail ? (
@@ -257,7 +257,7 @@ export default function ContactPage() {
                           className={`mt-2 w-full rounded-lg border bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:outline-none dark:bg-neutral-800 dark:text-white ${
                             errors.company
                               ? "border-red-500 focus:border-red-500"
-                              : "border-neutral-300 focus:border-amber-500 dark:border-white/10"
+                              : "border-neutral-300 focus:border-indigo-500 dark:border-white/10"
                           }`}
                         />
                         {errors.company && (
@@ -276,7 +276,7 @@ export default function ContactPage() {
                           value={formData.title}
                           onChange={handleChange}
                           placeholder="e.g. Chief Information Security Officer"
-                          className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                          className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
                         />
                       </div>
                     </div>
@@ -290,7 +290,7 @@ export default function ContactPage() {
                         name="interestArea"
                         value={formData.interestArea}
                         onChange={handleChange}
-                        className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:border-amber-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                        className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-xs font-sans text-neutral-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-neutral-800 dark:text-white"
                       >
                         {INTEREST_AREAS.map((subj, idx) => (
                           <option key={idx} value={subj}>
@@ -314,7 +314,7 @@ export default function ContactPage() {
                         className={`mt-2 w-full rounded-lg border bg-white p-3 text-xs font-sans text-neutral-900 focus:outline-none dark:bg-neutral-800 dark:text-white resize-y ${
                           errors.message
                             ? "border-red-500 focus:border-red-500"
-                            : "border-neutral-300 focus:border-amber-500 dark:border-white/10"
+                            : "border-neutral-300 focus:border-indigo-500 dark:border-white/10"
                         }`}
                       />
                       {errors.message && (
@@ -330,14 +330,14 @@ export default function ContactPage() {
                           name="privacyConsent"
                           checked={formData.privacyConsent}
                           onChange={handleChange}
-                          className="mt-0.5 size-4 rounded border-neutral-300 text-amber-600 focus:ring-amber-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-amber-600"
+                          className="mt-0.5 size-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-indigo-600"
                         />
                         <span className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
                           I agree to the{" "}
                           <Link
                             href="/privacy-policy"
                             target="_blank"
-                            className="font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 underline"
+                            className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300 underline"
                           >
                             Privacy Policy
                           </Link>{" "}
@@ -354,7 +354,7 @@ export default function ContactPage() {
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 shadow-md transition-all disabled:opacity-50 cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-6 py-3 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 hover:brightness-110 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer"
                       >
                         {isSubmitting ? (
                           <>
@@ -389,7 +389,7 @@ export default function ContactPage() {
               {/* India HQ */}
               <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                     <MapPin className="size-5" />
                   </div>
                   <div>
@@ -406,7 +406,7 @@ export default function ContactPage() {
               {/* Singapore Regional Office */}
               <Card className="p-6 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                     <Globe className="size-5" />
                   </div>
                   <div>
@@ -424,7 +424,7 @@ export default function ContactPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                       <Mail className="size-4" />
                     </div>
                     <div className="min-w-0">
@@ -438,7 +438,7 @@ export default function ContactPage() {
 
                 <Card className="p-5 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400">
                       <Phone className="size-4" />
                     </div>
                     <div className="min-w-0">
@@ -455,7 +455,7 @@ export default function ContactPage() {
               <Card className="overflow-hidden p-0 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 shadow-sm">
                 <div className="p-4 border-b border-neutral-100 dark:border-white/5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <MapPin className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400" />
+                    <MapPin className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-400" />
                     <h4 className="font-display text-xs font-bold text-neutral-900 dark:text-white truncate">
                       iValue Infosolutions Ltd.
                     </h4>
@@ -464,7 +464,7 @@ export default function ContactPage() {
                     href={BANGALORE_OFFICE_MAP_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 hover:underline shrink-0"
+                    className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300 hover:underline shrink-0"
                   >
                     Open Map
                   </a>

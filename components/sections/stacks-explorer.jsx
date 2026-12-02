@@ -84,7 +84,7 @@ export function StacksExplorer() {
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         {/* Section Header mirroring MAIN site */}
         <div className="text-center">
-          <p className="font-display text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-orange-400">
+          <p className="font-display text-xs font-bold uppercase tracking-widest text-indigo-700 dark:text-sky-400">
             Complete Solution Stacks
           </p>
           <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl lg:text-5xl dark:text-white">
@@ -121,11 +121,10 @@ export function StacksExplorer() {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`rounded-lg px-3.5 py-2 text-xs font-display font-medium transition-all cursor-pointer ${
-                activeCategory === cat
+              className={`rounded-lg px-3.5 py-2 text-xs font-display font-medium transition-all cursor-pointer ${activeCategory === cat
                   ? "bg-neutral-900 text-white shadow-sm dark:bg-white dark:text-black"
                   : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200/80 hover:text-neutral-900 dark:bg-neutral-800/60 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
-              }`}
+                }`}
             >
               {cat}
             </button>
@@ -135,7 +134,7 @@ export function StacksExplorer() {
         {/* Architectural Telemetry Bar to eliminate center whitespace */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="flex items-center gap-3 rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 dark:border-white/10 dark:bg-neutral-900/40">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-300">
               <Layers className="size-4" />
             </div>
             <div>
@@ -184,12 +183,12 @@ export function StacksExplorer() {
               style={{ transitionDelay: `${(idx % 9) * 60}ms` }}
             >
               <Card
-                className="group flex h-full flex-col justify-between !overflow-visible relative transition-all duration-300 hover:border-amber-500/50 hover:-translate-y-1.5 hover:shadow-xl dark:hover:border-orange-500/50"
+                className="group flex h-full flex-col justify-between !overflow-visible relative transition-all duration-300 hover:border-indigo-500/50 hover:-translate-y-1.5 hover:shadow-xl dark:hover:border-sky-500/50"
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[10px] font-semibold text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300">
-                      <ShieldCheck className="size-3 text-amber-600 dark:text-orange-400" />
+                      <ShieldCheck className="size-3 text-indigo-600 dark:text-sky-400" />
                       {stack.category}
                     </span>
                     <span className="text-[10px] text-neutral-400 font-display">
@@ -197,7 +196,7 @@ export function StacksExplorer() {
                     </span>
                   </div>
 
-                  <CardTitle className="mt-4 group-hover:text-amber-600 dark:group-hover:text-orange-400 transition-colors">
+                  <CardTitle className="mt-4 group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
                     {stack.title}
                   </CardTitle>
 
@@ -236,7 +235,7 @@ export function StacksExplorer() {
                             e.stopPropagation();
                             handleOpenStack(stack);
                           }}
-                          className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-500/20 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-300 dark:hover:bg-orange-500/25 transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-500/20 dark:border-sky-500/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 transition-all cursor-pointer"
                         >
                           <span>+{stack.oems.length - 4} more</span>
                           <ChevronDown className="size-3 transition-transform duration-200 group-hover/oempopover:rotate-180" />
@@ -248,7 +247,7 @@ export function StacksExplorer() {
                             <span className="font-display text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                               Additional Integrated OEMs ({stack.oems.length - 4})
                             </span>
-                            <span className="text-[10px] text-amber-700 dark:text-orange-400 font-semibold">
+                            <span className="text-[10px] text-indigo-700 dark:text-sky-400 font-semibold">
                               CoE Certified
                             </span>
                           </div>
@@ -278,11 +277,7 @@ export function StacksExplorer() {
                             })}
                           </div>
 
-                          <div className="mt-2.5 pt-2 border-t border-neutral-100 dark:border-white/10 text-center">
-                            <span className="text-[10px] text-neutral-500 dark:text-neutral-400">
-                              Click to view complete stack blueprint & controls
-                            </span>
-                          </div>
+
 
                           {/* Decorative pointer arrow */}
                           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1 border-4 border-transparent border-t-white dark:border-t-neutral-900" />
@@ -299,7 +294,7 @@ export function StacksExplorer() {
                   </span>
                   <button
                     onClick={() => handleOpenStack(stack)}
-                    className="inline-flex items-center gap-1 font-display text-xs font-semibold text-neutral-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-orange-400 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 font-display text-xs font-semibold text-neutral-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-sky-400 transition-colors cursor-pointer"
                   >
                     View Details & OEMs
                     <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

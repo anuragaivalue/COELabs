@@ -44,7 +44,7 @@ export default function TermsAndConditionsPage() {
           
           {/* Breadcrumbs Navigation */}
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400 font-sans">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -54,7 +54,7 @@ export default function TermsAndConditionsPage() {
           {/* Header & Title Area */}
           <div className="border-b border-neutral-200/80 pb-10 dark:border-white/10">
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:text-orange-400 shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-sky-400 shadow-sm">
                 <IValueEmblem className="size-3.5" />
                 <span>iValue Group • Enterprise Legal Terms</span>
               </div>
@@ -62,13 +62,13 @@ export default function TermsAndConditionsPage() {
               <div className="flex flex-wrap items-center gap-2 font-sans text-xs">
                 {/* Last Updated Badge */}
                 <div className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 font-semibold text-neutral-600 shadow-xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                  <Calendar className="size-3.5 text-amber-600 dark:text-orange-400" />
+                  <Calendar className="size-3.5 text-indigo-600 dark:text-sky-400" />
                   <span>Last Updated: {termsMeta.lastUpdated}</span>
                 </div>
 
                 {/* Jurisdiction Badge */}
                 <div className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 font-semibold text-neutral-600 shadow-xs dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                  <MapPin className="size-3.5 text-amber-600 dark:text-orange-400" />
+                  <MapPin className="size-3.5 text-indigo-600 dark:text-sky-400" />
                   <span>Jurisdiction: Bangalore, India</span>
                 </div>
               </div>
@@ -87,7 +87,7 @@ export default function TermsAndConditionsPage() {
           {/* Quick-Jump Section Index Pills */}
           <div className="mt-8 rounded-2xl border border-neutral-200/80 bg-white/70 p-4.5 backdrop-blur-sm shadow-xs dark:border-white/10 dark:bg-neutral-900/60 font-sans">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3">
-              <FileText className="size-4 text-amber-600 dark:text-orange-400" />
+              <FileText className="size-4 text-indigo-600 dark:text-sky-400" />
               <span>Quick Navigation Index</span>
             </div>
 
@@ -96,9 +96,9 @@ export default function TermsAndConditionsPage() {
                 <a
                   key={sec.id}
                   href={`#${sec.id}`}
-                  className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-amber-500/50 hover:bg-neutral-50 hover:text-amber-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-orange-500/50 dark:hover:bg-neutral-700 dark:hover:text-orange-400 transition-all shadow-2xs"
+                  className="flex items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:border-indigo-500/50 hover:bg-neutral-50 hover:text-indigo-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:border-sky-500/50 dark:hover:bg-neutral-700 dark:hover:text-sky-400 transition-all shadow-2xs"
                 >
-                  <span className="font-mono text-[10px] text-amber-600 dark:text-orange-400">
+                  <span className="font-mono text-[10px] text-indigo-600 dark:text-sky-400">
                     {sec.number}.
                   </span>
                   <span>{sec.shortTitle}</span>
@@ -116,12 +116,12 @@ export default function TermsAndConditionsPage() {
                 <section
                   key={section.id}
                   id={section.id}
-                  className="scroll-mt-24 rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-amber-500/40 dark:border-white/10 dark:bg-neutral-900/80"
+                  className="scroll-mt-24 rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm transition-all duration-300 hover:border-indigo-500/40 dark:border-white/10 dark:bg-neutral-900/80"
                 >
                   {/* Section Title Header */}
                   <div className="flex items-start justify-between gap-4 border-b border-neutral-100 pb-5 dark:border-white/5">
                     <div className="flex items-center gap-3">
-                      <span className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 font-mono text-xs font-bold text-amber-700 dark:text-orange-400 border border-amber-500/20">
+                      <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-500/10 font-mono text-xs font-bold text-indigo-700 dark:text-sky-400 border border-indigo-500/20">
                         {section.number}
                       </span>
                       <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
@@ -157,7 +157,7 @@ export default function TermsAndConditionsPage() {
           {/* Legal Advisory & Queries Card */}
           <div className="mt-12 rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm dark:border-white/10 dark:bg-neutral-900/80">
             <div className="flex items-center gap-3 border-b border-neutral-100 pb-5 dark:border-white/5">
-              <span className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 font-mono text-xs font-bold text-amber-700 dark:text-orange-400 border border-amber-500/20">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-indigo-500/10 font-mono text-xs font-bold text-indigo-700 dark:text-sky-400 border border-indigo-500/20">
                 07
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 dark:text-white">
@@ -171,14 +171,14 @@ export default function TermsAndConditionsPage() {
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 font-sans">
               <div className="flex items-start gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-4 dark:border-white/5 dark:bg-neutral-800/40">
-                <Mail className="size-4.5 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                <Mail className="size-4.5 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-xs font-bold text-neutral-900 dark:text-white">
                     Legal & Corporate Affairs
                   </h3>
                   <a
                     href="mailto:legal@ivalue.co.in"
-                    className="text-xs text-amber-700 dark:text-orange-400 font-semibold hover:underline block mt-0.5"
+                    className="text-xs text-indigo-700 dark:text-sky-400 font-semibold hover:underline block mt-0.5"
                   >
                     legal@ivalue.co.in
                   </a>
@@ -189,7 +189,7 @@ export default function TermsAndConditionsPage() {
               </div>
 
               <div className="flex items-start gap-3 rounded-xl border border-neutral-200/70 bg-neutral-50/60 p-4 dark:border-white/5 dark:bg-neutral-800/40">
-                <Building2 className="size-4.5 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                <Building2 className="size-4.5 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                 <div>
                   <h3 className="text-xs font-bold text-neutral-900 dark:text-white">
                     Registered Office
@@ -207,7 +207,7 @@ export default function TermsAndConditionsPage() {
               <p>Looking to explore custom enterprise agreements or bilateral NDA execution?</p>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-orange-400 hover:underline"
+                className="inline-flex items-center gap-1.5 font-semibold text-indigo-700 dark:text-sky-400 hover:underline"
               >
                 Contact Enterprise Legal Support <ArrowRight className="size-3.5" />
               </Link>

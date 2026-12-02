@@ -115,7 +115,7 @@ export default function SpecializedStacksPage() {
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -124,7 +124,7 @@ export default function SpecializedStacksPage() {
 
           {/* Hero Header */}
           <div className="mt-8 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <IValueEmblem className="size-3.5" />
               <span>Multi-Vendor Pre-Validated Blueprints</span>
             </div>
@@ -143,12 +143,12 @@ export default function SpecializedStacksPage() {
             {specializedItems.map((item, idx) => (
               <Card
                 key={idx}
-                className="overflow-hidden border border-neutral-200/90 bg-white/90 p-6 sm:p-10 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 transition-all duration-300"
+                className="overflow-hidden border border-neutral-200/90 bg-white/90 p-6 sm:p-10 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/80 hover:border-indigo-500/40 transition-all duration-300"
               >
                 <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-display text-[10px] font-bold text-amber-700 uppercase dark:border-orange-400/30 dark:bg-orange-500/15 dark:text-orange-300">
+                      <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-display text-[10px] font-bold text-indigo-700 uppercase dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300">
                         {item.category}
                       </span>
                       <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
@@ -161,7 +161,7 @@ export default function SpecializedStacksPage() {
                       {item.title}
                     </h2>
 
-                    <p className="mt-1 font-display text-sm font-semibold text-amber-700 dark:text-orange-400">
+                    <p className="mt-1 font-display text-sm font-semibold text-indigo-700 dark:text-sky-400">
                       {item.headline}
                     </p>
 
@@ -195,7 +195,7 @@ export default function SpecializedStacksPage() {
                     <div className="space-y-2.5">
                       {item.controls.map((ctrl, cIdx) => (
                         <div key={cIdx} className="flex items-start gap-2 text-xs text-neutral-600 dark:text-neutral-300 font-sans">
-                          <ShieldCheck className="size-3.5 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                          <ShieldCheck className="size-3.5 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                           <span>{ctrl}</span>
                         </div>
                       ))}

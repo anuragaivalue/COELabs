@@ -53,7 +53,7 @@ export default function NewsPage() {
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -62,7 +62,7 @@ export default function NewsPage() {
 
           {/* Hero Header */}
           <div className="mt-8 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <Newspaper className="size-3.5" />
               <span>Cybersecurity Intel & Advisories</span>
             </div>
@@ -87,7 +87,7 @@ export default function NewsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles by title, topic, or regulatory mandate..."
-                className="w-full rounded-xl border border-neutral-200 bg-white/90 py-3.5 pr-10 pl-11 text-xs sm:text-sm font-sans text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/15 dark:bg-neutral-800/80 dark:text-white dark:placeholder:text-neutral-500 transition-all"
+                className="w-full rounded-xl border border-neutral-200 bg-white/90 py-3.5 pr-10 pl-11 text-xs sm:text-sm font-sans text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/15 dark:bg-neutral-800/80 dark:text-white dark:placeholder:text-neutral-500 transition-all"
               />
               {searchQuery && (
                 <button
@@ -129,7 +129,7 @@ export default function NewsPage() {
             {filteredArticles.map((article) => (
               <Card
                 key={article.id}
-                className="group flex flex-col justify-between overflow-hidden border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md"
+                className="group flex flex-col justify-between overflow-hidden border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/80 hover:border-indigo-500/40 hover:-translate-y-1 transition-all duration-300 shadow-sm hover:shadow-md"
               >
                 <div>
                   <div className="relative h-56 w-full overflow-hidden bg-neutral-100 dark:bg-neutral-800">
@@ -159,7 +159,7 @@ export default function NewsPage() {
                       </span>
                     </div>
 
-                    <CardTitle className="mt-3 text-lg font-bold text-neutral-900 group-hover:text-amber-600 dark:text-white dark:group-hover:text-orange-400 transition-colors">
+                    <CardTitle className="mt-3 text-lg font-bold text-neutral-900 group-hover:text-indigo-600 dark:text-white dark:group-hover:text-sky-400 transition-colors">
                       {article.title}
                     </CardTitle>
 
@@ -174,7 +174,7 @@ export default function NewsPage() {
                     href="https://coe.ivaluegroup.com/index"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-display font-semibold text-amber-700 dark:text-orange-400 group-hover:gap-2 transition-all"
+                    className="inline-flex items-center gap-1.5 text-xs font-display font-semibold text-indigo-700 dark:text-sky-400 group-hover:gap-2 transition-all"
                   >
                     <span>Read Full Intelligence Report</span>
                     <ArrowRight className="size-3.5" />

@@ -197,7 +197,7 @@ export function PartnerRegistrationForm() {
             <div className="mt-3 flex items-center justify-between text-xs">
               <span className="font-semibold text-neutral-500 dark:text-neutral-400">Security Handshake Key</span>
               <div className="flex items-center gap-1.5">
-                <code className="font-mono text-amber-700 dark:text-orange-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                <code className="font-mono text-indigo-700 dark:text-sky-400 font-bold bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">
                   {successData.handshakeKey}
                 </code>
                 <button
@@ -238,7 +238,7 @@ export function PartnerRegistrationForm() {
                   </>
                 ) : (
                   <>
-                    <Zap className="size-3.5 text-amber-400" />
+                    <Zap className="size-3.5 text-indigo-400" />
                     <span>Test Security Handshake Verification</span>
                   </>
                 )}
@@ -262,7 +262,7 @@ export function PartnerRegistrationForm() {
   return (
     <div className="rounded-2xl border border-neutral-200/90 bg-white/95 p-6 sm:p-10 shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/90">
       <div className="flex items-center gap-2.5">
-        <div className="flex size-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-orange-500/15 dark:text-orange-400 border border-amber-500/20">
+        <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-sky-500/15 dark:text-sky-400 border border-indigo-500/20">
           <Handshake className="size-5" />
         </div>
         <div>
@@ -298,7 +298,7 @@ export function PartnerRegistrationForm() {
               className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                 errors.companyName
                   ? "border-red-500 focus:ring-red-500/20"
-                  : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                  : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
               }`}
             />
             {errors.companyName && (
@@ -315,7 +315,7 @@ export function PartnerRegistrationForm() {
               name="partnerTier"
               value={formData.partnerTier}
               onChange={handleChange}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
             >
               {PARTNER_TIERS.map((tier) => (
                 <option key={tier} value={tier}>
@@ -339,7 +339,7 @@ export function PartnerRegistrationForm() {
               className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                 errors.contactName
                   ? "border-red-500 focus:ring-red-500/20"
-                  : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                  : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
               }`}
             />
             {errors.contactName && (
@@ -361,7 +361,7 @@ export function PartnerRegistrationForm() {
               className={`mt-1.5 w-full rounded-xl border bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 dark:bg-neutral-800/80 dark:text-white transition-all ${
                 errors.workEmail
                   ? "border-red-500 focus:ring-red-500/20"
-                  : "border-neutral-200 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/10"
+                  : "border-neutral-200 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/10"
               }`}
             />
             {errors.workEmail ? (
@@ -384,7 +384,7 @@ export function PartnerRegistrationForm() {
               value={formData.phone}
               onChange={handleChange}
               placeholder="e.g. +91 98765 43210"
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all"
             />
           </div>
 
@@ -397,7 +397,7 @@ export function PartnerRegistrationForm() {
               name="region"
               value={formData.region}
               onChange={handleChange}
-              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
+              className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all cursor-pointer"
             >
               {REGIONS.map((reg) => (
                 <option key={reg} value={reg}>
@@ -419,7 +419,7 @@ export function PartnerRegistrationForm() {
             value={formData.message}
             onChange={handleChange}
             placeholder="Briefly describe your solution capabilities, existing OEM partnerships, or regional GTM focus..."
-            className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all resize-y"
+            className="mt-1.5 w-full rounded-xl border border-neutral-200 bg-white/90 px-3.5 py-2.5 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-neutral-800/80 dark:text-white transition-all resize-y"
           />
         </div>
 
@@ -431,14 +431,14 @@ export function PartnerRegistrationForm() {
               name="privacyConsent"
               checked={formData.privacyConsent}
               onChange={handleChange}
-              className="mt-0.5 size-4 rounded border-neutral-300 text-amber-600 focus:ring-amber-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-amber-600"
+              className="mt-0.5 size-4 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500 dark:border-white/20 dark:bg-neutral-800 dark:checked:bg-indigo-600"
             />
             <span className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
               I agree to the{" "}
               <Link
                 href="/privacy-policy"
                 target="_blank"
-                className="font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300 underline"
+                className="font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300 underline"
               >
                 Privacy Policy
               </Link>{" "}

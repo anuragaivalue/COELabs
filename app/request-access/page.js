@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { Card } from "@/components/ui/card";
@@ -46,6 +47,7 @@ const INITIAL_FORM = {
 };
 
 function RequestAccessContent() {
+  const router = useRouter();
   const [minDate, setMinDate] = useState("");
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [urlContentParams, setUrlContentParams] = useState({
@@ -245,8 +247,26 @@ function RequestAccessContent() {
     `${inputBaseClass} ${
       fieldErrors[field]
         ? "border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:border-red-500/80"
-        : "border-neutral-300 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/15 dark:focus:border-amber-400"
+        : "border-neutral-300 focus:border-indigo-500 focus:ring-indigo-500/20 dark:border-white/15 dark:focus:border-indigo-400"
     }`;
+
+  const hasProductParams = Boolean(
+    urlContentParams.contentID || urlContentParams.contentIdKey
+  );
+
+  const handleGoBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    if (urlContentParams.contentIdKey) {
+      router.push(
+        `/portal/marketplace/${encodeURIComponent(urlContentParams.contentIdKey)}`
+      );
+      return;
+    }
+    router.push(hasProductParams ? "/portal/marketplace" : "/");
+  };
 
   return (
     <div className="relative isolate min-h-screen flex flex-col bg-background text-foreground transition-colors duration-300">
@@ -256,29 +276,31 @@ function RequestAccessContent() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           {/* Back Navigation */}
           <div className="mb-6">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors"
+            <button
+              type="button"
+              onClick={handleGoBack}
+              className="inline-flex items-center gap-2 rounded-lg border border-neutral-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-700 shadow-sm hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 transition-colors cursor-pointer"
             >
               <ArrowLeft className="size-3.5" />
-              <span>Back to Homepage</span>
-            </Link>
+              <span>{hasProductParams ? "Back to Product Page" : "Back"}</span>
+            </button>
           </div>
 
           {/* Counterpart-Matched Request Lab Access Card */}
           <Card className="overflow-hidden border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-xl rounded-2xl p-0">
-            {/* Header Banner matching counterpart .ovw-modal-header */}
-            <div className="border-b border-neutral-200/80 dark:border-white/10 bg-gradient-to-r from-neutral-900 via-neutral-900 to-neutral-800 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-800 px-6 py-5 sm:px-8 sm:py-6">
-              <div className="flex items-center gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-400/30">
+            {/* Header Banner matching iValue Design Kit bg-brand-gradient + bg-grid */}
+            <div className="relative overflow-hidden border-b border-slate-200/80 dark:border-indigo-400/20 bg-brand-gradient px-6 py-5 sm:px-8 sm:py-6">
+              <div className="pointer-events-none absolute inset-0 bg-grid opacity-80" />
+              <div className="relative flex items-center gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-white ring-1 ring-white/25 shadow-sm backdrop-blur-xs">
                   <KeyRound className="size-5" />
                 </div>
                 <div>
-                  <h1 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-white">
+                  <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
                     Request Lab Access
                   </h1>
-                  <p className="mt-0.5 text-xs sm:text-sm text-neutral-300 font-sans">
-                    iValue Center of Excellence
+                  <p className="mt-0.5 text-xs sm:text-sm text-sky-100 font-sans">
+                    iValue Virtual Labs CoE
                   </p>
                 </div>
               </div>
@@ -346,9 +368,9 @@ function RequestAccessContent() {
                   </p>
 
                   {(selectedSolutionLabel || formData.contentID || formData.contentIdKey) && (
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-50/70 px-4 py-3 text-xs dark:border-amber-400/25 dark:bg-amber-500/10">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-500/30 bg-indigo-50/70 px-4 py-3 text-xs dark:border-indigo-400/25 dark:bg-indigo-500/10">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Layers className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <Layers className="size-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                         <span className="font-semibold text-neutral-700 dark:text-neutral-300 shrink-0">
                           Requesting Access For:
                         </span>
@@ -357,7 +379,7 @@ function RequestAccessContent() {
                         </span>
                       </div>
                       {formData.contentID && (
-                        <span className="rounded-md bg-white/80 dark:bg-neutral-900/70 border border-amber-500/25 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-800 dark:text-amber-300 shrink-0">
+                        <span className="rounded-md bg-white/80 dark:bg-neutral-900/70 border border-indigo-500/25 px-2 py-0.5 font-mono text-[11px] font-semibold text-indigo-800 dark:text-indigo-300 shrink-0">
                           ID #{formData.contentID}
                         </span>
                       )}
@@ -387,7 +409,7 @@ function RequestAccessContent() {
                           htmlFor="requestedUserName"
                           className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                         >
-                          <User className="size-3.5 text-amber-600 dark:text-amber-400" />
+                          <User className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Full Name</span>
                         </label>
                         <input
@@ -412,7 +434,7 @@ function RequestAccessContent() {
                           htmlFor="requestedEmail"
                           className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                         >
-                          <Mail className="size-3.5 text-amber-600 dark:text-amber-400" />
+                          <Mail className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Email Address</span>
                         </label>
                         <input
@@ -439,7 +461,7 @@ function RequestAccessContent() {
                         htmlFor="requestedOrganizationName"
                         className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                       >
-                        <Building2 className="size-3.5 text-amber-600 dark:text-amber-400" />
+                        <Building2 className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Organization Name</span>
                       </label>
                       <input
@@ -467,7 +489,7 @@ function RequestAccessContent() {
                         htmlFor="requestedCountryName"
                         className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                       >
-                        <Globe2 className="size-3.5 text-amber-600 dark:text-amber-400" />
+                        <Globe2 className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Country Name</span>
                       </label>
                       <input
@@ -493,7 +515,7 @@ function RequestAccessContent() {
                         htmlFor="requestedTimezone"
                         className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                       >
-                        <Clock className="size-3.5 text-amber-600 dark:text-amber-400" />
+                        <Clock className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Timezone</span>
                       </label>
                       <select
@@ -525,7 +547,7 @@ function RequestAccessContent() {
                           htmlFor="startDate"
                           className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                         >
-                          <CalendarCheck className="size-3.5 text-amber-600 dark:text-amber-400" />
+                          <CalendarCheck className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Access Start Date</span>
                         </label>
                         <input
@@ -550,7 +572,7 @@ function RequestAccessContent() {
                           htmlFor="endDate"
                           className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                         >
-                          <CalendarX className="size-3.5 text-amber-600 dark:text-amber-400" />
+                          <CalendarX className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Access End Date</span>
                         </label>
                         <input
@@ -574,7 +596,7 @@ function RequestAccessContent() {
                     {/* Row 6: Access Purpose (Demo / Evaluation radio toggle) */}
                     <div>
                       <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                        <Target className="size-3.5 text-amber-600 dark:text-amber-400" />
+                        <Target className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Access Purpose</span>
                       </span>
                       <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Access Purpose">
@@ -582,10 +604,10 @@ function RequestAccessContent() {
                           htmlFor="accessTypeDemo"
                           className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer select-none ${
                             formData.accessType === "Demo"
-                              ? "border-amber-600 bg-amber-50 text-amber-800 shadow-sm ring-2 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-500/15 dark:text-amber-300"
+                              ? "border-indigo-600 bg-indigo-50 text-indigo-800 shadow-sm ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300"
                               : fieldErrors.accessType
                                 ? "border-red-400 bg-neutral-50 text-neutral-700 hover:bg-neutral-100 dark:border-red-500/70 dark:bg-neutral-800/70 dark:text-neutral-200"
-                                : "border-neutral-300 bg-neutral-50/80 text-neutral-700 hover:border-amber-500/60 hover:bg-amber-50/40 dark:border-white/15 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:border-amber-400/50"
+                                : "border-neutral-300 bg-neutral-50/80 text-neutral-700 hover:border-indigo-500/60 hover:bg-indigo-50/40 dark:border-white/15 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:border-indigo-400/50"
                           }`}
                         >
                           <input
@@ -606,10 +628,10 @@ function RequestAccessContent() {
                           htmlFor="accessTypeEval"
                           className={`flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer select-none ${
                             formData.accessType === "Evaluation"
-                              ? "border-amber-600 bg-amber-50 text-amber-800 shadow-sm ring-2 ring-amber-500/20 dark:border-amber-400 dark:bg-amber-500/15 dark:text-amber-300"
+                              ? "border-indigo-600 bg-indigo-50 text-indigo-800 shadow-sm ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300"
                               : fieldErrors.accessType
                                 ? "border-red-400 bg-neutral-50 text-neutral-700 hover:bg-neutral-100 dark:border-red-500/70 dark:bg-neutral-800/70 dark:text-neutral-200"
-                                : "border-neutral-300 bg-neutral-50/80 text-neutral-700 hover:border-amber-500/60 hover:bg-amber-50/40 dark:border-white/15 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:border-amber-400/50"
+                                : "border-neutral-300 bg-neutral-50/80 text-neutral-700 hover:border-indigo-500/60 hover:bg-indigo-50/40 dark:border-white/15 dark:bg-neutral-800/80 dark:text-neutral-200 dark:hover:border-indigo-400/50"
                           }`}
                         >
                           <input
@@ -638,7 +660,7 @@ function RequestAccessContent() {
                         htmlFor="requestedComments"
                         className="mb-1.5 flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200"
                       >
-                        <MessageSquareText className="size-3.5 text-amber-600 dark:text-amber-400" />
+                        <MessageSquareText className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                         <span>Reason for Access</span>
                       </label>
                       <textarea
@@ -664,7 +686,7 @@ function RequestAccessContent() {
                         type="submit"
                         id="submitRequest"
                         disabled={submitting}
-                        className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-8 py-3 text-sm font-semibold text-white shadow-md hover:from-amber-700 hover:to-amber-800 disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
+                        className="inline-flex min-w-[200px] items-center justify-center gap-2 rounded-xl bg-brand-gradient px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:brightness-110 active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-indigo-200 dark:focus:ring-sky-500/30 disabled:opacity-60 disabled:cursor-not-allowed transition-all cursor-pointer"
                       >
                         {submitting ? (
                           <>

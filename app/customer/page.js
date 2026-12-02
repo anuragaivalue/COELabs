@@ -174,7 +174,7 @@ export default function CustomerPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400 mb-8">
             <Link
               href="/"
-              className="inline-flex items-center gap-1 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+              className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
             >
               <LuChevronLeft className="size-3.5" />
               <span>Home</span>
@@ -189,12 +189,12 @@ export default function CustomerPage() {
           <section className="relative">
             <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 bg-white/95 p-6 sm:p-10 md:p-14 shadow-xl backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/95">
               {/* Ambient radial glows */}
-              <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-amber-500/10 dark:bg-amber-500/15 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-amber-600/10 dark:bg-amber-600/10 blur-3xl" />
+              <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-indigo-600/10 dark:bg-indigo-600/10 blur-3xl" />
 
               <div className="relative z-10 max-w-4xl">
                 {/* Category Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 mb-5">
+                <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-500/30 dark:bg-indigo-500/15 dark:text-indigo-300 mb-5">
                   <span>Customer • Center of Excellence</span>
                 </div>
 
@@ -213,15 +213,15 @@ export default function CustomerPage() {
                     href="/contact?type=enterprise"
                     className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-md hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-100 transition-all cursor-pointer"
                   >
-                    <LuCalendar className="size-4 text-amber-500 dark:text-amber-600" />
+                    <LuCalendar className="size-4 text-indigo-500 dark:text-indigo-600" />
                     <span>Schedule Executive Walkthrough</span>
                   </Link>
 
                   <Link
                     href="/#values"
-                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-amber-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-amber-300 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-indigo-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-indigo-300 transition-all cursor-pointer"
                   >
-                    <LuWorkflow className="size-4 text-amber-600 dark:text-amber-400" />
+                    <LuWorkflow className="size-4 text-indigo-600 dark:text-indigo-400" />
                     <span>Explore the CoE</span>
                     <LuArrowRight className="size-3.5 text-neutral-400 dark:text-neutral-300" />
                   </Link>
@@ -234,7 +234,7 @@ export default function CustomerPage() {
           <section className="mt-16 sm:mt-24">
             <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/90 dark:bg-neutral-900/90 p-6 sm:p-10 md:p-12 shadow-sm backdrop-blur-md">
               <div className="max-w-3xl mx-auto text-center mb-10">
-                <span className="inline-block text-xs font-bold tracking-[0.2em] uppercase text-amber-700 dark:text-amber-400 mb-2">
+                <span className="inline-block text-xs font-bold tracking-[0.2em] uppercase text-indigo-700 dark:text-indigo-400 mb-2">
                   IVALUE CENTER OF EXCELLENCE
                 </span>
                 <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -252,9 +252,9 @@ export default function CustomerPage() {
                   return (
                     <div
                       key={idx}
-                      className="group flex items-start gap-4 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-800/40 p-5 sm:p-6 hover:border-amber-500/40 hover:bg-amber-50/30 dark:hover:bg-amber-500/5 transition-all duration-200"
+                      className="group flex items-start gap-4 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-neutral-800/40 p-5 sm:p-6 hover:border-indigo-500/40 hover:bg-indigo-50/30 dark:hover:bg-indigo-500/5 transition-all duration-200"
                     >
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 group-hover:scale-105 transition-transform">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 group-hover:scale-105 transition-transform">
                         <Icon className="size-5" />
                       </div>
                       <div>
@@ -276,7 +276,7 @@ export default function CustomerPage() {
           <section id="coe-outcomes" className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto mb-10">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <LuShieldCheck className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <LuShieldCheck className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>Enterprise Outcomes</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -294,20 +294,20 @@ export default function CustomerPage() {
                 return (
                   <article
                     key={outcome.number}
-                    className="group relative flex flex-col justify-between rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-amber-500/50 hover:-translate-y-1 transition-all duration-300 backdrop-blur-sm"
+                    className="group relative flex flex-col justify-between rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-7 shadow-sm hover:shadow-md hover:border-indigo-500/50 hover:-translate-y-1 transition-all duration-300 backdrop-blur-sm"
                   >
                     <div>
                       {/* Top Bar with Number & Icon */}
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-2xl font-black font-mono text-amber-700 dark:text-amber-400">
+                        <span className="text-2xl font-black font-mono text-indigo-700 dark:text-indigo-400">
                           {outcome.number}
                         </span>
-                        <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                        <div className="flex size-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 group-hover:bg-indigo-500 group-hover:text-white transition-colors">
                           <Icon className="size-4.5" />
                         </div>
                       </div>
 
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 px-2 py-0.5 rounded-md mb-2">
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-0.5 rounded-md mb-2">
                         {outcome.tag}
                       </span>
 
@@ -320,7 +320,7 @@ export default function CustomerPage() {
                       </p>
                     </div>
 
-                    <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-white/5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
+                    <div className="mt-5 pt-3 border-t border-neutral-100 dark:border-white/5 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
                       <LuCircleCheck className="size-3.5" />
                       <span>Validated in CoE Lab</span>
                     </div>
@@ -334,7 +334,7 @@ export default function CustomerPage() {
           <section id="technology-stacks" className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto mb-10">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3.5 py-1 text-xs font-semibold text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <LuLayers className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <LuLayers className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>COE Capabilities</span>
               </div>
               <h2 className="mt-3 font-sans text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-white">
@@ -351,7 +351,7 @@ export default function CustomerPage() {
               <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-8 shadow-sm backdrop-blur-md">
                 <div className="flex items-center justify-between pb-4 border-b border-neutral-100 dark:border-white/10 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block w-1 h-4 rounded-full bg-amber-500 shrink-0" />
+                    <span className="inline-block w-1 h-4 rounded-full bg-indigo-500 shrink-0" />
                     <h3 className="font-display text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
                       Technology Stacks
                     </h3>
@@ -366,17 +366,17 @@ export default function CustomerPage() {
                     <Link
                       key={idx}
                       href={stack.href}
-                      className="group flex items-center justify-between rounded-2xl border border-neutral-100 dark:border-white/5 bg-neutral-50/70 dark:bg-neutral-800/40 p-3.5 hover:border-amber-500/40 hover:bg-amber-50/40 dark:hover:bg-amber-500/10 transition-all duration-150"
+                      className="group flex items-center justify-between rounded-2xl border border-neutral-100 dark:border-white/5 bg-neutral-50/70 dark:bg-neutral-800/40 p-3.5 hover:border-indigo-500/40 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition-all duration-150"
                     >
                       <div>
-                        <span className="block font-display text-sm font-bold text-neutral-900 dark:text-neutral-200 group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
+                        <span className="block font-display text-sm font-bold text-neutral-900 dark:text-neutral-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
                           {stack.name}
                         </span>
                         <span className="block text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                           {stack.desc}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1 text-xs font-semibold text-amber-600 dark:text-amber-400 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all shrink-0 ml-2">
+                      <div className="flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0 transition-all shrink-0 ml-2">
                         <span>View Stack</span>
                         <LuChevronRight className="size-4" />
                       </div>
@@ -389,7 +389,7 @@ export default function CustomerPage() {
               <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-8 shadow-sm backdrop-blur-md">
                 <div className="flex items-center justify-between pb-4 border-b border-neutral-100 dark:border-white/10 mb-4">
                   <div className="flex items-center gap-2">
-                    <span className="inline-block w-1 h-4 rounded-full bg-amber-500 shrink-0" />
+                    <span className="inline-block w-1 h-4 rounded-full bg-indigo-500 shrink-0" />
                     <h3 className="font-display text-lg sm:text-xl font-bold text-neutral-900 dark:text-white">
                       Vertical Industry Stacks
                     </h3>
@@ -404,13 +404,13 @@ export default function CustomerPage() {
                     <Link
                       key={idx}
                       href={stack.href}
-                      className="group flex flex-col justify-between rounded-2xl border border-neutral-100 dark:border-white/5 bg-neutral-50/70 dark:bg-neutral-800/40 p-3 hover:border-amber-500/40 hover:bg-amber-50/40 dark:hover:bg-amber-500/10 transition-all duration-150"
+                      className="group flex flex-col justify-between rounded-2xl border border-neutral-100 dark:border-white/5 bg-neutral-50/70 dark:bg-neutral-800/40 p-3 hover:border-indigo-500/40 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/10 transition-all duration-150"
                     >
                       <div className="flex items-start justify-between gap-1 mb-1">
-                        <span className="font-display text-xs sm:text-sm font-bold text-neutral-900 dark:text-neutral-200 group-hover:text-amber-700 dark:group-hover:text-amber-300 transition-colors">
+                        <span className="font-display text-xs sm:text-sm font-bold text-neutral-900 dark:text-neutral-200 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
                           {stack.name}
                         </span>
-                        <LuChevronRight className="size-3.5 text-amber-600 dark:text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                        <LuChevronRight className="size-3.5 text-indigo-600 dark:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                       </div>
                       <span className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1">
                         {stack.desc}
@@ -425,12 +425,12 @@ export default function CustomerPage() {
 
           {/* Section 5: Closing CTA */}
           <section className="mt-16 sm:mt-24">
-            <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-r from-amber-50/90 via-white to-amber-50/90 dark:from-neutral-900 dark:via-neutral-800/90 dark:to-neutral-900 p-8 sm:p-12 md:p-16 shadow-xl backdrop-blur-xl text-center">
-              <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-amber-500/10 dark:bg-amber-500/15 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-amber-600/10 dark:bg-amber-600/10 blur-3xl" />
+            <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-r from-indigo-50/90 via-white to-indigo-50/90 dark:from-neutral-900 dark:via-neutral-800/90 dark:to-neutral-900 p-8 sm:p-12 md:p-16 shadow-xl backdrop-blur-xl text-center">
+              <div className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-indigo-600/10 dark:bg-indigo-600/10 blur-3xl" />
 
               <div className="relative z-10 max-w-3xl mx-auto">
-                <span className="inline-block text-xs font-bold tracking-[0.2em] uppercase text-amber-800 dark:text-amber-300 mb-3">
+                <span className="inline-block text-xs font-bold tracking-[0.2em] uppercase text-indigo-800 dark:text-indigo-300 mb-3">
                   MAKE DECISIONS WITH CONFIDENCE
                 </span>
 
@@ -445,7 +445,7 @@ export default function CustomerPage() {
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                   <Link
                     href="/contact?type=enterprise"
-                    className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-md hover:bg-amber-700 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-xs sm:text-sm font-semibold text-white shadow-md hover:bg-indigo-700 transition-all cursor-pointer"
                   >
                     <LuCalendar className="size-4" />
                     <span>Schedule Walkthrough</span>
@@ -453,7 +453,7 @@ export default function CustomerPage() {
 
                   <Link
                     href="/partners"
-                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-amber-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-amber-300 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-indigo-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-indigo-300 transition-all cursor-pointer"
                   >
                     <span>For Partners</span>
                     <LuArrowRight className="size-3.5 text-neutral-400 dark:text-neutral-300" />
@@ -461,7 +461,7 @@ export default function CustomerPage() {
 
                   <Link
                     href="/calculator/soc"
-                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-amber-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-amber-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-amber-300 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-xl border border-neutral-300/90 bg-white px-6 py-3 text-xs sm:text-sm font-semibold text-neutral-800 hover:border-indigo-500/50 hover:bg-neutral-50 dark:border-white/20 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:border-indigo-400/60 dark:hover:bg-neutral-700/90 dark:hover:text-indigo-300 transition-all cursor-pointer"
                   >
                     <span>Calculate SOC ROI</span>
                   </Link>

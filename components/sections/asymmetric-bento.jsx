@@ -28,14 +28,14 @@ export function AsymmetricBento() {
   return (
     <section id="capabilities" className="section-divider py-20 md:py-28 overflow-hidden relative">
       {/* Background ambient accents */}
-      <div className="pointer-events-none absolute top-1/4 -left-48 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl dark:bg-orange-500/15 -z-10" />
-      <div className="pointer-events-none absolute bottom-1/4 -right-48 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl dark:bg-amber-500/15 -z-10" />
+      <div className="pointer-events-none absolute top-1/4 -left-48 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl dark:bg-sky-500/15 -z-10" />
+      <div className="pointer-events-none absolute bottom-1/4 -right-48 h-96 w-96 rounded-full bg-sky-500/10 blur-3xl dark:bg-indigo-500/15 -z-10" />
 
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         {/* Section Header */}
         <MotionReveal direction="up">
           <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <span>Enterprise Architecture & Innovation</span>
             </div>
 
@@ -52,10 +52,10 @@ export function AsymmetricBento() {
         {/* Tier 1: Dedicated Full-Width Top Slot - Pre-Integrated Multi-OEM Blueprints */}
         <div className="mt-14 w-full">
           <TiltCard className="h-full rounded-2xl">
-            <Card className="h-full flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-amber-500/50 hover:shadow-xl transition-all">
+            <Card className="h-full flex flex-col justify-between p-6 sm:p-8 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-indigo-500/50 hover:shadow-xl transition-all">
               <div>
                 <div className="flex items-center justify-between min-h-[28px]">
-                  <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 font-display text-[11px] font-bold text-amber-700 uppercase dark:border-orange-400/30 dark:bg-orange-500/15 dark:text-orange-300">
+                  <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 font-display text-[11px] font-bold text-indigo-700 uppercase dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300">
                     Core Multistack Engine
                   </span>
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -78,17 +78,17 @@ export function AsymmetricBento() {
                 <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/80 p-4 sm:p-5 dark:border-white/10 dark:bg-neutral-950/70">
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                     <div className="rounded-lg border border-neutral-200 bg-white p-3.5 shadow-2xs dark:border-white/10 dark:bg-neutral-900">
-                      <Lock className="size-4 mx-auto text-amber-600 dark:text-orange-400" />
+                      <Lock className="size-4 mx-auto text-indigo-600 dark:text-sky-400" />
                       <div className="mt-1.5 font-display text-xs font-bold text-neutral-900 dark:text-white">Identity (IAM)</div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Zero Trust PAM</div>
                     </div>
                     <div className="rounded-lg border border-neutral-200 bg-white p-3.5 shadow-2xs dark:border-white/10 dark:bg-neutral-900">
-                      <Globe className="size-4 mx-auto text-amber-600 dark:text-orange-400" />
+                      <Globe className="size-4 mx-auto text-indigo-600 dark:text-sky-400" />
                       <div className="mt-1.5 font-display text-xs font-bold text-neutral-900 dark:text-white">Cloud (CNAPP)</div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Microsegmentation</div>
                     </div>
                     <div className="rounded-lg border border-neutral-200 bg-white p-3.5 shadow-2xs dark:border-white/10 dark:bg-neutral-900">
-                      <Activity className="size-4 mx-auto text-amber-600 dark:text-orange-400" />
+                      <Activity className="size-4 mx-auto text-indigo-600 dark:text-sky-400" />
                       <div className="mt-1.5 font-display text-xs font-bold text-neutral-900 dark:text-white">SecOps (SOC)</div>
                       <div className="text-[10px] text-neutral-500 dark:text-neutral-400">Chronicle / Splunk</div>
                     </div>
@@ -126,7 +126,7 @@ export function AsymmetricBento() {
           {/* Block 2: Regulatory Compliance Matrix */}
           <div className="min-w-0 h-full flex flex-col">
             <TiltCard className="h-full rounded-2xl">
-              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-amber-500/50 hover:shadow-xl transition-all">
+              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-indigo-500/50 hover:shadow-xl transition-all">
                 <div>
                   <div className="flex items-center justify-between min-h-[28px]">
                     <FileCheck2 className="size-5 text-emerald-600 dark:text-emerald-400" />
@@ -161,7 +161,7 @@ export function AsymmetricBento() {
                   <span className="font-semibold text-neutral-900 dark:text-white">
                     <AnimatedCounter value="100%" duration={1000} /> Evidence Automated
                   </span>
-                  <Link href="/specialized-stacks" className="text-amber-700 dark:text-orange-400 font-semibold hover:underline">
+                  <Link href="/specialized-stacks" className="text-indigo-700 dark:text-sky-400 font-semibold hover:underline">
                     View Matrix →
                   </Link>
                 </div>
@@ -172,11 +172,11 @@ export function AsymmetricBento() {
           {/* Block 3: Revenue Multiplier Impact */}
           <div className="min-w-0 h-full flex flex-col">
             <TiltCard className="h-full rounded-2xl">
-              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-amber-500/50 hover:shadow-xl transition-all">
+              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-indigo-500/50 hover:shadow-xl transition-all">
                 <div>
                   <div className="flex items-center justify-between min-h-[28px]">
-                    <TrendingUp className="size-5 text-amber-600 dark:text-orange-400" />
-                    <span className="rounded bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-orange-500/20 dark:text-orange-300">
+                    <TrendingUp className="size-5 text-indigo-600 dark:text-sky-400" />
+                    <span className="rounded bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-sky-500/20 dark:text-sky-300">
                       Proven ROI
                     </span>
                   </div>
@@ -209,7 +209,7 @@ export function AsymmetricBento() {
 
                 <div className="mt-auto pt-4 border-t border-neutral-100 dark:border-white/5 flex items-center justify-between text-xs">
                   <span className="text-neutral-500 dark:text-neutral-400">Tested across 700+ enterprises</span>
-                  <a href="#accelerators" className="text-amber-700 dark:text-orange-400 font-semibold hover:underline">
+                  <a href="#accelerators" className="text-indigo-700 dark:text-sky-400 font-semibold hover:underline">
                     Calculators →
                   </a>
                 </div>
@@ -220,10 +220,10 @@ export function AsymmetricBento() {
           {/* Block 4: Global OEM Alliance */}
           <div className="min-w-0 h-full flex flex-col">
             <TiltCard className="h-full rounded-2xl">
-              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-amber-500/50 hover:shadow-xl transition-all">
+              <Card className="h-full flex flex-col justify-between p-6 sm:p-7 border border-neutral-200/90 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 shadow-sm hover:border-indigo-500/50 hover:shadow-xl transition-all">
                 <div>
                   <div className="flex items-center justify-between min-h-[28px]">
-                    <Cpu className="size-5 text-amber-600 dark:text-orange-400" />
+                    <Cpu className="size-5 text-indigo-600 dark:text-sky-400" />
                     <span className="rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                       Tier-1 Alliance
                     </span>
@@ -255,7 +255,7 @@ export function AsymmetricBento() {
                   <span className="font-semibold text-neutral-900 dark:text-white">
                     <AnimatedCounter value="15+" duration={1000} /> Global Leaders
                   </span>
-                  <Link href="/oem" className="text-amber-700 dark:text-orange-400 font-semibold hover:underline">
+                  <Link href="/oem" className="text-indigo-700 dark:text-sky-400 font-semibold hover:underline">
                     OEM Directory →
                   </Link>
                 </div>

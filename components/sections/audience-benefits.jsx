@@ -156,7 +156,7 @@ export function AudienceBenefits() {
                 }}
                 className={`snap-center shrink-0 w-[88vw] sm:w-[82vw] lg:w-[76vw] max-w-[1080px] rounded-3xl border transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] select-none ${
                   isCenter
-                    ? "scale-100 opacity-100 border-amber-500/50 dark:border-orange-500/50 shadow-2xl ring-1 ring-amber-500/20 bg-white dark:bg-neutral-900 z-20 pointer-events-auto"
+                    ? "scale-100 opacity-100 border-indigo-500/50 dark:border-sky-500/50 shadow-2xl ring-1 ring-indigo-500/20 bg-white dark:bg-neutral-900 z-20 pointer-events-auto"
                     : isAdjacent
                     ? "scale-[0.95] opacity-75 border-neutral-300 dark:border-white/15 shadow-md bg-white/80 dark:bg-neutral-900/70 hover:opacity-95 hover:scale-[0.97] z-10 cursor-pointer"
                     : "scale-[0.88] opacity-30 border-neutral-200 dark:border-white/10 shadow-none bg-white/40 dark:bg-neutral-900/30 z-0 cursor-pointer"
@@ -170,7 +170,7 @@ export function AudienceBenefits() {
                     <div className="flex flex-col justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-display font-semibold uppercase tracking-wider text-amber-700 dark:text-orange-400">
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-display font-semibold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
                             <IValueEmblem className="size-3" />
                             Option 0{idx + 1}
                           </span>
@@ -180,7 +180,7 @@ export function AudienceBenefits() {
                           {aud.title}
                         </h3>
 
-                        <p className="mt-2 text-sm sm:text-base font-semibold text-amber-700 dark:text-orange-400">
+                        <p className="mt-2 text-sm sm:text-base font-semibold text-indigo-700 dark:text-sky-400">
                           {aud.subtitle}
                         </p>
 
@@ -266,7 +266,7 @@ export function AudienceBenefits() {
                         {/* Caption Badge */}
                         <div className="p-4 sm:p-5 bg-white/95 backdrop-blur-md dark:bg-neutral-900/95 border-t border-neutral-100 dark:border-white/10 flex items-center justify-between">
                           <div>
-                            <span className="font-display text-xs font-bold text-amber-700 dark:text-orange-400">
+                            <span className="font-display text-xs font-bold text-indigo-700 dark:text-sky-400">
                               iValue Center of Excellence Lab
                             </span>
                             <p className="text-[11px] text-neutral-500 dark:text-neutral-400 font-sans mt-0.5">
@@ -294,7 +294,7 @@ export function AudienceBenefits() {
               aria-label={`Go to slide ${idx + 1}`}
               className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                 activeIndex === idx
-                  ? "w-8 bg-amber-600 dark:bg-orange-400"
+                  ? "w-8 bg-indigo-600 dark:bg-sky-400"
                   : "w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600"
               }`}
             />

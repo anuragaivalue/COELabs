@@ -341,7 +341,7 @@ function PamCalculatorContent() {
         {/* Breadcrumb & Header */}
         <div className="mb-6">
           <nav className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3 print:hidden">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Home
             </Link>
             <LuChevronRight className="size-3.5" />
@@ -352,7 +352,7 @@ function PamCalculatorContent() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 mb-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-500/20 mb-2">
                 <LuLock className="size-3.5" />
                 <span>Privileged Access Management</span>
               </div>
@@ -372,7 +372,7 @@ function PamCalculatorContent() {
                   onClick={() => setCurrency("USD")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "USD"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -383,7 +383,7 @@ function PamCalculatorContent() {
                   onClick={() => setCurrency("INR")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "INR"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -415,7 +415,7 @@ function PamCalculatorContent() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <LuPrinter className="size-3.5" />
                 <span>Export PDF</span>
@@ -428,10 +428,10 @@ function PamCalculatorContent() {
         <CalculatorNav active="pam" />
 
         {/* Concise Functional Description Block */}
-        <div className="mb-8 p-4 rounded-2xl border border-amber-500/20 bg-amber-50/50 dark:bg-amber-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
-          <LuInfo className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="mb-8 p-4 rounded-2xl border border-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
+          <LuInfo className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-amber-900 dark:text-amber-300">How this model works:</span>
+            <span className="font-bold text-indigo-900 dark:text-indigo-300">How this model works:</span>
             <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
               This calculator models the risk exposure of unmanaged privileged human credentials alongside <strong>Non-Human Identity (NHI) Machine Secrets</strong> (SSH keys, CI/CD tokens, daemon users). It calculates the net return from credential vaulting, automated rotation, session recording, and just-in-time access across your target time horizon.
             </p>
@@ -442,15 +442,15 @@ function PamCalculatorContent() {
         <section className="mb-10" aria-label="PAM Return Metrics">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <LuTrendingUp className="size-5 text-amber-600 dark:text-amber-400" />
+              <LuTrendingUp className="size-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Projected PAM Value Drivers
               </h2>
             </div>
             <div className="flex items-center gap-2 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-              <span>Industry: <strong className="text-amber-700 dark:text-amber-400">{inputs.industry}</strong></span>
+              <span>Industry: <strong className="text-indigo-700 dark:text-indigo-400">{inputs.industry}</strong></span>
               <span>•</span>
-              <span>Currency: <strong className="text-amber-600 dark:text-orange-400">{currency} ({getCurrencySymbol(currency)})</strong></span>
+              <span>Currency: <strong className="text-indigo-600 dark:text-sky-400">{currency} ({getCurrencySymbol(currency)})</strong></span>
             </div>
           </div>
 
@@ -463,7 +463,7 @@ function PamCalculatorContent() {
                   {calc.years}-Year
                 </span>
               </div>
-              <div className="mt-2 text-3xl font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="mt-2 text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">
                 {calc.roiPct.toFixed(1)}%
               </div>
               <div className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
@@ -523,7 +523,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">1</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">1</span>
                   Organization Profile & Scope
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -539,7 +539,7 @@ function PamCalculatorContent() {
                   <select
                     value={inputs.industry}
                     onChange={(e) => handleInputChange("industry", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   >
                     {INDUSTRIES.map((ind) => (
                       <option key={ind} value={ind}>
@@ -562,7 +562,7 @@ function PamCalculatorContent() {
                         onClick={() => handleInputChange("years", y)}
                         className={`flex-1 py-1.5 text-xs font-semibold rounded-lg border transition-all cursor-pointer ${
                           inputs.years === y
-                            ? "bg-amber-600 text-white border-amber-600 shadow-2xs"
+                            ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
                             : "border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800"
                         }`}
                       >
@@ -582,7 +582,7 @@ function PamCalculatorContent() {
                     min="1"
                     value={inputs.employees}
                     onChange={(e) => handleInputChange("employees", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Total corporate headcount.</p>
                 </div>
@@ -596,7 +596,7 @@ function PamCalculatorContent() {
                     min="1"
                     value={inputs.hourlyRate}
                     onChange={(e) => handleInputChange("hourlyRate", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fully loaded rate for admin engineering hours.</p>
                 </div>
@@ -610,7 +610,7 @@ function PamCalculatorContent() {
                     min="1"
                     value={inputs.privUsers}
                     onChange={(e) => handleInputChange("privUsers", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Admins, engineers, external contractors with root access.</p>
                 </div>
@@ -624,7 +624,7 @@ function PamCalculatorContent() {
                     min="1"
                     value={inputs.privAccounts}
                     onChange={(e) => handleInputChange("privAccounts", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Root, domain admin, database, and cloud credentials.</p>
                 </div>
@@ -632,15 +632,15 @@ function PamCalculatorContent() {
             </div>
 
             {/* Panel 2: NHI Machine Secrets Vaulting (NEW!) */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-amber-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-amber-950/20 p-6 shadow-xs">
+            <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-indigo-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-indigo-950/20 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-bold">2</span>
+                    <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/20 text-indigo-800 dark:text-indigo-400 text-xs font-bold">2</span>
                     NHI Privileged Machine Secrets Vaulting
                   </h3>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-400 border border-amber-500/20">
-                    <LuBot className="size-3 text-amber-600 dark:text-amber-400" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-400 border border-indigo-500/20">
+                    <LuBot className="size-3 text-indigo-600 dark:text-indigo-400" />
                     Machine Secrets
                   </span>
                 </div>
@@ -659,7 +659,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.nhiMachineAccounts}
                     onChange={(e) => handleInputChange("nhiMachineAccounts", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Service accounts, backup daemons, database engines.</p>
                 </div>
@@ -673,7 +673,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.nhiSecretsCount}
                     onChange={(e) => handleInputChange("nhiSecretsCount", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">SSH keys, API tokens, pipeline variables.</p>
                 </div>
@@ -687,7 +687,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.nhiManualHoursMonth}
                     onChange={(e) => handleInputChange("nhiManualHoursMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">DevOps hours manually rotating keys & tokens.</p>
                 </div>
@@ -701,7 +701,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.nhiBreachExposureAnnual}
                     onChange={(e) => handleInputChange("nhiBreachExposureAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Risk from hardcoded machine credentials in scripts.</p>
                 </div>
@@ -716,21 +716,21 @@ function PamCalculatorContent() {
                     max="100"
                     value={inputs.nhiVaultingReductionPct}
                     onChange={(e) => handleInputChange("nhiVaultingReductionPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Reduction in manual key rotation toil & token breach probability.</p>
                 </div>
               </div>
 
               {/* Dynamic Live NHI Callout */}
-              <div className="mt-4 p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="mt-4 p-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
-                  <LuSparkles className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <LuSparkles className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>
                     Automated rotation across <strong>{inputs.nhiSecretsCount.toLocaleString()}</strong> secrets saves <strong>{(inputs.nhiManualHoursMonth * 12 * (inputs.nhiVaultingReductionPct / 100)).toFixed(0)} hrs/yr</strong> of DevOps toil.
                   </span>
                 </div>
-                <div className="font-mono font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                <div className="font-mono font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
                   + {formatMoney(calc.nhiTotalSavings)}/yr in NHI value
                 </div>
               </div>
@@ -740,7 +740,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">3</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">3</span>
                   Current Operational Overhead (Pre-PAM)
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -758,7 +758,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.resetsPerMonth}
                     onChange={(e) => handleInputChange("resetsPerMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Admin password resets and unlocks per month.</p>
                 </div>
@@ -772,7 +772,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.costPerReset}
                     onChange={(e) => handleInputChange("costPerReset", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">High security verification cost for root resets.</p>
                 </div>
@@ -786,7 +786,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.provReqPerMonth}
                     onChange={(e) => handleInputChange("provReqPerMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Temporary elevation and emergency access requests.</p>
                 </div>
@@ -800,7 +800,7 @@ function PamCalculatorContent() {
                     min="1"
                     value={inputs.minutesPerProv}
                     onChange={(e) => handleInputChange("minutesPerProv", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Approval, credential assignment, and manual revocation.</p>
                 </div>
@@ -814,7 +814,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.reviewsPerYear}
                     onChange={(e) => handleInputChange("reviewsPerYear", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Scheduled re-certification cycles (typically quarterly).</p>
                 </div>
@@ -828,7 +828,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.auditHoursPerYear}
                     onChange={(e) => handleInputChange("auditHoursPerYear", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Hours pulling audit logs for SOX, ISO, PCI-DSS.</p>
                 </div>
@@ -839,7 +839,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">4</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">4</span>
                   Risk & Regulatory Exposure Factors
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -858,7 +858,7 @@ function PamCalculatorContent() {
                     max="100"
                     value={inputs.credProb}
                     onChange={(e) => handleInputChange("credProb", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Probability of unmanaged admin credential theft.</p>
                 </div>
@@ -872,7 +872,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.credCost}
                     onChange={(e) => handleInputChange("credCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Forensics, regulatory fines, downtime, reputational loss.</p>
                 </div>
@@ -887,7 +887,7 @@ function PamCalculatorContent() {
                     max="100"
                     value={inputs.orphanedPct}
                     onChange={(e) => handleInputChange("orphanedPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">% of privileged accounts with no active human owner.</p>
                 </div>
@@ -901,7 +901,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.complianceExposure}
                     onChange={(e) => handleInputChange("complianceExposure", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fines and remediation mandates (e.g., RBI, HIPAA, SOX).</p>
                 </div>
@@ -912,7 +912,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">5</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">5</span>
                   PAM Solution Investment
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -930,7 +930,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.pamLicenseAnnual}
                     onChange={(e) => handleInputChange("pamLicenseAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Vault, session manager, and rotation engine subscription.</p>
                 </div>
@@ -944,7 +944,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.implOneTime}
                     onChange={(e) => handleInputChange("implOneTime", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Professional services, vault clustering, policy design.</p>
                 </div>
@@ -958,7 +958,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.integrationOneTime}
                     onChange={(e) => handleInputChange("integrationOneTime", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Target connectors, Active Directory & cloud hooks.</p>
                 </div>
@@ -972,7 +972,7 @@ function PamCalculatorContent() {
                     min="0"
                     value={inputs.supportAnnual}
                     onChange={(e) => handleInputChange("supportAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Vendor 24x7 SLA support and version updates.</p>
                 </div>
@@ -986,7 +986,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuTrendingUp className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuTrendingUp className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Cumulative Net Value ({currency})</span>
                 </h3>
                 <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
@@ -1003,8 +1003,8 @@ function PamCalculatorContent() {
                   <svg className="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 500 130">
                     <defs>
                       <linearGradient id="pamGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#d97706" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#d97706" stopOpacity="0.0" />
+                        <stop offset="0%" stopColor="#0b63d6" stopOpacity="0.25" />
+                        <stop offset="100%" stopColor="#0b63d6" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
 
@@ -1033,10 +1033,10 @@ function PamCalculatorContent() {
 
                       return (
                         <>
-                          <path d={pathD} fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" />
+                          <path d={pathD} fill="none" stroke="#0b63d6" strokeWidth="2.5" strokeLinecap="round" />
                           {points.map((p, idx) => (
                             <g key={idx}>
-                              <circle cx={p.x} cy={p.y} r="4" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+                              <circle cx={p.x} cy={p.y} r="4" fill="#0b63d6" stroke="#ffffff" strokeWidth="2" />
                               <text
                                 x={p.x}
                                 y={p.y - 8}
@@ -1065,7 +1065,7 @@ function PamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuChartBar className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuChartBar className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Annual Cost vs. Benefit Value ({currency})</span>
                 </h3>
               </div>
@@ -1078,7 +1078,7 @@ function PamCalculatorContent() {
                   {/* PAM Cost */}
                   <div className="flex flex-col items-center gap-1 h-full justify-end w-20">
                     <div
-                      className="w-full bg-amber-500/80 hover:bg-amber-500 rounded-t-sm transition-all relative group"
+                      className="w-full bg-indigo-500/80 hover:bg-indigo-500 rounded-t-sm transition-all relative group"
                       style={{ height: `${Math.max(15, (calc.newAnnualPAMCost / calc.maxBarVal) * 100)}%` }}
                     >
                       <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block bg-neutral-900 text-white text-[10px] px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap z-10">
@@ -1108,7 +1108,7 @@ function PamCalculatorContent() {
 
                 <div className="flex items-center justify-center gap-6 mt-3 text-xs">
                   <div className="flex items-center gap-1.5">
-                    <span className="size-2.5 rounded-xs bg-amber-500" />
+                    <span className="size-2.5 rounded-xs bg-indigo-500" />
                     <span className="text-[11px] text-neutral-600 dark:text-neutral-400">PAM Running Cost</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -1122,20 +1122,20 @@ function PamCalculatorContent() {
             {/* Strategic Value Card */}
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2 flex items-center gap-1.5">
-                <LuLightbulb className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <LuLightbulb className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 Strategic PAM Highlights
               </h3>
               <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-neutral-300">
                 <li className="flex items-start gap-1.5">
-                  <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">▪</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">▪</span>
                   <span><strong>{formatMoney(calc.riskReductionAnnualValue)}/yr</strong> in total avoided human & machine credential breach risk.</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">▪</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">▪</span>
                   <span>Automated machine secrets vaulting eliminates static token leakage across <strong>{inputs.nhiSecretsCount.toLocaleString()}</strong> machine endpoints.</span>
                 </li>
                 <li className="flex items-start gap-1.5">
-                  <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0">▪</span>
+                  <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0">▪</span>
                   <span>Payback break-even projected at <strong>{calc.paybackMonths ? `${calc.paybackMonths.toFixed(1)} months` : "N/A"}</strong>.</span>
                 </li>
               </ul>
@@ -1201,7 +1201,7 @@ function PamCalculatorContent() {
                   <td className="py-3 px-4 text-right font-mono text-emerald-600 dark:text-emerald-400">+{formatMoney(calc.auditSavings + calc.complianceSavings)}</td>
                   <td className="py-3 px-4 text-right font-mono text-emerald-600 dark:text-emerald-400">+{formatMoney((calc.auditSavings + calc.complianceSavings) * calc.years)}</td>
                 </tr>
-                <tr className="border-t border-neutral-200 dark:border-white/10 bg-amber-500/5 dark:bg-amber-500/10 font-bold text-amber-900 dark:text-amber-300">
+                <tr className="border-t border-neutral-200 dark:border-white/10 bg-indigo-500/5 dark:bg-indigo-500/10 font-bold text-indigo-900 dark:text-indigo-300">
                   <td className="py-3 px-4">Net Economic Benefit / ROI</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(calc.totalCurrentAnnual)}</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(calc.annualNetBenefit)}</td>

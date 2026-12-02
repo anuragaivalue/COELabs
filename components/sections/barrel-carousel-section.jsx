@@ -173,12 +173,12 @@ function SelectionCard({
         if (e.key === "Enter") onCardClick(oem, e);
       }}
       className={`group flex h-full w-full cursor-pointer flex-col justify-between rounded-2xl border p-3.5 sm:p-4 shadow-md transition-all duration-200 ${isFront
-        ? "border-amber-500 ring-2 ring-amber-500/30 shadow-xl scale-[1.01] bg-[#FBF9F5] dark:bg-neutral-900/95 dark:border-orange-500 dark:ring-orange-500/30"
-        : "border-neutral-200/90 bg-[#FAF8F5] dark:border-orange-500/20 dark:bg-neutral-950/85 hover:border-amber-500 dark:hover:border-orange-500/60"
+        ? "border-indigo-500 ring-2 ring-indigo-500/30 shadow-xl scale-[1.01] bg-[#FBF9F5] dark:bg-neutral-900/95 dark:border-sky-500 dark:ring-sky-500/30"
+        : "border-neutral-200/90 bg-[#FAF8F5] dark:border-sky-500/20 dark:bg-neutral-950/85 hover:border-indigo-500 dark:hover:border-sky-500/60"
         } hover:shadow-xl`}
     >
       {/* 1. TOP: OEM Emblem / Logo Stage */}
-      <div className="flex h-20 sm:h-22 items-center justify-center rounded-xl border border-neutral-200/80 bg-white px-5 py-3 shadow-xs dark:border-amber-400/30 dark:bg-[#F5F5F7] dark:ring-1 dark:ring-white/20 transition-colors">
+      <div className="flex h-20 sm:h-22 items-center justify-center rounded-xl border border-neutral-200/80 bg-white px-5 py-3 shadow-xs dark:border-indigo-400/30 dark:bg-[#F5F5F7] dark:ring-1 dark:ring-white/20 transition-colors">
         <OemLogo oem={oem} />
       </div>
 
@@ -206,15 +206,15 @@ function SelectionCard({
           e.stopPropagation(); // do not trigger the card's Partner Solutions redirect
           onHoverSectionClick(oem, e);
         }}
-        className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-amber-500/40 bg-amber-50/90 px-3 py-1.5 sm:py-2 text-xs font-bold text-neutral-900 transition-colors hover:bg-amber-500 hover:text-white dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300 dark:hover:bg-orange-500 dark:hover:text-black"
+        className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-indigo-500/40 bg-indigo-50/90 px-3 py-1.5 sm:py-2 text-xs font-bold text-neutral-900 transition-colors hover:bg-indigo-500 hover:text-white dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300 dark:hover:bg-sky-500 dark:hover:text-black"
       >
         <span className="inline-flex items-center gap-1.5 truncate">
-          <Layers3 className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
+          <Layers3 className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
           <span className="truncate">
             {productCount > 0 ? `Products (${productCount})` : "Solution Stacks"}
           </span>
         </span>
-        <ArrowUpRight className="size-3.5 shrink-0 text-amber-600 dark:text-orange-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
+        <ArrowUpRight className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-400 group-hover:text-white dark:group-hover:text-black transition-colors" />
       </button>
     </div>
   );
@@ -270,27 +270,27 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks })
         zIndex: 999999,
         isolation: "isolate"
       }}
-      className="fixed z-[999999] flex flex-col overflow-hidden rounded-2xl border-2 border-amber-500/80 bg-[#FAF8F5] shadow-2xl ring-4 ring-amber-500/15 backdrop-blur-xl dark:border-orange-500/80 dark:bg-neutral-950/95 dark:ring-orange-500/20 text-neutral-900 dark:text-white"
+      className="fixed z-[999999] flex flex-col overflow-hidden rounded-2xl border-2 border-indigo-500/80 bg-[#FAF8F5] shadow-2xl ring-4 ring-indigo-500/15 backdrop-blur-xl dark:border-sky-500/80 dark:bg-neutral-950/95 dark:ring-sky-500/20 text-neutral-900 dark:text-white"
     >
       {/* 1. Header with OEM logo, name, product count, and close button */}
-      <div className="flex items-center justify-between border-b border-neutral-200/90 bg-white/90 px-4 py-3 dark:border-orange-500/20 dark:bg-neutral-900/90">
+      <div className="flex items-center justify-between border-b border-neutral-200/90 bg-white/90 px-4 py-3 dark:border-sky-500/20 dark:bg-neutral-900/90">
         <a
           href={stacksHref}
           onClick={handleStacksClick}
           className="flex items-center gap-3 min-w-0 flex-1 group/header"
         >
-          <div className="size-10 rounded-xl bg-white dark:bg-[#F5F5F7] border border-amber-500/30 dark:border-amber-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className="size-10 rounded-xl bg-white dark:bg-[#F5F5F7] border border-indigo-500/30 dark:border-indigo-400/40 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
             <OemLogo
               oem={oem}
               imgClassName="max-h-7 max-w-7 object-contain"
-              fallbackNode={<Layers3 className="size-5 text-amber-600 dark:text-amber-500" />}
+              fallbackNode={<Layers3 className="size-5 text-indigo-600 dark:text-indigo-500" />}
             />
           </div>
           <div className="min-w-0">
-            <p className="font-display text-sm font-extrabold text-neutral-900 dark:text-white leading-tight truncate group-hover/header:text-amber-700 dark:group-hover/header:text-orange-400 transition-colors">
+            <p className="font-display text-sm font-extrabold text-neutral-900 dark:text-white leading-tight truncate group-hover/header:text-indigo-700 dark:group-hover/header:text-sky-400 transition-colors">
               {oem.name}
             </p>
-            <p className="text-[11px] font-semibold text-amber-700 dark:text-orange-400 truncate">
+            <p className="text-[11px] font-semibold text-indigo-700 dark:text-sky-400 truncate">
               {products.length > 0
                 ? `${products.length} Lab-Verified Product${products.length > 1 ? "s" : ""}`
                 : "View Solution Stacks"}
@@ -318,10 +318,10 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks })
               <a
                 href={stacksHref}
                 onClick={handleStacksClick}
-                className="group/item flex items-center justify-between rounded-xl p-2.5 text-xs font-semibold text-neutral-800 hover:bg-amber-500/10 hover:text-amber-800 dark:text-neutral-100 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 transition-colors"
+                className="group/item flex items-center justify-between rounded-xl p-2.5 text-xs font-semibold text-neutral-800 hover:bg-indigo-500/10 hover:text-indigo-800 dark:text-neutral-100 dark:hover:bg-sky-500/15 dark:hover:text-sky-300 transition-colors"
               >
                 <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                  <span className="size-5 rounded-full bg-amber-500/15 text-amber-700 dark:bg-orange-500/20 dark:text-orange-300 text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
+                  <span className="size-5 rounded-full bg-indigo-500/15 text-indigo-700 dark:bg-sky-500/20 dark:text-sky-300 text-[11px] font-mono font-bold flex items-center justify-center shrink-0">
                     {pIdx + 1}
                   </span>
                   <div className="min-w-0">
@@ -335,7 +335,7 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks })
                     )}
                   </div>
                 </div>
-                <ArrowUpRight className="size-4 shrink-0 text-amber-600 dark:text-orange-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
+                <ArrowUpRight className="size-4 shrink-0 text-indigo-600 dark:text-sky-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
               </a>
             </li>
           ))
@@ -344,23 +344,23 @@ function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks })
             <a
               href={stacksHref}
               onClick={handleStacksClick}
-              className="group/item flex items-center justify-between rounded-xl p-3 text-xs font-semibold text-neutral-800 hover:bg-amber-500/10 hover:text-amber-800 dark:text-neutral-100 dark:hover:bg-orange-500/15 dark:hover:text-orange-300 transition-colors"
+              className="group/item flex items-center justify-between rounded-xl p-3 text-xs font-semibold text-neutral-800 hover:bg-indigo-500/10 hover:text-indigo-800 dark:text-neutral-100 dark:hover:bg-sky-500/15 dark:hover:text-sky-300 transition-colors"
             >
               <span className="truncate">
                 Explore {oem.name} in Solution Stacks
               </span>
-              <ArrowUpRight className="size-4 shrink-0 text-amber-600 dark:text-orange-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="size-4 shrink-0 text-indigo-600 dark:text-sky-400 group-hover/item:translate-x-0.5 group-hover/item:-translate-y-0.5 transition-transform" />
             </a>
           </li>
         )}
       </ul>
 
       {/* 3. Footer with direct Solution Stacks CTA */}
-      <div className="border-t border-neutral-200/80 bg-white/90 px-4 py-2.5 dark:border-orange-500/20 dark:bg-neutral-900/90 flex items-center justify-between text-[11px]">
+      <div className="border-t border-neutral-200/80 bg-white/90 px-4 py-2.5 dark:border-sky-500/20 dark:bg-neutral-900/90 flex items-center justify-between text-[11px]">
         <a
           href={stacksHref}
           onClick={handleStacksClick}
-          className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-orange-400 hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-indigo-700 dark:text-sky-400 hover:underline"
         >
           <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>View Solution Stacks</span>
@@ -608,7 +608,7 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
     >
       {/* Background ambient lighting */}
       <div className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center overflow-hidden">
-        <div className="h-[460px] w-full max-w-6xl rounded-full bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(245,158,11,0.11),transparent_70%)] blur-3xl dark:bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(245,158,11,0.2),transparent_70%)]" />
+        <div className="h-[460px] w-full max-w-6xl rounded-full bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(0, 194, 242,0.11),transparent_70%)] blur-3xl dark:bg-[radial-gradient(ellipse_60%_50%_at_50%_50%,rgba(0, 194, 242,0.2),transparent_70%)]" />
       </div>
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
@@ -710,7 +710,7 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
                 onPointerUp={stopHold}
                 onPointerLeave={stopHold}
                 onPointerCancel={stopHold}
-                className="flex size-9 sm:size-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200/90 bg-[#FAF8F5]/95 text-neutral-800 shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-amber-500 hover:bg-white dark:border-orange-500/30 dark:bg-neutral-900/95 dark:text-neutral-100 dark:hover:border-orange-400 dark:hover:bg-neutral-800 active:scale-95"
+                className="flex size-9 sm:size-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200/90 bg-[#FAF8F5]/95 text-neutral-800 shadow-md backdrop-blur-md transition-all hover:scale-105 hover:border-indigo-500 hover:bg-white dark:border-sky-500/30 dark:bg-neutral-900/95 dark:text-neutral-100 dark:hover:border-sky-400 dark:hover:bg-neutral-800 active:scale-95"
               >
                 <Icon className="size-4 sm:size-5" />
               </button>
@@ -729,7 +729,7 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
                   title={`${oem.name}${pCount > 0 ? ` (${pCount} products)` : ""}`}
                   aria-label={`Jump to ${oem.name}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${isCenter
-                    ? "w-8 bg-amber-600 dark:bg-amber-400"
+                    ? "w-8 bg-indigo-600 dark:bg-indigo-400"
                     : "w-2 bg-neutral-300 hover:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600"
                     }`}
                 />

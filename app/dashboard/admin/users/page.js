@@ -438,7 +438,7 @@ export default function AdminUsersPage() {
             </div>
 
             <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
-              User <span className="font-montserrat font-medium tracking-tight capitalize text-yellow-800 dark:text-orange-100">directory &amp; roles</span>
+              User <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">directory &amp; roles</span>
             </h1>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">

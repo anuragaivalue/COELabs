@@ -34,7 +34,7 @@ export function AcceleratorsSection() {
         <MotionReveal direction="up">
           <div className="text-center flex flex-col items-center mx-auto max-w-3xl">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-              <Zap className="size-3 text-amber-500 fill-amber-500" />
+              <Zap className="size-3 text-indigo-500 fill-indigo-500" />
               <span>Exponential Growth Engines</span>
             </div>
             <h2 className="mt-3 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
@@ -97,7 +97,7 @@ export function AcceleratorsSection() {
             >
               <TiltCard className="h-full rounded-2xl">
                 <Card
-                  className="flex h-full flex-col justify-between transition-all duration-300 hover:border-amber-500/50 hover:shadow-xl dark:hover:border-orange-500/50 bg-white dark:bg-neutral-900/90"
+                  className="flex h-full flex-col justify-between transition-all duration-300 hover:border-indigo-500/50 hover:shadow-xl dark:hover:border-sky-500/50 bg-white dark:bg-neutral-900/90"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -112,7 +112,7 @@ export function AcceleratorsSection() {
                       <span className="font-display text-2xl sm:text-3xl font-extrabold text-neutral-900 dark:text-white whitespace-nowrap shrink-0">
                         <AnimatedCounter value={item.metric} duration={1000} className="whitespace-nowrap" />
                       </span>
-                      <span className="text-xs font-semibold text-amber-700 dark:text-orange-400 whitespace-nowrap overflow-hidden text-ellipsis">
+                      <span className="text-xs font-semibold text-indigo-700 dark:text-sky-400 whitespace-nowrap overflow-hidden text-ellipsis">
                         {item.metricLabel}
                       </span>
                     </div>

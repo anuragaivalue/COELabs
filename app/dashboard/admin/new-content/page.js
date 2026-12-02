@@ -596,13 +596,13 @@ export default function AdminNewContentPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200/80 dark:border-white/10">
           <div>
             <div className="flex items-center gap-3 mb-1.5">
-              <span className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
+              <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20">
                 <FileText className="w-5 h-5" />
               </span>
               <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
                 OEM Content Studio
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-700/50">
                 Studio Suite
               </span>
             </div>
@@ -623,7 +623,7 @@ export default function AdminNewContentPage() {
                   : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
               )}
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
               {editingContentId ? "Edit Studio" : "Publishing Studio"}
             </button>
             <button
@@ -673,11 +673,11 @@ export default function AdminNewContentPage() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                         {formData.oem}
                       </span>
                       {formData.comingSoon === "Yes" && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">
                           Coming Soon
                         </span>
                       )}
@@ -726,7 +726,7 @@ export default function AdminNewContentPage() {
                         className={cn(
                           "flex items-center gap-3 p-2 rounded-xl text-left transition-all duration-200 group",
                           isActive
-                            ? "bg-amber-500/10 ring-1 ring-amber-500/30"
+                            ? "bg-indigo-500/10 ring-1 ring-indigo-500/30"
                             : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
                         )}
                       >
@@ -734,7 +734,7 @@ export default function AdminNewContentPage() {
                           className={cn(
                             "w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-200 shrink-0",
                             isActive
-                              ? "bg-amber-500 text-black shadow-md shadow-amber-500/20"
+                              ? "bg-indigo-500 text-black shadow-md shadow-indigo-500/20"
                               : isDone
                               ? "bg-emerald-500 text-white"
                               : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300"
@@ -751,7 +751,7 @@ export default function AdminNewContentPage() {
                             className={cn(
                               "text-xs font-semibold leading-tight",
                               isActive
-                                ? "text-amber-600 dark:text-amber-400"
+                                ? "text-indigo-600 dark:text-indigo-400"
                                 : isDone
                                 ? "text-neutral-900 dark:text-white"
                                 : "text-neutral-500 dark:text-neutral-400"
@@ -783,7 +783,7 @@ export default function AdminNewContentPage() {
               {/* Linear Progress Bar */}
               <div className="mt-4 w-full bg-neutral-100 dark:bg-neutral-800 h-1.5 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-amber-500 to-amber-600 h-full transition-all duration-300"
+                  className="bg-gradient-to-r from-indigo-500 to-indigo-600 h-full transition-all duration-300"
                   style={{
                     width: `${((currentStep - 1) / (WIZARD_STEPS.length - 1)) * 100}%`,
                   }}
@@ -819,7 +819,7 @@ export default function AdminNewContentPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, head: e.target.value })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
                       />
                     </div>
 
@@ -831,7 +831,7 @@ export default function AdminNewContentPage() {
                       <select
                         value={formData.oem}
                         onChange={(e) => handleOemChange(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white"
+                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
                       >
                         <option value="">-- Select an OEM Partner --</option>
                         {availableOems.map((o) => (
@@ -856,7 +856,7 @@ export default function AdminNewContentPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, comingSoon: e.target.value })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white"
+                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
                       >
                         <option value="No">No - Ready for Lab Engagement</option>
                         <option value="Yes">Yes - Display Coming Soon Badge</option>
@@ -882,7 +882,7 @@ export default function AdminNewContentPage() {
                             headDetails: e.target.value,
                           })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none"
+                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none"
                       />
                     </div>
                   </div>
@@ -1032,7 +1032,7 @@ export default function AdminNewContentPage() {
                         })
                       }
                       dangerouslySetInnerHTML={{ __html: formData.overView }}
-                      className="min-h-[340px] max-h-[600px] overflow-y-auto p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 prose prose-sm dark:prose-invert max-w-none"
+                      className="min-h-[340px] max-h-[600px] overflow-y-auto p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 prose prose-sm dark:prose-invert max-w-none"
                       style={{ whiteSpace: "pre-wrap" }}
                     />
                   ) : (
@@ -1042,7 +1042,7 @@ export default function AdminNewContentPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, overView: e.target.value })
                       }
-                      className="w-full font-mono text-xs p-4 rounded-xl bg-neutral-900 text-emerald-400 border border-neutral-700 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      className="w-full font-mono text-xs p-4 rounded-xl bg-neutral-900 text-emerald-400 border border-neutral-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                     />
                   )}
                 </div>
@@ -1067,7 +1067,7 @@ export default function AdminNewContentPage() {
                       Primary Solution Playbook (PDF / Doc)
                     </label>
 
-                    <div className="relative border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-amber-500 rounded-2xl p-8 text-center transition-colors bg-neutral-50/50 dark:bg-neutral-800/40">
+                    <div className="relative border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 rounded-2xl p-8 text-center transition-colors bg-neutral-50/50 dark:bg-neutral-800/40">
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx,.zip"
@@ -1095,7 +1095,7 @@ export default function AdminNewContentPage() {
                       />
                       <div className="flex flex-col items-center pointer-events-none">
                         {uploadingFile ? (
-                          <Loader2 className="w-10 h-10 text-amber-500 animate-spin mb-3" />
+                          <Loader2 className="w-10 h-10 text-indigo-500 animate-spin mb-3" />
                         ) : (
                           <UploadCloud className="w-10 h-10 text-neutral-400 mb-3" />
                         )}
@@ -1111,9 +1111,9 @@ export default function AdminNewContentPage() {
                     </div>
 
                     {formData.howToAccess && (
-                      <div className="flex items-center justify-between p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs">
-                        <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-medium">
-                          <FileCheck className="w-4 h-4 text-amber-500 shrink-0" />
+                      <div className="flex items-center justify-between p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs">
+                        <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-300 font-medium">
+                          <FileCheck className="w-4 h-4 text-indigo-500 shrink-0" />
                           <span>Primary File: {formData.howToAccess}</span>
                         </div>
                         <button
@@ -1228,7 +1228,7 @@ export default function AdminNewContentPage() {
                           supportContent: e.target.value,
                         })
                       }
-                      className="w-full p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white"
+                      className="w-full p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
                     />
                     <p className="text-[11px] text-neutral-400">
                       Enter names, emails, contact numbers, or standard markdown.
@@ -1291,8 +1291,8 @@ export default function AdminNewContentPage() {
                           className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                              <span className="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                              <span className="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
                                 {idx + 1}
                               </span>
                               Step #{idx + 1}
@@ -1335,7 +1335,7 @@ export default function AdminNewContentPage() {
                                 });
                               }}
                               placeholder="e.g. Open the URL in the browser to log in to ivcoe..."
-                              className="w-full p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                              className="w-full p-3 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                             />
                           </div>
 
@@ -1418,7 +1418,7 @@ export default function AdminNewContentPage() {
                             ],
                           }));
                         }}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold transition-colors"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add Next Step
@@ -1435,7 +1435,7 @@ export default function AdminNewContentPage() {
                           className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                               Credential Profile #{idx + 1}
                             </span>
                             {formData.accessCredentials.length > 1 && (
@@ -1618,7 +1618,7 @@ export default function AdminNewContentPage() {
                             ],
                           }));
                         }}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold transition-colors"
+                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
                       >
                         <Plus className="w-4 h-4" />
                         Add Credential Profile
@@ -1655,7 +1655,7 @@ export default function AdminNewContentPage() {
                           className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                               YouTube Video #{idx + 1}
                             </span>
                             {formData.ytvideos.length > 1 && (
@@ -1752,7 +1752,7 @@ export default function AdminNewContentPage() {
                           ],
                         }));
                       }}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold transition-colors"
+                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                       Add Another YouTube Video
@@ -1778,7 +1778,7 @@ export default function AdminNewContentPage() {
                   {/* Categories / Tagging Section */}
                   <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-3">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-amber-500" />
+                      <Tag className="w-4 h-4 text-indigo-500" />
                       <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
                         Categorization & Taxonomy Tags
                       </label>
@@ -1811,8 +1811,8 @@ export default function AdminNewContentPage() {
                               className={cn(
                                 "px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200",
                                 isChecked
-                                  ? "bg-amber-500 text-black border-amber-500 shadow-sm font-semibold"
-                                  : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-amber-400"
+                                  ? "bg-indigo-500 text-black border-indigo-500 shadow-sm font-semibold"
+                                  : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-indigo-400"
                               )}
                             >
                               {c.category}
@@ -1828,7 +1828,7 @@ export default function AdminNewContentPage() {
                     <div className="bg-neutral-100 dark:bg-neutral-800/80 px-6 py-3 border-b border-neutral-200 dark:border-neutral-700 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="w-3 h-3 rounded-full bg-rose-500" />
-                        <span className="w-3 h-3 rounded-full bg-amber-500" />
+                        <span className="w-3 h-3 rounded-full bg-indigo-500" />
                         <span className="w-3 h-3 rounded-full bg-emerald-500" />
                         <span className="ml-3 text-xs font-mono text-neutral-500">
                           https://coe.ivaluegroup.com/solutions/
@@ -1839,7 +1839,7 @@ export default function AdminNewContentPage() {
                             : "preview"}
                         </span>
                       </div>
-                      <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                         Live Simulation
                       </span>
                     </div>
@@ -1863,11 +1863,11 @@ export default function AdminNewContentPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="text-xs font-bold text-amber-600 uppercase tracking-widest">
+                              <span className="text-xs font-bold text-indigo-600 uppercase tracking-widest">
                                 {formData.oem || "OEM Partner"}
                               </span>
                               {formData.comingSoon === "Yes" && (
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">
                                   Coming Soon
                                 </span>
                               )}
@@ -1895,7 +1895,7 @@ export default function AdminNewContentPage() {
                       {/* Portal Tab Simulation */}
                       <div className="space-y-4">
                         <div className="flex items-center gap-4 border-b border-neutral-200 dark:border-neutral-800 text-xs font-semibold">
-                          <span className="pb-2.5 border-b-2 border-amber-500 text-amber-600 dark:text-amber-400">
+                          <span className="pb-2.5 border-b-2 border-indigo-500 text-indigo-600 dark:text-indigo-400">
                             Overview
                           </span>
                           <span className="pb-2.5 text-neutral-400">
@@ -1958,7 +1958,7 @@ export default function AdminNewContentPage() {
                           type="button"
                           disabled={submittingStatus !== null}
                           onClick={() => handleFinalPublish("draft")}
-                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs shadow-lg shadow-amber-500/20 transition-all duration-200 disabled:opacity-50"
+                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50"
                         >
                           {submittingStatus === "draft" ? (
                             <Loader2 className="w-4 h-4 animate-spin text-black" />
@@ -2045,7 +2045,7 @@ export default function AdminNewContentPage() {
                 className={cn(
                   "p-4 rounded-2xl border transition-all cursor-pointer",
                   statusFilter === "all"
-                    ? "bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/20"
+                    ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
                     : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
                 )}
               >
@@ -2079,14 +2079,14 @@ export default function AdminNewContentPage() {
                 className={cn(
                   "p-4 rounded-2xl border transition-all cursor-pointer",
                   statusFilter === "draft"
-                    ? "bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/20"
+                    ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
                     : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
                 )}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   Drafts
                 </p>
-                <p className="text-2xl font-bold text-amber-700 dark:text-amber-300 mt-1">
+                <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1">
                   {stats.draft}
                 </p>
               </div>
@@ -2129,7 +2129,7 @@ export default function AdminNewContentPage() {
                     placeholder="Search content by title, OEM, ID, or keywords..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   {searchQuery && (
                     <button
@@ -2187,7 +2187,7 @@ export default function AdminNewContentPage() {
                     resetStudioForm();
                     setActiveTab("studio");
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-bold text-xs shadow-md shadow-amber-500/20 transition-all duration-200"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-md shadow-indigo-500/20 transition-all duration-200"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create New Content</span>
@@ -2199,7 +2199,7 @@ export default function AdminNewContentPage() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden">
               {loading ? (
                 <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-                  <Loader2 className="w-8 h-8 animate-spin text-amber-500 mb-3" />
+                  <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-3" />
                   <p className="text-xs">Loading solutions content library...</p>
                 </div>
               ) : contents.length === 0 ? (
@@ -2217,7 +2217,7 @@ export default function AdminNewContentPage() {
                       resetStudioForm();
                       setActiveTab("studio");
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
                   >
                     <Plus className="w-4 h-4" />
                     Create First Content
@@ -2236,7 +2236,7 @@ export default function AdminNewContentPage() {
                               selectedIds.length === contents.length
                             }
                             onChange={handleSelectAll}
-                            className="rounded border-neutral-300 text-amber-500 focus:ring-amber-500"
+                            className="rounded border-neutral-300 text-indigo-500 focus:ring-indigo-500"
                           />
                         </th>
                         <th className="p-4 w-16">ID</th>
@@ -2255,7 +2255,7 @@ export default function AdminNewContentPage() {
                             key={item.id}
                             className={cn(
                               "hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 transition-colors",
-                              isSelected && "bg-amber-500/5 dark:bg-amber-500/10"
+                              isSelected && "bg-indigo-500/5 dark:bg-indigo-500/10"
                             )}
                           >
                             <td className="p-4">
@@ -2263,7 +2263,7 @@ export default function AdminNewContentPage() {
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => handleSelectRow(item.id)}
-                                className="rounded border-neutral-300 text-amber-500 focus:ring-amber-500"
+                                className="rounded border-neutral-300 text-indigo-500 focus:ring-indigo-500"
                               />
                             </td>
                             <td className="p-4 font-mono font-semibold text-neutral-500">
@@ -2287,7 +2287,7 @@ export default function AdminNewContentPage() {
                                   <p className="font-bold text-neutral-900 dark:text-white line-clamp-1">
                                     {item.head}
                                   </p>
-                                  <p className="text-[11px] text-amber-600 dark:text-amber-400 uppercase font-semibold">
+                                  <p className="text-[11px] text-indigo-600 dark:text-indigo-400 uppercase font-semibold">
                                     {item.oem}
                                   </p>
                                 </div>
@@ -2305,7 +2305,7 @@ export default function AdminNewContentPage() {
                                   item.contentStatus === "published"
                                     ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
                                     : item.contentStatus === "draft"
-                                    ? "bg-amber-500/10 text-amber-600 border border-amber-500/20"
+                                    ? "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20"
                                     : "bg-neutral-500/10 text-neutral-400 border border-neutral-500/20"
                                 )}
                               >
@@ -2314,7 +2314,7 @@ export default function AdminNewContentPage() {
                             </td>
                             <td className="p-4">
                               {item.comingSoon === "Yes" ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">
                                   Yes
                                 </span>
                               ) : (
@@ -2414,7 +2414,7 @@ export default function AdminNewContentPage() {
             {selectedIds.length > 0 && (
               <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 px-6 py-3.5 rounded-2xl bg-neutral-900/95 dark:bg-neutral-800/95 border border-white/10 text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-5">
                 <span className="text-xs font-medium">
-                  <span className="font-bold text-amber-400">
+                  <span className="font-bold text-indigo-400">
                     {selectedIds.length}
                   </span>{" "}
                   solution{selectedIds.length > 1 ? "s" : ""} selected

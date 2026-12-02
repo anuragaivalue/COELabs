@@ -76,14 +76,14 @@ export function CalculatorNav({ active }) {
         {/* Left: Brand & Active Context Badge */}
         <div className="flex flex-wrap items-center gap-2 px-3 py-1 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-neutral-500 dark:text-neutral-400">
-            <LuCalculator className="size-4 text-amber-600 dark:text-amber-400" />
+            <LuCalculator className="size-4 text-indigo-600 dark:text-indigo-400" />
             <span className="uppercase tracking-wider font-mono text-[11px]">ROI Accelerators</span>
           </div>
 
           {/* Active status badge if viewing any of the 4 new calculators */}
           {isNewModelActive && activeNewModel && (
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/30 animate-in fade-in">
-              <LuSparkles className="size-3 text-amber-600 dark:text-amber-400" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/30 animate-in fade-in">
+              <LuSparkles className="size-3 text-indigo-600 dark:text-indigo-400" />
               <span>Active: {activeNewModel.name}</span>
             </div>
           )}
@@ -101,14 +101,14 @@ export function CalculatorNav({ active }) {
                   href={calc.href}
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                     isActive
-                      ? "bg-amber-600 text-white shadow-sm ring-1 ring-amber-500/50"
-                      : "text-neutral-600 dark:text-neutral-300 hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/10"
+                      ? "bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-500/50"
+                      : "text-neutral-600 dark:text-neutral-300 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-500/10 dark:hover:bg-indigo-500/10"
                   }`}
                 >
-                  <Icon className={`size-3.5 shrink-0 ${isActive ? "text-white" : "text-amber-600 dark:text-amber-400"}`} />
+                  <Icon className={`size-3.5 shrink-0 ${isActive ? "text-white" : "text-indigo-600 dark:text-indigo-400"}`} />
                   <div className="flex flex-col text-left leading-tight">
                     <span className="font-bold">{calc.name}</span>
-                    <span className={`text-[9px] font-normal hidden sm:inline ${isActive ? "text-amber-100" : "text-neutral-400"}`}>
+                    <span className={`text-[9px] font-normal hidden sm:inline ${isActive ? "text-indigo-100" : "text-neutral-400"}`}>
                       {calc.badge}
                     </span>
                   </div>
@@ -123,10 +123,10 @@ export function CalculatorNav({ active }) {
             className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all border shrink-0 ${
               active === "hub"
                 ? "bg-neutral-900 text-white dark:bg-white dark:text-black border-transparent shadow-xs"
-                : "border-neutral-200 dark:border-white/10 bg-white/90 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 hover:border-amber-500/40 hover:text-amber-700 dark:hover:text-amber-300"
+                : "border-neutral-200 dark:border-white/10 bg-white/90 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-200 hover:border-indigo-500/40 hover:text-indigo-700 dark:hover:text-indigo-300"
             }`}
           >
-            <LuLayoutGrid className="size-3.5 text-amber-600 dark:text-amber-400" />
+            <LuLayoutGrid className="size-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>See All Calculators (7 Models)</span>
             <LuArrowRight className="size-3 text-neutral-400" />
           </Link>

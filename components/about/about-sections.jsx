@@ -47,18 +47,18 @@ export function AboutSections() {
   const activePillar = pillars[activePillarIndex];
 
   return (
-    <div className="relative overflow-hidden font-display text-neutral-900 dark:text-neutral-100 selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-orange-400">
+    <div className="relative overflow-hidden font-display text-neutral-900 dark:text-neutral-100 selection:bg-indigo-500/20 selection:text-indigo-700 dark:selection:text-sky-400">
       
       {/* =========================================================================
           AMBIENT TELEMETRY BACKGROUND GRADIENTS
           ========================================================================= */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         {/* Top-right subtle amber glow */}
-        <div className="absolute -top-40 right-1/4 h-[550px] w-[550px] rounded-full bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-transparent blur-3xl dark:from-amber-500/15 dark:via-orange-600/5" />
+        <div className="absolute -top-40 right-1/4 h-[550px] w-[550px] rounded-full bg-gradient-to-br from-indigo-500/10 via-sky-500/5 to-transparent blur-3xl dark:from-indigo-500/15 dark:via-indigo-600/5" />
         {/* Mid-left cyber blue accent */}
         <div className="absolute top-[35%] -left-32 h-[500px] w-[500px] rounded-full bg-gradient-to-tr from-blue-500/10 via-indigo-500/5 to-transparent blur-3xl dark:from-blue-600/10 dark:via-indigo-600/5" />
         {/* Bottom-center warm glow */}
-        <div className="absolute bottom-[10%] left-1/3 h-[600px] w-[600px] rounded-full bg-gradient-to-t from-orange-500/10 via-amber-500/5 to-transparent blur-3xl dark:from-orange-500/10" />
+        <div className="absolute bottom-[10%] left-1/3 h-[600px] w-[600px] rounded-full bg-gradient-to-t from-sky-500/10 via-indigo-500/5 to-transparent blur-3xl dark:from-sky-500/10" />
       </div>
 
       {/* =========================================================================
@@ -69,7 +69,7 @@ export function AboutSections() {
           
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400 font-sans">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -78,14 +78,14 @@ export function AboutSections() {
 
           <MotionReveal direction="up">
             <div className="max-w-4xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:text-orange-400 shadow-sm backdrop-blur-sm">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:text-sky-400 shadow-sm backdrop-blur-sm">
                 <IValueEmblem className="size-3.5" />
                 <span>iValue Center of Excellence • Innovation & Validation Hub</span>
               </div>
 
               <h1 className="mt-6 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-neutral-900 dark:text-white leading-[1.12]">
                 Bridging Enterprise Needs with{" "}
-                <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 dark:from-amber-400 dark:via-orange-400 dark:to-amber-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-indigo-600 via-indigo-600 to-indigo-700 dark:from-indigo-400 dark:via-sky-400 dark:to-indigo-500 bg-clip-text text-transparent">
                   Multi-OEM Solutions
                 </span>
               </h1>
@@ -108,7 +108,7 @@ export function AboutSections() {
                   href="#schedule-visit"
                   className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white/80 px-6 py-3.5 text-xs sm:text-sm font-semibold text-neutral-800 hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/15 dark:bg-neutral-900/80 dark:text-neutral-200 dark:hover:bg-neutral-800 dark:hover:text-white backdrop-blur-sm shadow-sm transition-all cursor-pointer"
                 >
-                  <Calendar className="size-4 text-amber-600 dark:text-orange-400" />
+                  <Calendar className="size-4 text-indigo-600 dark:text-sky-400" />
                   Schedule Lab Visit
                 </a>
               </div>
@@ -124,11 +124,11 @@ export function AboutSections() {
                 {aboutStats.map((stat, idx) => (
                   <div
                     key={stat.id}
-                    className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-6 backdrop-blur-md shadow-sm transition-all duration-300 hover:border-amber-500/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/60"
+                    className="relative overflow-hidden rounded-2xl border border-neutral-200/80 bg-white/70 p-6 backdrop-blur-md shadow-sm transition-all duration-300 hover:border-indigo-500/40 hover:shadow-md dark:border-white/10 dark:bg-neutral-900/60"
                   >
                     <div className="flex items-baseline gap-1 text-3xl sm:text-4xl font-extrabold text-neutral-900 dark:text-white">
                       <AnimatedCounter value={stat.value} duration={1200} />
-                      <span className="text-amber-600 dark:text-orange-400">{stat.suffix}</span>
+                      <span className="text-indigo-600 dark:text-sky-400">{stat.suffix}</span>
                     </div>
 
                     <h2 className="mt-2 text-sm font-bold text-neutral-900 dark:text-neutral-100">
@@ -139,7 +139,7 @@ export function AboutSections() {
                       {stat.description}
                     </p>
 
-                    <div className="absolute top-0 right-0 h-16 w-16 bg-gradient-to-bl from-amber-500/10 to-transparent pointer-events-none" />
+                    <div className="absolute top-0 right-0 h-16 w-16 bg-gradient-to-bl from-indigo-500/10 to-transparent pointer-events-none" />
                   </div>
                 ))}
               </div>
@@ -158,7 +158,7 @@ export function AboutSections() {
           <MotionReveal direction="up">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300">
-                <Sparkles className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <Sparkles className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Architectural Foundation</span>
               </div>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl text-neutral-900 dark:text-white">
@@ -199,7 +199,7 @@ export function AboutSections() {
                   {/* Left Details (7 cols) */}
                   <div className="lg:col-span-7">
                     <div className="flex items-center gap-2.5">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-orange-400">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:text-sky-400">
                         Pillar {activePillar.number} • {activePillar.tag}
                       </span>
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-sans">
@@ -212,7 +212,7 @@ export function AboutSections() {
                       {activePillar.title}
                     </h3>
 
-                    <p className="mt-2 text-sm sm:text-base font-semibold text-amber-600 dark:text-orange-400">
+                    <p className="mt-2 text-sm sm:text-base font-semibold text-indigo-600 dark:text-sky-400">
                       {activePillar.subtitle}
                     </p>
 
@@ -244,7 +244,7 @@ export function AboutSections() {
                       </Link>
                       <Link
                         href="/specialized-stacks"
-                        className="text-xs font-semibold text-neutral-600 hover:text-amber-600 dark:text-neutral-400 dark:hover:text-orange-400 transition-colors"
+                        className="text-xs font-semibold text-neutral-600 hover:text-indigo-600 dark:text-neutral-400 dark:hover:text-sky-400 transition-colors"
                       >
                         View Pre-Built Stacks →
                       </Link>
@@ -257,7 +257,7 @@ export function AboutSections() {
                       
                       <div className="flex items-center justify-between border-b border-neutral-200/80 pb-3 dark:border-white/10">
                         <div className="flex items-center gap-2">
-                          <Terminal className="size-4 text-amber-600 dark:text-orange-400" />
+                          <Terminal className="size-4 text-indigo-600 dark:text-sky-400" />
                           <span className="text-xs font-mono font-semibold text-neutral-700 dark:text-neutral-300">
                             iVCoE::telemetry_stream
                           </span>
@@ -268,7 +268,7 @@ export function AboutSections() {
                       <div className="mt-4 space-y-3 font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
                         <div className="flex items-center justify-between rounded-lg bg-white/80 p-2.5 shadow-xs dark:bg-neutral-900/60">
                           <span>Target Metric:</span>
-                          <span className="font-bold text-amber-600 dark:text-orange-400">{activePillar.metric}</span>
+                          <span className="font-bold text-indigo-600 dark:text-sky-400">{activePillar.metric}</span>
                         </div>
                         <div className="flex items-center justify-between rounded-lg bg-white/80 p-2.5 shadow-xs dark:bg-neutral-900/60">
                           <span>Multi-Stack Verification:</span>
@@ -311,7 +311,7 @@ export function AboutSections() {
           <MotionReveal direction="up">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <Server className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <Server className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Physical & Virtual Infrastructure</span>
               </div>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl text-neutral-900 dark:text-white">
@@ -329,11 +329,11 @@ export function AboutSections() {
 
               return (
                 <MotionReveal key={cap.id} direction="up" delay={idx * 0.1}>
-                  <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-7 sm:p-9 shadow-sm transition-all duration-300 hover:border-amber-500/50 hover:shadow-xl dark:border-white/10 dark:bg-neutral-900 h-full">
+                  <div className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-neutral-200/90 bg-white p-7 sm:p-9 shadow-sm transition-all duration-300 hover:border-indigo-500/50 hover:shadow-xl dark:border-white/10 dark:bg-neutral-900 h-full">
                     
                     <div>
                       <div className="flex items-center justify-between">
-                        <div className="flex size-12 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10 text-amber-700 dark:text-orange-400 shadow-sm transition-transform duration-300 group-hover:scale-105">
+                        <div className="flex size-12 items-center justify-center rounded-2xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-700 dark:text-sky-400 shadow-sm transition-transform duration-300 group-hover:scale-105">
                           <IconComponent className="size-6" />
                         </div>
                         <span className="rounded-full border border-neutral-200 bg-neutral-100 px-3 py-0.5 text-[11px] font-semibold text-neutral-600 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-400">
@@ -341,7 +341,7 @@ export function AboutSections() {
                         </span>
                       </div>
 
-                      <h3 className="mt-6 text-xl font-bold text-neutral-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-orange-400 transition-colors">
+                      <h3 className="mt-6 text-xl font-bold text-neutral-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
                         {cap.title}
                       </h3>
 
@@ -358,7 +358,7 @@ export function AboutSections() {
                       <div className="space-y-2 font-sans">
                         {cap.specs.map((spec, sIdx) => (
                           <div key={sIdx} className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300">
-                            <span className="size-1.5 rounded-full bg-amber-600 dark:bg-orange-400 shrink-0" />
+                            <span className="size-1.5 rounded-full bg-indigo-600 dark:bg-sky-400 shrink-0" />
                             <span>{spec}</span>
                           </div>
                         ))}
@@ -366,7 +366,7 @@ export function AboutSections() {
                     </div>
 
                     {/* Subtle Corner Ambient Aura */}
-                    <div className="absolute -bottom-8 -right-8 size-28 rounded-full bg-amber-500/5 blur-2xl group-hover:bg-amber-500/15 transition-all pointer-events-none" />
+                    <div className="absolute -bottom-8 -right-8 size-28 rounded-full bg-indigo-500/5 blur-2xl group-hover:bg-indigo-500/15 transition-all pointer-events-none" />
                   </div>
                 </MotionReveal>
               );
@@ -385,7 +385,7 @@ export function AboutSections() {
           <MotionReveal direction="up">
             <div className="text-center max-w-3xl mx-auto">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-semibold text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-                <ShieldCheck className="size-3.5 text-amber-600 dark:text-orange-400" />
+                <ShieldCheck className="size-3.5 text-indigo-600 dark:text-sky-400" />
                 <span>Executive Guidance</span>
               </div>
               <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl text-neutral-900 dark:text-white">
@@ -417,7 +417,7 @@ export function AboutSections() {
                       {leader.name}
                     </h3>
 
-                    <p className="text-xs font-semibold text-amber-700 dark:text-orange-400 font-sans mt-0.5">
+                    <p className="text-xs font-semibold text-indigo-700 dark:text-sky-400 font-sans mt-0.5">
                       {leader.role}
                     </p>
 
@@ -460,7 +460,7 @@ export function AboutSections() {
           <MotionReveal direction="up">
             <div className="relative overflow-hidden rounded-3xl border border-neutral-200 bg-gradient-to-b from-white to-neutral-50 p-8 sm:p-14 shadow-2xl dark:border-white/10 dark:from-neutral-900 dark:to-neutral-950 text-center">
               
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-orange-400">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-sky-400">
                 <IValueEmblem className="size-3.5" />
                 <span>Direct Hands-On Access</span>
               </div>
@@ -504,7 +504,7 @@ export function AboutSections() {
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <Link
                   href="/request-access"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-7 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-amber-600/20 hover:bg-amber-700 transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-7 py-3.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:bg-indigo-700 transition-all"
                 >
                   {selectedVisitType === "physical" ? "Book Physical Facility Visit" : "Request Remote Lab Access"} <ArrowRight className="size-4" />
                 </Link>

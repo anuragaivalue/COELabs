@@ -218,13 +218,13 @@ export default function UserTrackMyProductPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80 dark:border-white/10">
         <div>
           <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-1 ring-amber-500/20">
+            <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20">
               <Clock className="size-5" />
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
               Track My Product Requests
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/50">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-700/50">
               {requests.length} Requests
             </span>
           </div>
@@ -236,7 +236,7 @@ export default function UserTrackMyProductPage() {
 
         <Link
           href="/dashboard/user/products"
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-black text-xs font-bold shadow-md shadow-amber-500/20 transition-all self-start md:self-auto"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black text-xs font-bold shadow-md shadow-indigo-500/20 transition-all self-start md:self-auto"
         >
           <Layers className="size-3.5" />
           <span>Explore More Products</span>
@@ -250,7 +250,7 @@ export default function UserTrackMyProductPage() {
           className={cn(
             "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
             statusFilter === "all"
-              ? "bg-amber-500/10 border-amber-500/40 ring-1 ring-amber-500/20"
+              ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
               : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
           )}
         >
@@ -270,7 +270,7 @@ export default function UserTrackMyProductPage() {
           className={cn(
             "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
             statusFilter === "requested"
-              ? "bg-amber-500/15 border-amber-500/50 ring-1 ring-amber-500/30"
+              ? "bg-indigo-500/15 border-indigo-500/50 ring-1 ring-indigo-500/30"
               : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
           )}
         >
@@ -280,7 +280,7 @@ export default function UserTrackMyProductPage() {
             </span>
             <AlertCircle className="size-3.5 text-amber-500" />
           </div>
-          <p className="text-2xl font-bold font-mono text-amber-700 dark:text-amber-300 mt-1.5">
+          <p className="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-300 mt-1.5">
             {stats.pending}
           </p>
         </div>
@@ -335,7 +335,7 @@ export default function UserTrackMyProductPage() {
             placeholder="Search my requests by solution title, OEM, or comments..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+            className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
           />
           {searchQuery && (
             <button
@@ -360,7 +360,7 @@ export default function UserTrackMyProductPage() {
       {/* Requests List */}
       {loading ? (
         <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-          <Loader2 className="size-8 animate-spin text-amber-500 mb-3" />
+          <Loader2 className="size-8 animate-spin text-indigo-500 mb-3" />
           <p className="text-xs">Loading request history...</p>
         </div>
       ) : filteredRequests.length === 0 ? (
@@ -375,7 +375,7 @@ export default function UserTrackMyProductPage() {
           </p>
           <Link
             href="/dashboard/user/products"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 text-black text-xs font-bold"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
           >
             <Layers className="size-3.5" />
             <span>Browse OEM Products</span>
@@ -394,7 +394,7 @@ export default function UserTrackMyProductPage() {
             return (
               <div
                 key={req.id}
-                className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] p-6 shadow-2xs hover:border-amber-500/30 transition-all space-y-6"
+                className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] p-6 shadow-2xs hover:border-indigo-500/30 transition-all space-y-6"
               >
                 {/* Header: OEM Logo + Title + Status Badge */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-white/5">
@@ -438,7 +438,7 @@ export default function UserTrackMyProductPage() {
                       </span>
                     )}
                     {isPending && (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                         <Clock className="size-3.5" />
                         <span>Under Review</span>
                       </span>
@@ -487,7 +487,7 @@ export default function UserTrackMyProductPage() {
                           className={cn(
                             "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#0f0f11] shadow-2xs",
                             isPending
-                              ? "bg-amber-500 text-black ring-amber-500/20"
+                              ? "bg-indigo-500 text-black ring-indigo-500/20"
                               : isApproved || isExpired
                               ? "bg-emerald-500 text-white"
                               : "bg-rose-500 text-white"
@@ -616,7 +616,7 @@ export default function UserTrackMyProductPage() {
 
                     {/* User Comments Box */}
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block mb-1">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block mb-1">
                         Your comments
                       </span>
                       <p className="text-neutral-700 dark:text-neutral-300 bg-white dark:bg-neutral-800/80 p-2.5 rounded-lg border border-neutral-200 dark:border-neutral-700 text-[11px] leading-relaxed">
@@ -626,8 +626,8 @@ export default function UserTrackMyProductPage() {
 
                     {/* Admin Note if provided */}
                     {req.adminComment && (
-                      <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px]">
-                        <span className="font-bold text-amber-700 dark:text-amber-400 block mb-0.5">
+                      <div className="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[11px]">
+                        <span className="font-bold text-indigo-700 dark:text-indigo-400 block mb-0.5">
                           Administrator Note:
                         </span>
                         <p className="text-neutral-700 dark:text-neutral-300">
@@ -643,11 +643,11 @@ export default function UserTrackMyProductPage() {
                   {/* View Product Button -> Redirects to requested OEM overview */}
                   <Link
                     href={`/dashboard/user/products/${req.contentID || req.id}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-amber-500 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:text-amber-600 dark:hover:text-amber-400 font-semibold text-xs shadow-2xs transition-all group"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold text-xs shadow-2xs transition-all group"
                   >
-                    <Eye className="size-3.5 text-amber-500 transition-transform group-hover:scale-110" />
+                    <Eye className="size-3.5 text-indigo-500 transition-transform group-hover:scale-110" />
                     <span>View product</span>
-                    <ExternalLink className="size-3 text-neutral-400 group-hover:text-amber-500 transition-colors" />
+                    <ExternalLink className="size-3 text-neutral-400 group-hover:text-indigo-500 transition-colors" />
                   </Link>
 
                   <div className="flex items-center gap-2.5">
@@ -850,7 +850,7 @@ export default function UserTrackMyProductPage() {
                     <span className="text-[10px] font-bold uppercase text-neutral-400 block mb-0.5">
                       Temporary Access Password
                     </span>
-                    <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
+                    <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">
                       iValue@COE2026!
                     </span>
                   </div>
@@ -872,8 +872,8 @@ export default function UserTrackMyProductPage() {
               </div>
 
               {/* Instructions */}
-              <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20 text-neutral-700 dark:text-neutral-300 space-y-1.5">
-                <div className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400 text-xs">
+              <div className="p-4 rounded-xl bg-indigo-500/5 border border-indigo-500/20 text-neutral-700 dark:text-neutral-300 space-y-1.5">
+                <div className="flex items-center gap-1.5 font-bold text-indigo-700 dark:text-indigo-400 text-xs">
                   <Info className="size-4" />
                   <span>Important Access Guidance:</span>
                 </div>

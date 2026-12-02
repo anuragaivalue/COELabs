@@ -104,6 +104,8 @@ export default function OemPartnerDetailPage() {
   const showHeadSubtitle =
     Boolean(solution?.head) &&
     solution.head.toLowerCase() !== String(solution?.oem || "").toLowerCase();
+  const isLaunchingSoon =
+    String(solution?.comingSoon || "").trim().toLowerCase() === "yes";
   const requestAccessHref =
     solution?.id && solution?.idKey
       ? `/request-access?c=${encodeURIComponent(String(solution.id))}&contentKey=${encodeURIComponent(solution.idKey)}`
@@ -122,14 +124,14 @@ export default function OemPartnerDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/"
-                className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors"
+                className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
               >
                 Home
               </Link>
               <span>/</span>
               <Link
                 href={backHref}
-                className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors"
+                className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors"
               >
                 Marketplace
               </Link>
@@ -146,7 +148,7 @@ export default function OemPartnerDetailPage() {
 
             <Link
               href={backHref}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300/80 bg-white px-3.5 py-1.5 text-xs font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-all shadow-2xs"
             >
               <ArrowLeft className="size-3.5" />
               <span>Back to Marketplace</span>
@@ -170,14 +172,14 @@ export default function OemPartnerDetailPage() {
                 <button
                   type="button"
                   onClick={() => fetchSolution()}
-                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-amber-500 hover:text-amber-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-neutral-800 hover:border-indigo-500 hover:text-indigo-700 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-200 transition-all cursor-pointer"
                 >
                   <RefreshCw className="size-3.5" />
                   <span>Retry</span>
                 </button>
                 <Link
                   href="/portal/marketplace#oem-partners"
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition-all"
                 >
                   <ArrowLeft className="size-3.5" />
                   <span>Return to Marketplace</span>
@@ -201,7 +203,7 @@ export default function OemPartnerDetailPage() {
                     </h1>
 
                     {showHeadSubtitle && (
-                      <h2 className="mt-1 font-display text-base sm:text-lg font-bold text-amber-700 dark:text-orange-400">
+                      <h2 className="mt-1 font-display text-base sm:text-lg font-bold text-indigo-700 dark:text-sky-400">
                         {solution.head}
                       </h2>
                     )}
@@ -213,13 +215,30 @@ export default function OemPartnerDetailPage() {
                     )}
 
                     <div className="mt-5">
-                      <Link
-                        href={requestAccessHref}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:from-amber-700 hover:to-amber-800 transition-all"
-                      >
-                        <KeyRound className="size-4" />
-                        <span>Request Access</span>
-                      </Link>
+                      {isLaunchingSoon ? (
+                        <div>
+                          <button
+                            type="button"
+                            disabled
+                            aria-disabled="true"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-200/90 px-5 py-2.5 text-xs sm:text-sm font-semibold text-slate-500 shadow-none cursor-not-allowed opacity-75 dark:border-white/10 dark:bg-slate-800/80 dark:text-slate-400"
+                          >
+                            <KeyRound className="size-4" />
+                            <span>Request Access</span>
+                          </button>
+                          <p className="mt-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+                            Product launching soon
+                          </p>
+                        </div>
+                      ) : (
+                        <Link
+                          href={requestAccessHref}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-gradient px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 hover:brightness-110 active:scale-[0.99] transition-all"
+                        >
+                          <KeyRound className="size-4" />
+                          <span>Request Access</span>
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -242,7 +261,7 @@ export default function OemPartnerDetailPage() {
                     onClick={() => setActiveTab("overview")}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       activeTab === "overview"
-                        ? "bg-amber-600 text-white shadow-md dark:bg-orange-500 dark:text-black"
+                        ? "bg-brand-gradient text-white shadow-md shadow-indigo-600/20"
                         : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
                     }`}
                   >
@@ -259,7 +278,7 @@ export default function OemPartnerDetailPage() {
                     onClick={() => setActiveTab("support")}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       activeTab === "support"
-                        ? "bg-amber-600 text-white shadow-md dark:bg-orange-500 dark:text-black"
+                        ? "bg-brand-gradient text-white shadow-md shadow-indigo-600/20"
                         : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
                     }`}
                   >
@@ -276,7 +295,7 @@ export default function OemPartnerDetailPage() {
                     onClick={() => setActiveTab("videos")}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                       activeTab === "videos"
-                        ? "bg-amber-600 text-white shadow-md dark:bg-orange-500 dark:text-black"
+                        ? "bg-brand-gradient text-white shadow-md shadow-indigo-600/20"
                         : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
                     }`}
                   >
@@ -423,7 +442,7 @@ export default function OemPartnerDetailPage() {
           color: #171717 !important;
         }
         .oem-db-html a {
-          color: #b45309 !important;
+          color: #0a50b3 !important;
           text-decoration: underline;
         }
         .oem-db-html p {
@@ -491,7 +510,7 @@ export default function OemPartnerDetailPage() {
           color: #d4d4d4 !important;
         }
         .dark .oem-db-html a {
-          color: #fb923c !important;
+          color: #2bc9fb !important;
         }
         .dark .oem-db-html img {
           border-color: rgba(255, 255, 255, 0.12);

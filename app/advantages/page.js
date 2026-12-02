@@ -36,7 +36,7 @@ export default function AdvantagesPage() {
         <div className="mx-auto max-w-7xl px-6 sm:px-10">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-orange-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
               Home
             </Link>
             <span>/</span>
@@ -45,7 +45,7 @@ export default function AdvantagesPage() {
 
           {/* Hero Header */}
           <div className="mt-8 text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-700 dark:border-orange-400/25 dark:bg-orange-500/15 dark:text-orange-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/15 dark:text-sky-300">
               <IValueEmblem className="size-3.5" />
               <span>Tailored Advantages for the Ecosystem</span>
             </div>
@@ -73,7 +73,7 @@ export default function AdvantagesPage() {
                   <div className={`grid grid-cols-1 gap-10 lg:grid-cols-12 items-center ${isEven ? "lg:flex-row-reverse" : ""}`}>
                     {/* Content Column */}
                     <div className="lg:col-span-7">
-                      <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 px-3.5 py-1 text-xs font-bold text-amber-700 dark:bg-orange-500/15 dark:text-orange-300">
+                      <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/10 px-3.5 py-1 text-xs font-bold text-indigo-700 dark:bg-sky-500/15 dark:text-sky-300">
                         <IconComp className="size-3.5" />
                         <span>{audience.title}</span>
                       </div>
@@ -94,7 +94,7 @@ export default function AdvantagesPage() {
                             className="rounded-xl border border-neutral-200/70 bg-neutral-50/70 p-4 dark:border-white/5 dark:bg-neutral-800/50"
                           >
                             <div className="flex items-start gap-2">
-                              <CheckCircle2 className="size-4 text-amber-600 dark:text-orange-400 shrink-0 mt-0.5" />
+                              <CheckCircle2 className="size-4 text-indigo-600 dark:text-sky-400 shrink-0 mt-0.5" />
                               <h3 className="font-display text-xs font-bold text-neutral-900 dark:text-white">
                                 {point.title}
                               </h3>

@@ -74,7 +74,7 @@ export function SpecializedBento() {
       <div className="mx-auto max-w-7xl px-6 sm:px-10">
         <MotionReveal direction="up">
           <div className="text-center">
-            <p className="font-display text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+            <p className="font-display text-xs font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-400">
               Core Technical Domains
             </p>
             <h2 className="mt-2 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
@@ -82,7 +82,7 @@ export function SpecializedBento() {
             </h2>
             <p className="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 dark:text-neutral-400 font-sans">
               Engineered to address{" "}
-              <span className="text-amber-700 dark:text-amber-400 font-semibold">
+              <span className="text-indigo-700 dark:text-indigo-400 font-semibold">
                 mission-critical enterprise pain points
               </span>{" "}
               with validated blueprints and reproducible labs.
@@ -104,20 +104,20 @@ export function SpecializedBento() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Explore ${item.title} specialized stack blueprint`}
-                  className="group block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
+                  className="group block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer"
                 >
                   <TiltCard className="h-full rounded-2xl">
-                    <Card className="flex h-full flex-col justify-between border border-neutral-200/80 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 p-6 sm:p-7 rounded-2xl shadow-sm hover:shadow-xl hover:border-amber-500/60 dark:hover:border-amber-400/60 transition-all duration-300 hover:-translate-y-1">
+                    <Card className="flex h-full flex-col justify-between border border-neutral-200/80 bg-white/95 dark:border-white/10 dark:bg-neutral-900/90 p-6 sm:p-7 rounded-2xl shadow-sm hover:shadow-xl hover:border-indigo-500/60 dark:hover:border-indigo-400/60 transition-all duration-300 hover:-translate-y-1">
                       <div>
                         <div className="flex items-center justify-between">
-                          <div className="flex size-11 items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300 transition-transform duration-300 group-hover:scale-110">
+                          <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 transition-transform duration-300 group-hover:scale-110">
                             <Icon className="size-5" />
                           </div>
-                          <span className="text-[10px] font-display font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                          <span className="text-[10px] font-display font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
                             {item.category}
                           </span>
                         </div>
-                        <CardTitle className="mt-4 font-sans text-lg font-bold text-neutral-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                        <CardTitle className="mt-4 font-sans text-lg font-bold text-neutral-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {item.title}
                         </CardTitle>
                         <CardDescription className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans">
@@ -126,7 +126,7 @@ export function SpecializedBento() {
                       </div>
 
                       <div className="mt-6 flex items-center justify-between border-t border-neutral-100 pt-3.5 text-xs dark:border-white/5">
-                        <span className="inline-flex items-center gap-1 font-display text-xs font-semibold text-neutral-700 group-hover:text-amber-600 dark:text-neutral-300 dark:group-hover:text-amber-400 transition-colors">
+                        <span className="inline-flex items-center gap-1 font-display text-xs font-semibold text-neutral-700 group-hover:text-indigo-600 dark:text-neutral-300 dark:group-hover:text-indigo-400 transition-colors">
                           <span>Explore Blueprint</span>
                           <ArrowUpRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </span>

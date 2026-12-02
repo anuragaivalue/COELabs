@@ -378,7 +378,7 @@ function IdamCalculatorContent() {
         {/* Breadcrumb & Header */}
         <div className="mb-6">
           <nav className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3 print:hidden">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Home
             </Link>
             <LuChevronRight className="size-3.5" />
@@ -389,7 +389,7 @@ function IdamCalculatorContent() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 mb-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-500/20 mb-2">
                 <LuKeyRound className="size-3.5" />
                 <span>Identity & Access Management</span>
               </div>
@@ -410,7 +410,7 @@ function IdamCalculatorContent() {
                   onClick={() => setCurrency("USD")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "USD"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -421,7 +421,7 @@ function IdamCalculatorContent() {
                   onClick={() => setCurrency("INR")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "INR"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -438,7 +438,7 @@ function IdamCalculatorContent() {
                     onClick={() => setSelectedScenario(key)}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
                       selectedScenario === key
-                        ? "bg-amber-600 text-white shadow-xs"
+                        ? "bg-indigo-600 text-white shadow-xs"
                         : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                     }`}
                   >
@@ -497,7 +497,7 @@ function IdamCalculatorContent() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <LuPrinter className="size-3.5" />
                 <span>Print / PDF</span>
@@ -510,10 +510,10 @@ function IdamCalculatorContent() {
         <CalculatorNav active="idam" />
 
         {/* Concise Functional Description Block */}
-        <div className="mb-8 p-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
-          <LuInfo className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="mb-8 p-4 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 dark:bg-indigo-500/5 text-xs text-neutral-700 dark:text-neutral-300 flex items-start gap-3">
+          <LuInfo className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <span className="font-bold text-amber-900 dark:text-amber-300">Enterprise Model Architecture:</span>
+            <span className="font-bold text-indigo-900 dark:text-indigo-300">Enterprise Model Architecture:</span>
             <p className="text-neutral-600 dark:text-neutral-400 leading-relaxed">
               This model quantifies the financial return of automating user lifecycles (Joiner-Mover-Leaver), self-service password resets, and compliance audits. Additionally, it models <strong>Non-Human Identity (NHI) Governance</strong> across service accounts, API keys, and machine tokens to prevent credential exposure.
             </p>
@@ -524,13 +524,13 @@ function IdamCalculatorContent() {
         <section className="mb-10" aria-label="Key Performance Indicators">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <LuTrendingUp className="size-5 text-amber-600 dark:text-amber-400" />
+              <LuTrendingUp className="size-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Executive Readout ({model.years}-Year Horizon, {model.scenarioLabel} Scenario)
               </h2>
             </div>
             <div className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-              Active Currency: <span className="text-amber-600 dark:text-orange-400 font-bold">{currency} ({getCurrencySymbol(currency)})</span>
+              Active Currency: <span className="text-indigo-600 dark:text-sky-400 font-bold">{currency} ({getCurrencySymbol(currency)})</span>
             </div>
           </div>
 
@@ -539,11 +539,11 @@ function IdamCalculatorContent() {
             <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/80 p-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Projected ROI</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-500/20">
                   {model.roiBadge}
                 </span>
               </div>
-              <div className="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="mt-2 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
                 {formatPercent(model.roi)}
               </div>
               <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400">
@@ -605,7 +605,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">1</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">1</span>
                   Organization Scale & Request Workload
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -623,7 +623,7 @@ function IdamCalculatorContent() {
                     min="1"
                     value={inputs.employees}
                     onChange={(e) => handleInputChange("employees", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Identities governed under IDAM scope.</p>
                 </div>
@@ -637,7 +637,7 @@ function IdamCalculatorContent() {
                     min="1"
                     value={inputs.apps}
                     onChange={(e) => handleInputChange("apps", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">SaaS, cloud, and legacy on-premises apps.</p>
                 </div>
@@ -652,7 +652,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.reqPerUserMonth}
                     onChange={(e) => handleInputChange("reqPerUserMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Joiner, mover, leaver, and role change requests.</p>
                 </div>
@@ -666,7 +666,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.opsHourly}
                     onChange={(e) => handleInputChange("opsHourly", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Loaded hourly rate for helpdesk/IT ops.</p>
                 </div>
@@ -680,7 +680,7 @@ function IdamCalculatorContent() {
                     min="1"
                     value={inputs.minsPerRequestCurrent}
                     onChange={(e) => handleInputChange("minsPerRequestCurrent", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Approval, ticket review, and manual provisioning.</p>
                 </div>
@@ -694,7 +694,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.minsPerRequestNew}
                     onChange={(e) => handleInputChange("minsPerRequestNew", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Target workflow automation latency with IDAM.</p>
                 </div>
@@ -702,15 +702,15 @@ function IdamCalculatorContent() {
             </div>
 
             {/* Category 2: Non-Human Identities (NHI) & Machine Secrets (NEW!) */}
-            <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-amber-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-amber-950/20 p-6 shadow-xs">
+            <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white via-neutral-50/80 to-indigo-50/20 dark:from-neutral-900/90 dark:via-neutral-900 dark:to-indigo-950/20 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                    <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-400 text-xs font-bold">2</span>
+                    <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/20 text-indigo-800 dark:text-indigo-400 text-xs font-bold">2</span>
                     Non-Human Identities (NHI) & Machine Secrets
                   </h3>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-400 border border-amber-500/20">
-                    <LuBot className="size-3 text-amber-600 dark:text-amber-400" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:text-indigo-400 border border-indigo-500/20">
+                    <LuBot className="size-3 text-indigo-600 dark:text-indigo-400" />
                     NHI Protection
                   </span>
                 </div>
@@ -729,7 +729,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.nhiServiceAccounts}
                     onChange={(e) => handleInputChange("nhiServiceAccounts", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Active machine service identities.</p>
                 </div>
@@ -743,7 +743,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.nhiApiKeys}
                     onChange={(e) => handleInputChange("nhiApiKeys", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Machine access keys across repositories and clouds.</p>
                 </div>
@@ -757,7 +757,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.nhiRiskLossAnnual}
                     onChange={(e) => handleInputChange("nhiRiskLossAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Financial exposure from leaked machine credentials.</p>
                 </div>
@@ -772,21 +772,21 @@ function IdamCalculatorContent() {
                     max="100"
                     value={inputs.nhiGovernanceReductionPct}
                     onChange={(e) => handleInputChange("nhiGovernanceReductionPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-white dark:bg-neutral-800/70 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Attack surface eliminated through automated NHI discovery.</p>
                 </div>
               </div>
 
               {/* Live NHI Benefit Callout */}
-              <div className="mt-4 p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="mt-4 p-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
-                  <LuSparkles className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <LuSparkles className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>
                     Governing <strong>{(inputs.nhiServiceAccounts + inputs.nhiApiKeys).toLocaleString()}</strong> machine secrets eliminates static token leaks.
                   </span>
                 </div>
-                <div className="font-mono font-bold text-amber-700 dark:text-amber-300 shrink-0">
+                <div className="font-mono font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
                   + {formatMoney(model.nhiBenefitAnnual)}/yr in avoided breach risk
                 </div>
               </div>
@@ -796,7 +796,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">3</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">3</span>
                   Password Helpdesk & Compliance Audit Costs
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -814,7 +814,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.pwdResetsMonth}
                     onChange={(e) => handleInputChange("pwdResetsMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Helpdesk tickets for account unlocks & resets.</p>
                 </div>
@@ -828,7 +828,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.pwdResetCost}
                     onChange={(e) => handleInputChange("pwdResetCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Industry average ranges from $18 to $30.</p>
                 </div>
@@ -842,7 +842,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.auditHoursMonth}
                     onChange={(e) => handleInputChange("auditHoursMonth", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Staff time pulling access certification reports.</p>
                 </div>
@@ -856,7 +856,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.auditHourly}
                     onChange={(e) => handleInputChange("auditHourly", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Loaded rate for compliance specialists.</p>
                 </div>
@@ -867,7 +867,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">4</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">4</span>
                   IDAM Solution Investment
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -885,7 +885,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.licenseAnnual}
                     onChange={(e) => handleInputChange("licenseAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Recurring IGA / AM platform fee.</p>
                 </div>
@@ -899,7 +899,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.implOneTime}
                     onChange={(e) => handleInputChange("implOneTime", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Architecture, connectors, policy deployment.</p>
                 </div>
@@ -913,7 +913,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.trainingOneTime}
                     onChange={(e) => handleInputChange("trainingOneTime", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Administrator and helpdesk certification.</p>
                 </div>
@@ -927,7 +927,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.supportAnnual}
                     onChange={(e) => handleInputChange("supportAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Connector updates and SLA coverage.</p>
                 </div>
@@ -942,7 +942,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.adminFTE}
                     onChange={(e) => handleInputChange("adminFTE", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Dedicated IDAM administrators.</p>
                 </div>
@@ -956,7 +956,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.fteCost}
                     onChange={(e) => handleInputChange("fteCost", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Fully loaded annual compensation.</p>
                 </div>
@@ -967,7 +967,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">5</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">5</span>
                   Business Impact Drivers
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -986,7 +986,7 @@ function IdamCalculatorContent() {
                     max="100"
                     value={inputs.pwdReductionPct}
                     onChange={(e) => handleInputChange("pwdReductionPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Target reduction via self-service portal (SSPR).</p>
                 </div>
@@ -1001,7 +1001,7 @@ function IdamCalculatorContent() {
                     max="100"
                     value={inputs.auditReductionPct}
                     onChange={(e) => handleInputChange("auditReductionPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Automated access certification campaigns.</p>
                 </div>
@@ -1015,7 +1015,7 @@ function IdamCalculatorContent() {
                     min="0"
                     value={inputs.riskLossAnnual}
                     onChange={(e) => handleInputChange("riskLossAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Baseline exposure from unauthorized access & orphan accounts.</p>
                 </div>
@@ -1030,7 +1030,7 @@ function IdamCalculatorContent() {
                     max="100"
                     value={inputs.riskReductionPct}
                     onChange={(e) => handleInputChange("riskReductionPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Risk avoided through automated deprovisioning.</p>
                 </div>
@@ -1044,7 +1044,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuTrendingUp className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuTrendingUp className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Cumulative Net Value ({currency})</span>
                 </h3>
                 <span className="text-xs text-neutral-500 dark:text-neutral-400 font-medium">
@@ -1061,8 +1061,8 @@ function IdamCalculatorContent() {
                   <svg className="w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 500 130">
                     <defs>
                       <linearGradient id="idamGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#d97706" stopOpacity="0.25" />
-                        <stop offset="100%" stopColor="#d97706" stopOpacity="0.0" />
+                        <stop offset="0%" stopColor="#0b63d6" stopOpacity="0.25" />
+                        <stop offset="100%" stopColor="#0b63d6" stopOpacity="0.0" />
                       </linearGradient>
                     </defs>
 
@@ -1091,10 +1091,10 @@ function IdamCalculatorContent() {
 
                       return (
                         <>
-                          <path d={pathD} fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" />
+                          <path d={pathD} fill="none" stroke="#0b63d6" strokeWidth="2.5" strokeLinecap="round" />
                           {points.map((p, idx) => (
                             <g key={idx}>
-                              <circle cx={p.x} cy={p.y} r="4" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+                              <circle cx={p.x} cy={p.y} r="4" fill="#0b63d6" stroke="#ffffff" strokeWidth="2" />
                               <text
                                 x={p.x}
                                 y={p.y - 8}
@@ -1123,7 +1123,7 @@ function IdamCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuChartBar className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuChartBar className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Annualized Cost Avoidance ({currency})</span>
                 </h3>
               </div>
@@ -1151,7 +1151,7 @@ function IdamCalculatorContent() {
                   {/* With IDAM Bar */}
                   <div className="flex flex-col items-center gap-1 h-full justify-end w-20">
                     <div
-                      className="w-full bg-amber-500/80 hover:bg-amber-500 rounded-t-sm transition-all relative group"
+                      className="w-full bg-indigo-500/80 hover:bg-indigo-500 rounded-t-sm transition-all relative group"
                       style={{ height: `${Math.max(15, (model.solutionOpexAnnual / maxCostAvoided) * 100)}%` }}
                     >
                       <div className="absolute -top-7 left-1/2 -translate-x-1/2 hidden group-hover:block bg-neutral-900 text-white text-[10px] px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap z-10">
@@ -1170,7 +1170,7 @@ function IdamCalculatorContent() {
                     <span className="text-[11px] text-neutral-600 dark:text-neutral-400">Pre-Solution Loss</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="size-2.5 rounded-xs bg-amber-500" />
+                    <span className="size-2.5 rounded-xs bg-indigo-500" />
                     <span className="text-[11px] text-neutral-600 dark:text-neutral-400">IDAM Annual OpEx</span>
                   </div>
                 </div>
@@ -1180,13 +1180,13 @@ function IdamCalculatorContent() {
             {/* Dynamic Executive Insights */}
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-3 flex items-center gap-1.5">
-                <LuLightbulb className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <LuLightbulb className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 Strategic Insights & Value Drivers
               </h3>
               <ul className="space-y-2 text-xs text-neutral-600 dark:text-neutral-300">
                 {model.insights.map((insight, idx) => (
                   <li key={idx} className="flex items-start gap-2">
-                    <span className="text-amber-600 dark:text-amber-400 font-bold shrink-0 mt-0.5">▪</span>
+                    <span className="text-indigo-600 dark:text-indigo-400 font-bold shrink-0 mt-0.5">▪</span>
                     <span className="leading-relaxed">{insight}</span>
                   </li>
                 ))}
@@ -1253,7 +1253,7 @@ function IdamCalculatorContent() {
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(model.oneTime)}</td>
                   <td className="py-3 px-4 text-right font-mono text-neutral-500">-{formatMoney(model.oneTime)}</td>
                 </tr>
-                <tr className="border-t border-neutral-200 dark:border-white/10 bg-amber-500/5 dark:bg-amber-500/10 font-bold text-amber-900 dark:text-amber-300">
+                <tr className="border-t border-neutral-200 dark:border-white/10 bg-indigo-500/5 dark:bg-indigo-500/10 font-bold text-indigo-900 dark:text-indigo-300">
                   <td className="py-3 px-4">Net Economic Benefit / ROI</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(model.baselineAnnual)}</td>
                   <td className="py-3 px-4 text-right font-mono">{formatMoney(model.solutionOpexAnnual)}</td>

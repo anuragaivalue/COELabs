@@ -207,11 +207,11 @@ function ResilienceCalculatorContent() {
         {/* Breadcrumb */}
         <div className="mb-6">
           <nav className="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3 print:hidden">
-            <Link href="/" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+            <Link href="/" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Home
             </Link>
             <LuChevronRight className="size-3.5" />
-            <Link href="/calculator" className="hover:text-amber-600 dark:hover:text-amber-400 transition-colors">
+            <Link href="/calculator" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
               Calculators Hub
             </Link>
             <LuChevronRight className="size-3.5" />
@@ -220,7 +220,7 @@ function ResilienceCalculatorContent() {
 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-neutral-200 dark:border-white/10 pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20 mb-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-500/20 mb-2">
                 <LuServer className="size-3.5" />
                 <span>Business Continuity & Immutable Storage</span>
               </div>
@@ -240,7 +240,7 @@ function ResilienceCalculatorContent() {
                   onClick={() => setCurrency("USD")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "USD"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -251,7 +251,7 @@ function ResilienceCalculatorContent() {
                   onClick={() => setCurrency("INR")}
                   className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     currency === "INR"
-                      ? "bg-amber-600 text-white shadow-xs"
+                      ? "bg-indigo-600 text-white shadow-xs"
                       : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
                   }`}
                 >
@@ -283,7 +283,7 @@ function ResilienceCalculatorContent() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition-colors cursor-pointer"
               >
                 <LuPrinter className="size-3.5" />
                 <span>Print / PDF</span>
@@ -299,13 +299,13 @@ function ResilienceCalculatorContent() {
         <section className="mb-10" aria-label="Key Performance Indicators">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <LuTrendingUp className="size-5 text-amber-600 dark:text-amber-400" />
+              <LuTrendingUp className="size-5 text-indigo-600 dark:text-indigo-400" />
               <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
                 Resilience ROI & Downtime Avoidance Projections
               </h2>
             </div>
             <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-              Active Currency: <strong className="text-amber-600 dark:text-orange-400">{currency} ({getCurrencySymbol(currency)})</strong>
+              Active Currency: <strong className="text-indigo-600 dark:text-sky-400">{currency} ({getCurrencySymbol(currency)})</strong>
             </span>
           </div>
 
@@ -313,7 +313,7 @@ function ResilienceCalculatorContent() {
             {/* 3-Year Net ROI */}
             <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/80 p-4 shadow-xs">
               <div className="text-xs font-medium text-neutral-500 dark:text-neutral-400">3-Year Net ROI</div>
-              <div className="mt-1 text-2xl font-extrabold text-amber-600 dark:text-amber-400">
+              <div className="mt-1 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
                 {formatPercent(results.roi3y)}
               </div>
               <div className="mt-0.5 text-[10px] text-neutral-500 dark:text-neutral-400">
@@ -364,7 +364,7 @@ function ResilienceCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">1</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">1</span>
                   Enterprise Scale & Downtime Impact
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -382,7 +382,7 @@ function ResilienceCalculatorContent() {
                     min="1000000"
                     value={inputs.annualRevenue}
                     onChange={(e) => handleInputChange("annualRevenue", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Total top-line corporate turnover.</p>
                 </div>
@@ -396,7 +396,7 @@ function ResilienceCalculatorContent() {
                     min="1"
                     value={inputs.employeeCount}
                     onChange={(e) => handleInputChange("employeeCount", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Staff disrupted during ransomware paralysis.</p>
                 </div>
@@ -410,7 +410,7 @@ function ResilienceCalculatorContent() {
                     min="1"
                     value={inputs.blendedHourlySalary}
                     onChange={(e) => handleInputChange("blendedHourlySalary", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Loaded hourly cost per corporate employee.</p>
                 </div>
@@ -425,7 +425,7 @@ function ResilienceCalculatorContent() {
                     max="100"
                     value={inputs.outageLikelihoodPct}
                     onChange={(e) => handleInputChange("outageLikelihoodPct", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Actuarial probability of major incident per year.</p>
                 </div>
@@ -436,7 +436,7 @@ function ResilienceCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">2</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">2</span>
                   Recovery Time Objectives (RTO Comparison)
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -454,7 +454,7 @@ function ResilienceCalculatorContent() {
                     min="1"
                     value={inputs.baselineRtoHours}
                     onChange={(e) => handleInputChange("baselineRtoHours", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Traditional backup restore time (e.g., 72 hours / 3 days).</p>
                 </div>
@@ -468,16 +468,16 @@ function ResilienceCalculatorContent() {
                     min="1"
                     value={inputs.targetRtoHours}
                     onChange={(e) => handleInputChange("targetRtoHours", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Automated immutable snapshot instant mounting.</p>
                 </div>
               </div>
 
               {/* Dynamic Live Callout */}
-              <div className="mt-4 p-3 rounded-xl border border-amber-500/20 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <div className="mt-4 p-3 rounded-xl border border-indigo-500/20 bg-indigo-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-neutral-700 dark:text-neutral-300">
-                  <LuClock className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <LuClock className="size-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>
                     Compressing downtime by <strong>{results.rtoHoursSaved} hours</strong> avoids <strong>{formatMoney(results.downtimeLossAvoidedPerIncident)}</strong> in direct operational disruption per outage.
                   </span>
@@ -489,7 +489,7 @@ function ResilienceCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-6 shadow-xs">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3 mb-5">
                 <h3 className="text-base font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-6 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-bold">3</span>
+                  <span className="flex size-6 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-bold">3</span>
                   Resilience & Immutable Storage Investment
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
@@ -507,7 +507,7 @@ function ResilienceCalculatorContent() {
                     min="0"
                     value={inputs.resilienceInvestmentAnnual}
                     onChange={(e) => handleInputChange("resilienceInvestmentAnnual", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Object lock, immutable storage & replication fees.</p>
                 </div>
@@ -521,7 +521,7 @@ function ResilienceCalculatorContent() {
                     min="0"
                     value={inputs.implOneTime}
                     onChange={(e) => handleInputChange("implOneTime", e.target.value)}
-                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                    className="w-full rounded-lg border border-neutral-300 dark:border-white/15 bg-neutral-50/50 dark:bg-neutral-800/50 px-3 py-2 text-sm text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
                   />
                   <p className="mt-1 text-[11px] text-neutral-400">Air-gapped vault setup, DR testing, team training.</p>
                 </div>
@@ -535,7 +535,7 @@ function ResilienceCalculatorContent() {
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-1.5">
-                  <LuTrendingUp className="size-4 text-amber-600 dark:text-amber-400" />
+                  <LuTrendingUp className="size-4 text-indigo-600 dark:text-indigo-400" />
                   <span>Cumulative Net Value ({currency})</span>
                 </h3>
                 <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
@@ -571,10 +571,10 @@ function ResilienceCalculatorContent() {
 
                       return (
                         <>
-                          <path d={pathD} fill="none" stroke="#d97706" strokeWidth="2.5" strokeLinecap="round" />
+                          <path d={pathD} fill="none" stroke="#0b63d6" strokeWidth="2.5" strokeLinecap="round" />
                           {points.map((p, idx) => (
                             <g key={idx}>
-                              <circle cx={p.x} cy={p.y} r="4" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
+                              <circle cx={p.x} cy={p.y} r="4" fill="#0b63d6" stroke="#ffffff" strokeWidth="2" />
                               <text
                                 x={p.x}
                                 y={p.y - 8}
@@ -602,7 +602,7 @@ function ResilienceCalculatorContent() {
             {/* Strategic Value Card & Aligned OEMs */}
             <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900/90 p-5 shadow-xs">
               <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2 flex items-center gap-1.5">
-                <LuSparkles className="size-3.5 text-amber-600 dark:text-amber-400" />
+                <LuSparkles className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 Aligned CoE Lab Partner OEMs
               </h3>
               <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -610,10 +610,10 @@ function ResilienceCalculatorContent() {
                   <Link
                     key={oem}
                     href={`/portal/marketplace?oem=${encodeURIComponent(oem)}#solutions-stack`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:border-amber-500/50 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-neutral-800 text-xs font-bold text-neutral-800 dark:text-neutral-200 hover:border-indigo-500/50 transition-colors"
                   >
                     <span>{oem}</span>
-                    <LuChevronRight className="size-3 text-amber-600" />
+                    <LuChevronRight className="size-3 text-indigo-600" />
                   </Link>
                 ))}
               </div>
@@ -670,7 +670,7 @@ function ResilienceCalculatorContent() {
                   <td className="py-3 px-4 text-right font-mono text-neutral-500">-{formatMoney(inputs.implOneTime)}</td>
                   <td className="py-3 px-4 text-right font-mono text-neutral-500">-{formatMoney(inputs.implOneTime)}</td>
                 </tr>
-                <tr className="border-t border-neutral-200 dark:border-white/10 bg-amber-500/5 dark:bg-amber-500/10 font-bold text-amber-900 dark:text-amber-300">
+                <tr className="border-t border-neutral-200 dark:border-white/10 bg-indigo-500/5 dark:bg-indigo-500/10 font-bold text-indigo-900 dark:text-indigo-300">
                   <td className="py-3 px-4">Net Economic Value / ROI</td>
                   <td className="py-3 px-4 text-right font-mono">+{formatMoney(results.annualBenefits)}</td>
                   <td className="py-3 px-4 text-right font-mono text-emerald-600 dark:text-emerald-400">+{formatMoney(results.net3y)} ({formatPercent(results.roi3y)})</td>

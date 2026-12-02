@@ -43,12 +43,12 @@ function CodeBlockViewer({ codeObj, blockId, copiedId, onCopy }) {
     <div className="my-4 overflow-hidden rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-neutral-900 text-neutral-100 shadow-md">
       <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-950/80 border-b border-white/10 text-xs">
         <div className="flex items-center gap-2">
-          <span className="flex size-2 rounded-full bg-amber-500" />
+          <span className="flex size-2 rounded-full bg-indigo-500" />
           <span className="font-mono text-xs font-semibold text-neutral-200">
             {codeObj.title || "Snippet"}
           </span>
           {codeObj.language && (
-            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-amber-400">
+            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-indigo-400">
               {codeObj.language}
             </span>
           )}
@@ -72,7 +72,7 @@ function CodeBlockViewer({ codeObj, blockId, copiedId, onCopy }) {
         </button>
       </div>
       <div className="overflow-x-auto p-4 custom-gold-scrollbar">
-        <pre className="font-mono text-xs leading-relaxed whitespace-pre font-normal text-neutral-200 selection:bg-amber-500/30">
+        <pre className="font-mono text-xs leading-relaxed whitespace-pre font-normal text-neutral-200 selection:bg-indigo-500/30">
           <code>{codeObj.code}</code>
         </pre>
       </div>
@@ -87,7 +87,7 @@ function StyledTable({ headers, rows }) {
       <table className="w-full text-left text-xs border-collapse">
         {headers && headers.length > 0 && (
           <thead>
-            <tr className="bg-amber-50/80 dark:bg-amber-500/10 font-bold text-neutral-900 dark:text-white border-b border-neutral-200/90 dark:border-white/10">
+            <tr className="bg-indigo-50/80 dark:bg-indigo-500/10 font-bold text-neutral-900 dark:text-white border-b border-neutral-200/90 dark:border-white/10">
               {headers.map((h, i) => (
                 <th key={i} className="p-3 sm:p-3.5 font-semibold text-neutral-900 dark:text-white">
                   {h}
@@ -125,7 +125,7 @@ function ChecklistViewer({ groups }) {
           className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-neutral-800/60 p-4 shadow-xs"
         >
           <div className="flex items-center gap-2 mb-3 pb-2 border-b border-neutral-100 dark:border-white/5">
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-bold font-mono">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-[10px] font-bold font-mono">
               {gIdx + 1}
             </span>
             <span className="text-xs font-bold font-display text-neutral-900 dark:text-white">
@@ -182,7 +182,7 @@ export default function MigrationGuidePage() {
             <div className="flex items-center gap-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1 hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+                className="inline-flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
               >
                 <LuChevronLeft className="size-3.5" />
                 <span>Home</span>
@@ -200,7 +200,7 @@ export default function MigrationGuidePage() {
             {/* Quick Print Button */}
             <button
               onClick={() => window.print()}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 dark:border-white/10 px-3 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:border-indigo-500 hover:text-indigo-700 dark:hover:text-indigo-400 transition-colors cursor-pointer"
             >
               <LuPrinter className="size-3.5" />
               <span>Print Guide</span>
@@ -220,8 +220,8 @@ export default function MigrationGuidePage() {
                   href={`/migration/${item.slug}`}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
                     isActive
-                      ? "bg-amber-600 text-white shadow-md"
-                      : "bg-white/80 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-amber-500/50 hover:text-amber-800 dark:hover:text-amber-300"
+                      ? "bg-indigo-600 text-white shadow-md"
+                      : "bg-white/80 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-indigo-500/50 hover:text-indigo-800 dark:hover:text-indigo-300"
                   }`}
                 >
                   <LuFileText className="size-3" />
@@ -233,11 +233,11 @@ export default function MigrationGuidePage() {
 
           {/* Guide Header Banner */}
           <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-10 shadow-xl backdrop-blur-xl mb-10">
-            <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-amber-500/10 dark:bg-amber-500/15 blur-3xl pointer-events-none" />
+            <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full bg-indigo-500/10 dark:bg-indigo-500/15 blur-3xl pointer-events-none" />
 
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300 mb-4">
-                <LuShieldCheck className="size-3.5 text-amber-600 dark:text-amber-400" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/30 bg-indigo-50/80 dark:bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold text-indigo-800 dark:text-indigo-300 mb-4">
+                <LuShieldCheck className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>{guide.badge || "Migration Accelerator"}</span>
               </div>
 
@@ -258,7 +258,7 @@ export default function MigrationGuidePage() {
                   <LuCircleCheck className="size-3" />
                   Status: Vetted & Approved
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 px-2.5 py-1 font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-md bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 px-2.5 py-1 font-semibold">
                   COE Reference Architecture
                 </span>
               </div>
@@ -277,7 +277,7 @@ export default function MigrationGuidePage() {
             <div className="mb-10 rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/90 dark:bg-neutral-900/90 p-6 sm:p-8 shadow-md backdrop-blur-xl space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-neutral-200/80 dark:border-white/10">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 rounded-xl bg-amber-500/10 items-center justify-center text-amber-700 dark:text-amber-400">
+                  <div className="flex size-8 rounded-xl bg-indigo-500/10 items-center justify-center text-indigo-700 dark:text-indigo-400">
                     <LuBookmark className="size-4" />
                   </div>
                   <div>
@@ -308,7 +308,7 @@ export default function MigrationGuidePage() {
                 {guide.documentControl && (
                   <div className="space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-                      <LuTable className="size-3.5 text-amber-600 dark:text-amber-400" />
+                      <LuTable className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>Document Control</span>
                     </span>
                     <StyledTable
@@ -321,7 +321,7 @@ export default function MigrationGuidePage() {
                 {guide.revisionHistory && (
                   <div className="space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5">
-                      <LuTable className="size-3.5 text-amber-600 dark:text-amber-400" />
+                      <LuTable className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>Revision History</span>
                     </span>
                     <StyledTable
@@ -336,19 +336,19 @@ export default function MigrationGuidePage() {
               {guide.tableOfContents && (
                 <div className="pt-4 border-t border-neutral-100 dark:border-white/5">
                   <span className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 flex items-center gap-1.5 mb-3">
-                    <LuListChecks className="size-3.5 text-amber-600 dark:text-amber-400" />
+                    <LuListChecks className="size-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Master Blueprint Directory</span>
                   </span>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {guide.tableOfContents.coreGuide && (
                       <div className="rounded-xl border border-neutral-100 dark:border-white/5 bg-neutral-50/60 dark:bg-neutral-800/30 p-4">
-                        <span className="text-xs font-bold text-amber-800 dark:text-amber-300 font-display block mb-2">
+                        <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300 font-display block mb-2">
                           Core Implementation Guide
                         </span>
                         <ul className="space-y-1.5">
                           {guide.tableOfContents.coreGuide.map((item, i) => (
                             <li key={i} className="text-xs text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
-                              <span className="size-1 rounded-full bg-amber-500 shrink-0" />
+                              <span className="size-1 rounded-full bg-indigo-500 shrink-0" />
                               <span>{item}</span>
                             </li>
                           ))}
@@ -357,13 +357,13 @@ export default function MigrationGuidePage() {
                     )}
                     {guide.tableOfContents.appendices && (
                       <div className="rounded-xl border border-neutral-100 dark:border-white/5 bg-neutral-50/60 dark:bg-neutral-800/30 p-4">
-                        <span className="text-xs font-bold text-amber-800 dark:text-amber-300 font-display block mb-2">
+                        <span className="text-xs font-bold text-indigo-800 dark:text-indigo-300 font-display block mb-2">
                           Appendices & Validation Checklists
                         </span>
                         <ul className="space-y-1.5">
                           {guide.tableOfContents.appendices.map((item, i) => (
                             <li key={i} className="text-xs text-neutral-700 dark:text-neutral-300 flex items-center gap-1.5">
-                              <span className="size-1 rounded-full bg-amber-500 shrink-0" />
+                              <span className="size-1 rounded-full bg-indigo-500 shrink-0" />
                               <span>{item}</span>
                             </li>
                           ))}
@@ -389,14 +389,14 @@ export default function MigrationGuidePage() {
                   {/* Part Header Badge */}
                   {sec.part && (
                     <div className="mb-3">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 border border-amber-500/20">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300 border border-indigo-500/20">
                         {sec.part}
                       </span>
                     </div>
                   )}
 
                   <div className="flex items-center gap-3 mb-4 pb-3 border-b border-neutral-100 dark:border-white/10">
-                    <span className="flex items-center justify-center size-7 rounded-lg bg-amber-500/10 text-amber-800 dark:text-amber-300 font-bold text-xs font-mono">
+                    <span className="flex items-center justify-center size-7 rounded-lg bg-indigo-500/10 text-indigo-800 dark:text-indigo-300 font-bold text-xs font-mono">
                       {idx + 1}
                     </span>
                     <h2 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white font-display">
@@ -419,7 +419,7 @@ export default function MigrationGuidePage() {
                           className="rounded-2xl border border-neutral-100 dark:border-white/5 bg-neutral-50/50 dark:bg-neutral-800/40 p-4 sm:p-5"
                         >
                           <h3 className="text-sm font-bold text-neutral-900 dark:text-white font-display mb-3 flex items-center gap-2">
-                            <span className="size-1.5 rounded-full bg-amber-500" />
+                            <span className="size-1.5 rounded-full bg-indigo-500" />
                             <span>{sub.title}</span>
                           </h3>
 
@@ -443,7 +443,7 @@ export default function MigrationGuidePage() {
                             <ul className="space-y-2 my-3 pl-1">
                               {sub.bullets.map((b, bIdx) => (
                                 <li key={bIdx} className="flex items-start gap-2 text-xs sm:text-sm text-neutral-700 dark:text-neutral-300">
-                                  <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 mt-0.5">
+                                  <span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 mt-0.5">
                                     <LuCircleCheck className="size-3" />
                                   </span>
                                   <span className="leading-snug">{b}</span>
@@ -457,7 +457,7 @@ export default function MigrationGuidePage() {
                             <div className="space-y-4 pt-1">
                               <div className="my-5 rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white/80 dark:bg-neutral-900/80 p-5 sm:p-7 shadow-xs">
                                 <div className="text-center mb-5">
-                                  <span className="font-display text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-orange-400">
+                                  <span className="font-display text-[11px] font-bold uppercase tracking-widest text-indigo-700 dark:text-sky-400">
                                     Stakeholder Hierarchy Diagram
                                   </span>
                                 </div>
@@ -465,8 +465,8 @@ export default function MigrationGuidePage() {
                                 <div className="flex flex-col items-center max-w-sm sm:max-w-md mx-auto">
                                   {sub.stakeholderNodes.map((node, nIdx) => (
                                     <React.Fragment key={node.step || nIdx}>
-                                      <div className="w-full flex items-center gap-3.5 rounded-xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-neutral-800/90 px-4 py-3 shadow-2xs hover:border-amber-500/50 dark:hover:border-orange-500/50 transition-all duration-200">
-                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 dark:bg-orange-500/15 text-amber-800 dark:text-orange-300 font-mono text-xs font-bold border border-amber-500/20 dark:border-orange-500/30">
+                                      <div className="w-full flex items-center gap-3.5 rounded-xl border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-neutral-800/90 px-4 py-3 shadow-2xs hover:border-indigo-500/50 dark:hover:border-sky-500/50 transition-all duration-200">
+                                        <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/10 dark:bg-sky-500/15 text-indigo-800 dark:text-sky-300 font-mono text-xs font-bold border border-indigo-500/20 dark:border-sky-500/30">
                                           {node.step}
                                         </span>
                                         <div className="flex-1 min-w-0">
@@ -487,7 +487,7 @@ export default function MigrationGuidePage() {
                                         <div className="flex flex-col items-center my-1 select-none">
                                           <div className="w-0.5 h-3 bg-neutral-300 dark:bg-neutral-700" />
                                           <svg
-                                            className="size-3.5 text-amber-600 dark:text-orange-400 -mt-0.5"
+                                            className="size-3.5 text-indigo-600 dark:text-sky-400 -mt-0.5"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
@@ -555,7 +555,7 @@ export default function MigrationGuidePage() {
 
                   {/* Footer Note */}
                   {sec.footerNote && (
-                    <div className="mt-4 rounded-xl border border-amber-500/20 bg-amber-50/50 dark:bg-amber-500/5 px-4 py-3 text-xs text-amber-800 dark:text-amber-300 font-mono">
+                    <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-50/50 dark:bg-indigo-500/5 px-4 py-3 text-xs text-indigo-800 dark:text-indigo-300 font-mono">
                       {sec.footerNote}
                     </div>
                   )}
@@ -569,7 +569,7 @@ export default function MigrationGuidePage() {
                 if (block.type === "heading") {
                   return (
                     <div key={bIdx} className="pt-4 first:pt-0">
-                      <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white font-display border-l-2 border-amber-500 pl-3">
+                      <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-white font-display border-l-2 border-indigo-500 pl-3">
                         {block.text}
                       </h3>
                     </div>
@@ -600,7 +600,7 @@ export default function MigrationGuidePage() {
           )}
 
           {/* Action Footer */}
-          <div className="mt-12 rounded-3xl border border-amber-500/20 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/80 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 p-8 text-center shadow-lg">
+          <div className="mt-12 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/80 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 p-8 text-center shadow-lg">
             <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white font-display">
               Ready to execute this migration blueprint?
             </h3>
@@ -610,14 +610,14 @@ export default function MigrationGuidePage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/request-access"
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow hover:bg-amber-700 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow hover:bg-indigo-700 transition-all"
               >
                 <span>Request Access — Migration Lab</span>
                 <LuArrowRight className="size-4" />
               </Link>
               <Link
                 href="/calculator/pam"
-                className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 dark:border-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-amber-500 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl border border-neutral-300 dark:border-white/10 px-5 py-2.5 text-xs sm:text-sm font-semibold text-neutral-700 dark:text-neutral-300 hover:border-indigo-500 transition-all"
               >
                 <span>Calculate PAM ROI</span>
               </Link>

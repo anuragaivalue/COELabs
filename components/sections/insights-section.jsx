@@ -10,7 +10,7 @@ export function InsightsSection() {
         <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-700 shadow-sm dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300">
-              <Newspaper className="size-3 text-amber-600 dark:text-orange-400" />
+              <Newspaper className="size-3 text-indigo-600 dark:text-sky-400" />
               <span>Cyber Threat Intelligence & Bulletins</span>
             </div>
             <h2 className="mt-3 font-sans text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl dark:text-white">
@@ -23,7 +23,7 @@ export function InsightsSection() {
 
           <a
             href="#contact"
-            className="inline-flex items-center gap-1 font-display text-xs font-semibold text-amber-700 hover:text-amber-800 dark:text-orange-400 dark:hover:text-orange-300"
+            className="inline-flex items-center gap-1 font-display text-xs font-semibold text-indigo-700 hover:text-indigo-800 dark:text-sky-400 dark:hover:text-sky-300"
           >
             Subscribe to Security Updates <ArrowUpRight className="size-3.5" />
           </a>
@@ -37,7 +37,7 @@ export function InsightsSection() {
               style={{ transitionDelay: `${idx * 100}ms` }}
             >
               <Card
-                className="group flex h-full flex-col justify-between overflow-hidden p-0 hover:border-amber-500/40 hover:-translate-y-1.5 transition-all duration-300 shadow-sm hover:shadow-md"
+                className="group flex h-full flex-col justify-between overflow-hidden p-0 hover:border-indigo-500/40 hover:-translate-y-1.5 transition-all duration-300 shadow-sm hover:shadow-md"
               >
                 <div className="relative h-44 w-full overflow-hidden bg-neutral-200 dark:bg-neutral-800">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,7 +64,7 @@ export function InsightsSection() {
                     </span>
                   </div>
 
-                  <CardTitle className="mt-3 text-base leading-snug group-hover:text-amber-600 dark:group-hover:text-orange-400 transition-colors">
+                  <CardTitle className="mt-3 text-base leading-snug group-hover:text-indigo-600 dark:group-hover:text-sky-400 transition-colors">
                     {art.title}
                   </CardTitle>
 
@@ -73,7 +73,7 @@ export function InsightsSection() {
                   </CardDescription>
 
                   <div className="mt-auto pt-4 border-t border-neutral-100 dark:border-white/5">
-                    <span className="inline-flex items-center gap-1 text-xs font-display font-semibold text-neutral-900 group-hover:text-amber-600 dark:text-neutral-200 dark:group-hover:text-orange-400 transition-colors">
+                    <span className="inline-flex items-center gap-1 text-xs font-display font-semibold text-neutral-900 group-hover:text-indigo-600 dark:text-neutral-200 dark:group-hover:text-sky-400 transition-colors">
                       Read Report <ArrowUpRight className="size-3" />
                     </span>
                   </div>
