@@ -7,6 +7,15 @@ import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { PartnerRegistrationForm } from "@/components/partners/partner-registration-form";
 import { partnersData } from "@/data/partners";
 import {
+  ChevronBladeSection,
+  DualGateLaserSection,
+  EditorialMaskSection,
+  FocusGlideSection,
+  RadialApertureSection,
+  SmokyMistSection,
+  ThermalHazeSection
+} from "@/components/ui/section-transitions";
+import {
   TrendingUp,
   ShieldCheck,
   Scale,
@@ -128,6 +137,8 @@ export default function PartnersPage() {
             </div>
           </section>
 
+          {/* Transition: DualGateLaserSection (Sharp) — Sales velocity & revenue acceleration metrics */}
+          <DualGateLaserSection>
           {/* Section 2: Revenue Acceleration Benefits */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -184,7 +195,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </DualGateLaserSection>
 
+          {/* Transition: FocusGlideSection (Soft) — Competitive differentiation summary (alternates after DualGateLaser) */}
+          <FocusGlideSection>
           {/* Section 3: Competitive Differentiation */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -230,7 +244,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </FocusGlideSection>
 
+          {/* Transition: ChevronBladeSection (Sharp) — Capital efficiency & partner differentiators */}
+          <ChevronBladeSection>
           {/* Section 4: Cost & Resource Optimization */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -276,7 +293,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </ChevronBladeSection>
 
+          {/* Transition: ThermalHazeSection (Soft) — Technical enablement & partner readiness (alternates after ChevronBlade) */}
+          <ThermalHazeSection>
           {/* Section 5: Enablement & Capability Building */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -322,7 +342,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </ThermalHazeSection>
 
+          {/* Transition: ChevronBladeSection (Sharp) — Market access & ecosystem territory expansion */}
+          <ChevronBladeSection>
           {/* Section 6: Market Access & Expansion */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -368,7 +391,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </ChevronBladeSection>
 
+          {/* Transition: FocusGlideSection (Soft) — Risk mitigation & customer confidence (alternates after ChevronBlade) */}
+          <FocusGlideSection>
           {/* Section 7: Risk Mitigation & Customer Confidence */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -414,7 +440,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </FocusGlideSection>
 
+          {/* Transition: DualGateLaserSection (Sharp) — Recurring revenue & services attachment metrics */}
+          <DualGateLaserSection>
           {/* Section 8: Recurring Revenue Opportunities */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -460,7 +489,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </DualGateLaserSection>
 
+          {/* Transition: RadialApertureSection (Soft) — Empirical partner success spotlight (alternates after DualGateLaser) */}
+          <RadialApertureSection>
           {/* Section 9: Real Partner Success Scenarios */}
           <section className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto">
@@ -501,7 +533,10 @@ export default function PartnersPage() {
               ))}
             </div>
           </section>
+          </RadialApertureSection>
 
+          {/* Transition: EditorialMaskSection (Sharp) — Next steps onboarding checklist */}
+          <EditorialMaskSection>
           {/* Section 10: Next Steps for Interested Partners */}
           <section className="mt-20 sm:mt-28 mb-12">
             <div className="rounded-3xl border border-neutral-200/90 bg-white/95 p-8 sm:p-12 md:p-16 text-center shadow-lg backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/90">
@@ -551,7 +586,10 @@ export default function PartnersPage() {
               </div>
             </div>
           </section>
+          </EditorialMaskSection>
 
+          {/* Transition: SmokyMistSection (Soft) — Partner registration onboarding form (alternates after EditorialMask) */}
+          <SmokyMistSection>
           {/* Section 11: Enterprise Partner Registration System */}
           <section id="partner-registration" className="mt-16 sm:mt-24 mb-16 scroll-mt-24">
             <div className="text-center max-w-2xl mx-auto mb-8">
@@ -569,6 +607,7 @@ export default function PartnersPage() {
 
             <PartnerRegistrationForm />
           </section>
+          </SmokyMistSection>
 
         </div>
       </main>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { CalculatorNav } from "@/components/calculators/calculator-nav";
+import { FocusGlideSection } from "@/components/ui/section-transitions";
 import {
   LuCalculator,
   LuShieldCheck,
@@ -214,10 +215,11 @@ export default function CalculatorHubPage() {
         {/* Global Mini Nav Switcher */}
         <CalculatorNav active="hub" />
 
-        {/* Catalog Categories */}
+        {/* Catalog Categories — Transition: FocusGlideSection (Soft) for ROI Calculators & executive summaries */}
         <div className="space-y-12">
           {CALCULATOR_CATEGORIES.map((cat, catIdx) => (
-            <section key={catIdx} className="space-y-4">
+            <FocusGlideSection key={catIdx}>
+            <section className="space-y-4">
               <div className="border-b border-neutral-200 dark:border-white/10 pb-3">
                 <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white flex items-center gap-2">
                   <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-black">
@@ -300,6 +302,7 @@ export default function CalculatorHubPage() {
                 })}
               </div>
             </section>
+            </FocusGlideSection>
           ))}
         </div>
       </main>

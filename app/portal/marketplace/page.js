@@ -10,6 +10,11 @@ import { Card } from "@/components/ui/card";
 import { AnimatedCounter } from "@/components/ui/counter";
 import { OemPartnersSection } from "@/components/marketplace/oem-partners-section";
 import {
+  DualGateLaserSection,
+  FocusGlideSection,
+  SmokyMistSection
+} from "@/components/ui/section-transitions";
+import {
   LayoutGrid,
   Building2,
   Layers,
@@ -438,10 +443,10 @@ function MarketplaceContent() {
               normalizeMarketplaceText(head).includes(qNorm)))
         );
       })
-      .map((item) => {
+      .map((item, idx) => {
         const id = item.idKey || item.oem;
         return {
-          key: `oem-${id}`,
+          key: `oem-${id}-${item.oem || ""}-${idx}`,
           title: item.head || item.oem,
           oem: item.oem,
           logoUrl: item.logoUrl,
@@ -451,10 +456,10 @@ function MarketplaceContent() {
         };
       });
 
-    const matchedStacks = filteredItems.map((item) => {
+    const matchedStacks = filteredItems.map((item, idx) => {
       const id = item.idKey || item.oem;
       return {
-        key: `stack-${id}`,
+        key: `stack-${id}-${item.oem || ""}-${idx}`,
         title: item.head || item.oem,
         oem: item.oem,
         logoUrl: item.logoUrl,
@@ -714,8 +719,9 @@ function MarketplaceContent() {
               )}
             </div>
 
-            {/* Quick Stats Bar with Count-Up */}
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {/* Transition: DualGateLaserSection (Sharp) — Quick Stats KPI counters */}
+            <DualGateLaserSection className="mt-8">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div className="rounded-2xl border border-slate-200/80 bg-white/85 p-3.5 text-center shadow-xs backdrop-blur-sm dark:border-indigo-400/15 dark:bg-[#0b1430]/75">
                 <AnimatedCounter
                   key={`stacks-${marketplaceStats.solutionStacksCount}`}
@@ -743,8 +749,11 @@ function MarketplaceContent() {
                 <div className="text-[11px] text-slate-500 dark:text-slate-400 font-sans">Compliance Frameworks</div>
               </div>
             </div>
+            </DualGateLaserSection>
           </section>
 
+          {/* Transition: FocusGlideSection (Soft) — Marketplace catalog switcher (alternates cleanly after DualGateLaser stats) */}
+          <FocusGlideSection>
           {/* Marketplace Catalog Toggle Bar: All Products (Main Primary Toggle) | OEM Partners | Solution Stacks */}
           <div
             id="marketplace-catalog"
@@ -1265,9 +1274,12 @@ function MarketplaceContent() {
               </div>
             )}
           </motion.section>
+          </FocusGlideSection>
 
+          {/* Transition: SmokyMistSection (Soft) — Custom RFP consultation & request-access CTA */}
+          <SmokyMistSection className="mt-16">
           {/* Bottom Consultation Banner (iValue Brand Gradient + Grid) */}
-          <div className="relative overflow-hidden mt-16 rounded-2xl border border-indigo-500/25 bg-brand-gradient p-8 text-white shadow-xl shadow-indigo-900/20">
+          <div className="relative overflow-hidden rounded-2xl border border-indigo-500/25 bg-brand-gradient p-8 text-white shadow-xl shadow-indigo-900/20">
             <div className="pointer-events-none absolute inset-0 bg-grid opacity-80" />
             <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div className="max-w-2xl">
@@ -1292,6 +1304,7 @@ function MarketplaceContent() {
               </Link>
             </div>
           </div>
+          </SmokyMistSection>
         </div>
       </main>
 

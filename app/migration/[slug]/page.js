@@ -6,6 +6,10 @@ import { useParams } from "next/navigation";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { MigrationFlowDiagram } from "@/components/migration/flow-diagram";
+import {
+  EditorialMaskSection,
+  SmokyMistSection
+} from "@/components/ui/section-transitions";
 import migrationsData from "@/data/migrations-data.json";
 import {
   LuChevronLeft,
@@ -265,11 +269,13 @@ export default function MigrationGuidePage() {
             </div>
           </div>
 
-          {/* Left-to-Right Flow Diagram (for CyberArk PAM) */}
+          {/* Transition: EditorialMaskSection (Sharp) — Left-to-Right Migration Flow Diagram */}
           {guide.flow && (
-            <div className="mb-10 rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-8 shadow-xl backdrop-blur-xl">
+            <EditorialMaskSection className="mb-10">
+            <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-neutral-900/95 p-6 sm:p-8 shadow-xl backdrop-blur-xl">
               <MigrationFlowDiagram steps={guide.flow} />
             </div>
+            </EditorialMaskSection>
           )}
 
           {/* Document Governance & Control Panel (for Google Chronicle & Structured Guides) */}
@@ -599,8 +605,10 @@ export default function MigrationGuidePage() {
             </div>
           )}
 
+          {/* Transition: SmokyMistSection (Soft) — Migration lab request-access & ROI calculator CTA */}
+          <SmokyMistSection className="mt-12">
           {/* Action Footer */}
-          <div className="mt-12 rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/80 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 p-8 text-center shadow-lg">
+          <div className="rounded-3xl border border-indigo-500/20 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/80 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-900 p-8 text-center shadow-lg">
             <h3 className="text-lg sm:text-xl font-bold text-neutral-900 dark:text-white font-display">
               Ready to execute this migration blueprint?
             </h3>
@@ -623,6 +631,7 @@ export default function MigrationGuidePage() {
               </Link>
             </div>
           </div>
+          </SmokyMistSection>
 
         </div>
       </main>

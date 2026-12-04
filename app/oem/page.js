@@ -5,6 +5,15 @@ import { Footer } from "@/components/layout/footer";
 import { IValueEmblem } from "@/components/ui/ivalue-logo";
 import { oemPageContent } from "@/data/oem-intro-content";
 import {
+  ChevronBladeSection,
+  DualGateLaserSection,
+  EditorialMaskSection,
+  FocusGlideSection,
+  RadialApertureSection,
+  SmokyMistSection,
+  ThermalHazeSection
+} from "@/components/ui/section-transitions";
+import {
   ArrowDown,
   ArrowRight,
   BookOpenCheck,
@@ -112,6 +121,8 @@ export default function OemPage() {
           </div>
         </section>
 
+        {/* Transition: FocusGlideSection (Soft) — Executive OEM benefits summary */}
+        <FocusGlideSection>
         {/* 2. What's in It for OEMs (#oem-benefits) */}
         <section
           id={benefits.id}
@@ -150,7 +161,10 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </FocusGlideSection>
 
+        {/* Transition: ChevronBladeSection (Sharp) — OEM Partner ecosystem impact flow */}
+        <ChevronBladeSection>
         {/* 3. How iValue CoE Multiplies OEM Impact (#oem-flow) */}
         <section id={flow.id} className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
@@ -203,7 +217,10 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </ChevronBladeSection>
 
+        {/* Transition: ThermalHazeSection (Soft) — Joint engineering & reference architecture co-creation (alternates after ChevronBlade) */}
+        <ThermalHazeSection>
         {/* 4. Built With OEMs. Scaled by iValue. (#oem-cocreation) */}
         <section id={cocreation.id} className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
@@ -235,7 +252,10 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </ThermalHazeSection>
 
+        {/* Transition: DualGateLaserSection (Sharp) — Directional Value Proposition KPIs */}
+        <DualGateLaserSection>
         {/* 5. Value Proposition (#oem-kpis) */}
         <section id={kpis.id} className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
@@ -274,7 +294,10 @@ export default function OemPage() {
             </p>
           </div>
         </section>
+        </DualGateLaserSection>
 
+        {/* Transition: RadialApertureSection (Soft) — Focal value-over-discounts spotlight (alternates after DualGateLaser) */}
+        <RadialApertureSection>
         {/* 6. Win on Value. Not Discounts. (#oem-price-wars) */}
         <section id={priceWars.id} className="py-10 sm:py-16">
           <div className="mx-auto max-w-5xl px-6 sm:px-10">
@@ -299,7 +322,10 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </RadialApertureSection>
 
+        {/* Transition: EditorialMaskSection (Sharp) — Step-by-step OEM onboarding journey */}
+        <EditorialMaskSection>
         {/* 7. OEM Onboarding Journey (#oem-onboarding) */}
         <section id={onboarding.id} className="py-14 sm:py-20">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
@@ -344,7 +370,10 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </EditorialMaskSection>
 
+        {/* Transition: SmokyMistSection (Soft) — Final partnership & strategy session CTA (alternates after EditorialMask) */}
+        <SmokyMistSection>
         {/* 8. Final CTA (#oem-final-cta) */}
         <section id={finalCta.id} className="pt-8 pb-20 sm:pt-12 sm:pb-24">
           <div className="mx-auto max-w-6xl px-6 sm:px-10">
@@ -388,6 +417,7 @@ export default function OemPage() {
             </div>
           </div>
         </section>
+        </SmokyMistSection>
       </main>
 
       <Footer />

@@ -13,6 +13,15 @@ import { InsightsSection } from "@/components/sections/insights-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { ScrollEffects } from "@/components/ui/scroll-effects";
 import { AmbientTelemetry } from "@/components/ui/ambient-telemetry";
+import {
+  ChevronBladeSection,
+  DualGateLaserSection,
+  EditorialMaskSection,
+  FocusGlideSection,
+  RadialApertureSection,
+  SmokyMistSection,
+  ThermalHazeSection
+} from "@/components/ui/section-transitions";
 
 export default function Home() {
   return (
@@ -24,39 +33,58 @@ export default function Home() {
       {/* <AmbientTelemetry /> */}
 
       <main className="flex-1">
-        {/* 1. Hero Section with dynamic tag search */}
+        {/* 1. Hero Section with dynamic tag search (unwrapped for instant above-the-fold LCP) */}
         <HeroSection />
-        {/* 0. Full Card Selection Section */}
-        <FullCardSelection />
 
+        {/* Transition: RadialApertureSection (Soft) — Interactive 3D OEM Barrel Carousel spotlight */}
+        <RadialApertureSection>
+          <FullCardSelection />
+        </RadialApertureSection>
 
+        {/* Transition: DualGateLaserSection (Sharp) — Metrics & KPIs symmetrical center-out reveal */}
+        <DualGateLaserSection>
+          <StatsStrip />
+        </DualGateLaserSection>
 
-        {/* 2 & 3. COE Success Over 2+ Years & COE Engagement (with 1s count-up animations) */}
-        <StatsStrip />
+        {/* Transition: ThermalHazeSection (Soft) — Cloud, Security & Engineering architecture overview (alternates after DualGateLaser) */}
+        <ThermalHazeSection>
+          <AsymmetricBento />
+        </ThermalHazeSection>
 
-        {/* 4. Asymmetric Bento Grid (Modern 12-col interactive showcase filling empty space) */}
-        <AsymmetricBento />
+        {/* Transition: ChevronBladeSection (Sharp) — OEM Partner Ecosystem showcase */}
+        <ChevronBladeSection>
+          <OemShowcase />
+        </ChevronBladeSection>
 
-        {/* 5. OEM's Directory with snappy auto-scroll carousel */}
-        <OemShowcase />
+        {/* Transition: RadialApertureSection (Soft) — Specialized technical domain spotlights (alternates after ChevronBlade) */}
+        <RadialApertureSection>
+          <SpecializedBento />
+        </RadialApertureSection>
 
-        {/* 6. Specialized Stacks */}
-        <SpecializedBento />
+        {/* Transition: FocusGlideSection (Soft) — Executive audience advantages summary */}
+        <FocusGlideSection>
+          <AudienceBenefits />
+        </FocusGlideSection>
 
-        {/* 7. iVCoE Advantages (Enterprises, Partners, OEMs) */}
-        <AudienceBenefits />
+        {/* Transition: ThermalHazeSection (Soft) — 34 Solution Stacks engineering explorer (non-clipping to keep +N more popovers unclipped) */}
+        <ThermalHazeSection>
+          <StacksExplorer />
+        </ThermalHazeSection>
 
-        {/* 8. iValue Stacks (34 Complete Stacks with search & deep dive modals) */}
-        <StacksExplorer />
+        {/* Transition: FocusGlideSection (Soft) — Revenue Multiplier executive accelerator cards */}
+        <FocusGlideSection>
+          <AcceleratorsSection />
+        </FocusGlideSection>
 
-        {/* 9. Accelerators (Revenue Multipliers) */}
-        <AcceleratorsSection />
+        {/* Transition: EditorialMaskSection (Sharp) — Cyber Security News & technical guides reading-order reveal */}
+        <EditorialMaskSection>
+          <InsightsSection />
+        </EditorialMaskSection>
 
-        {/* 10. Cyber Security News */}
-        <InsightsSection />
-
-        {/* 11. Contact Us & Interactive Map */}
-        <ContactSection />
+        {/* Transition: SmokyMistSection (Soft) — Contact & executive briefing CTA (alternates after EditorialMask) */}
+        <SmokyMistSection>
+          <ContactSection />
+        </SmokyMistSection>
       </main>
       <Footer />
     </div>

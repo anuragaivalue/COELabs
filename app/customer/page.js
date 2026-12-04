@@ -4,6 +4,12 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { IValueEmblem } from "@/components/ui/ivalue-logo";
 import {
+  DualGateLaserSection,
+  FocusGlideSection,
+  SmokyMistSection,
+  ThermalHazeSection
+} from "@/components/ui/section-transitions";
+import {
   LuShieldCheck,
   LuCpu,
   LuClock,
@@ -230,6 +236,8 @@ export default function CustomerPage() {
             </div>
           </section>
 
+          {/* Transition: FocusGlideSection (Soft) — Executive value pillars summary */}
+          <FocusGlideSection>
           {/* Section 2: Complexity to Confidence (Value Pillars) */}
           <section className="mt-16 sm:mt-24">
             <div className="rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-white/90 dark:bg-neutral-900/90 p-6 sm:p-10 md:p-12 shadow-sm backdrop-blur-md">
@@ -271,7 +279,10 @@ export default function CustomerPage() {
               </div>
             </div>
           </section>
+          </FocusGlideSection>
 
+          {/* Transition: DualGateLaserSection (Sharp) — Measurable enterprise outcomes & validation KPIs */}
+          <DualGateLaserSection>
           {/* Section 3: Outcomes You Can Validate */}
           <section id="coe-outcomes" className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto mb-10">
@@ -329,7 +340,10 @@ export default function CustomerPage() {
               })}
             </div>
           </section>
+          </DualGateLaserSection>
 
+          {/* Transition: ThermalHazeSection (Soft) — Validated technology & vertical security stacks (alternates after DualGateLaser) */}
+          <ThermalHazeSection>
           {/* Section 4: Validated Technology & Vertical Stacks */}
           <section id="technology-stacks" className="mt-16 sm:mt-24">
             <div className="text-center max-w-3xl mx-auto mb-10">
@@ -422,7 +436,10 @@ export default function CustomerPage() {
 
             </div>
           </section>
+          </ThermalHazeSection>
 
+          {/* Transition: SmokyMistSection (Soft) — Schedule walkthrough & enterprise onboarding CTA */}
+          <SmokyMistSection>
           {/* Section 5: Closing CTA */}
           <section className="mt-16 sm:mt-24">
             <div className="relative overflow-hidden rounded-3xl border border-neutral-200/90 dark:border-white/10 bg-gradient-to-r from-indigo-50/90 via-white to-indigo-50/90 dark:from-neutral-900 dark:via-neutral-800/90 dark:to-neutral-900 p-8 sm:p-12 md:p-16 shadow-xl backdrop-blur-xl text-center">
@@ -469,6 +486,7 @@ export default function CustomerPage() {
               </div>
             </div>
           </section>
+          </SmokyMistSection>
 
         </div>
       </main>

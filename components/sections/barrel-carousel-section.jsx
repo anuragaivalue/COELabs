@@ -601,8 +601,9 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
   return (
     <section
       id="full-card-selection"
-      aria-label="Full Card Selection"
-      className="relative z-10 w-full pt-2 pb-4 sm:pt-3 sm:pb-6 lg:pt-4 lg:pb-6 select-none bg-transparent"
+      aria-labelledby="partner-ecosystem-heading"
+      /* Dedicated Barrel Carousel section spacing: adjust `mt-*` / `py-*` to tune breathing room between Hero video, this section, and StatsStrip below */
+      className="section-divider relative z-10 w-full mt-10 sm:mt-14 lg:mt-16 py-14 sm:py-16 lg:py-20 select-none bg-transparent"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -613,11 +614,19 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
 
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
         {/* ========================================================
-            COMPLETE SECTION HEADER & TOP-RIGHT "SEE ALL" ACTION
+            DEDICATED SECTION HEADER & TOP-RIGHT "SEE ALL" ACTION
            ======================================================== */}
-        <div className="relative mb-2 sm:mb-3">
-          {/* Top-Right "See All" Button (Redirects to Marketplace) */}
-          <div className="absolute right-0 top-0 sm:top-1 z-20">
+        <div className="relative mb-8 sm:mb-10 flex flex-col items-center gap-4 text-center sm:px-28">
+          {/* Barrel Carousel Section Heading — edit this title text anytime to rename the section */}
+          <h2
+            id="partner-ecosystem-heading"
+            className="font-sans text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+          >
+            Partner & Solution Ecosystem
+          </h2>
+
+          {/* Top-Right "See All" Button (Redirects to Marketplace; centers cleanly under heading on mobile) */}
+          <div className="sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 z-20">
             <Link
               href={MARKETPLACE_HREF}
               className="group inline-flex items-center gap-1.5 rounded-full border border-black bg-black px-3 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm font-bold text-white transition-all hover:bg-neutral-800 hover:border-neutral-800 hover:shadow-sm dark:border-white dark:bg-white dark:text-black dark:hover:bg-neutral-200 dark:hover:border-neutral-200 cursor-pointer shadow-2xs"
@@ -626,8 +635,6 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
               <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-
-
         </div>
 
         {/* ========================================================

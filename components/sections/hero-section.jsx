@@ -75,22 +75,78 @@ export function HeroSection() {
   };
 
   return (
-    <section id="hero" className="relative pt-4 pb-16 sm:pt-6 md:pt-15 md:pb-1 overflow-hidden scroll-mt-20">
-      {/* Background radial glow */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -z-10 h-[500px] w-full max-w-7xl -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.15),transparent)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(11, 99, 214,0.2),transparent)]" />
+    /* Bottom-left placement: `items-end justify-start` anchors the hero text block
+       to the lower-left corner while keeping the upper & right video unobstructed.
+       Adjust `pb-*` to move the text slightly higher/lower from the bottom edge. */
+    <section
+      id="hero"
+      className="relative flex min-h-[68vh] sm:min-h-[76vh] lg:min-h-[82vh] items-end justify-start pt-28 pb-10 sm:pt-32 sm:pb-14 md:pb-16 lg:pb-20 overflow-hidden scroll-mt-20"
+    >
+      {/* =====================================================================
+          SPOTLIGHT HERO BACKGROUND VIDEO — LIGHTING, WATERMARK CROP & SEAMLESS FADE
+          Manual tuning guide:
+          1. WATERMARK CROP (`scale-[1.12] object-[50%_44%]` on <video>):
+             - Increase `scale-[...]` (e.g. `scale-[1.15]`) to crop edges tighter.
+             - Adjust `object-[50%_44%]` (2nd % = vertical focal point) to shift framing.
+          2. VIDEO LIGHTING FILTERS (on <video>):
+             - Light mode: `opacity-90 brightness-[0.98] contrast-[1.08] saturate-[1.08]`
+               keeps the light waves crisp and dimensional without washing them out.
+             - Dark mode : `dark:opacity-72 dark:brightness-[0.76] dark:contrast-[1.12]`
+               calms bright highlights so waves look naturally luminous in Dark mode.
+          3. SEAMLESS BOTTOM-EDGE DISSOLVE (`maskImage` on this wrapper):
+             - Dissolves the video + tint overlays smoothly to 100% transparent from
+               64% -> 100% height so the underlying SiteBackground shows through with
+               zero horizontal seam. Lower `64%` (e.g. `55%`) for a longer fade, or
+               raise it (e.g. `75%`) for a sharper bottom fade.
+         ===================================================================== */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        style={{
+          maskImage:
+            "linear-gradient(to bottom, black 64%, rgba(0, 0, 0, 0.65) 82%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, black 64%, rgba(0, 0, 0, 0.65) 82%, transparent 100%)"
+        }}
+      >
+        <video
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          className="h-full w-full object-cover object-[50%_44%] scale-[1.12] opacity-90 brightness-[0.98] contrast-[1.08] saturate-[1.08] dark:opacity-72 dark:brightness-[0.76] dark:contrast-[1.12] dark:saturate-[1.05] select-none transition-[opacity,filter] duration-500"
+        >
+          {/* Primary asset located in public/assets/video/hero-bg.mp4, with /videos/hero-bg.mp4 fallback */}
+          <source src="/assets/video/hero-bg.mp4" type="video/mp4" />
+          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+        </video>
 
-      <div className="mx-auto max-w-7xl px-6 sm:px-10">
-        <div className="flex flex-col items-center text-center">
+        {/* Subtle overall theme-matched tint (very light so video waves stay vivid in Light mode and balanced in Dark mode) */}
+        <div className="absolute inset-0 bg-indigo-50/15 dark:bg-[#060d21]/28" />
 
-          {/* 1. Main Heading */}
-          <h1 className="max-w-4xl font-sans text-4xl font-extrabold tracking-tight text-neutral-900 sm:text-5xl md:text-6xl lg:text-5xl dark:text-white leading-[1.12]">
-            Unlock the Full Potential of Your IT Infrastructure with Our{" "}
-            <span className="text-indigo-600 dark:text-sky-400">COE</span>
+        {/* Localized bottom-left radial contrast scrim strictly behind the lower-left text block */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_65%_at_0%_100%,rgba(248,250,252,0.84),rgba(238,246,255,0.44)_46%,transparent_78%)] dark:bg-[radial-gradient(ellipse_70%_65%_at_0%_100%,rgba(6,13,33,0.86),rgba(7,26,92,0.46)_46%,transparent_78%)]" />
+
+        {/* Soft bottom-right corner blend inside the mask to cleanly hide any residual corner watermark */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_100%_100%,rgba(238,246,255,0.62),transparent_34%)] dark:bg-[radial-gradient(circle_at_100%_100%,rgba(7,26,92,0.72),transparent_34%)]" />
+      </div>
+
+      {/* Bottom-left foreground text container — adjust `max-w-xl sm:max-w-2xl` to widen/narrow the lower-left text column */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-10">
+        <div className="flex max-w-xl sm:max-w-2xl flex-col items-start text-left">
+
+          {/* 1. Main Heading (left-aligned, crisp contrast over bottom-left scrim) */}
+          <h1 className="font-sans text-3xl font-extrabold tracking-tight text-[#F8FAFC] sm:text-4xl md:text-5xl dark:text-white leading-[1.12] drop-shadow-2xs">
+            Unlock the Full Potential of Your IT Infrastructure
+            <br />
+            with Our{" "}
+            <span className="text-sky-300 dark:text-sky-400">COE</span>
           </h1>
 
-          {/* Dynamic rotating headlines matching MAIN site */}
-          <div className="mt-4 min-h-[3rem] flex items-center justify-center">
-            <p className="font-display text-sm sm:text-base font-semibold text-indigo-800 dark:text-sky-300 transition-all duration-500">
+          {/* 2. Dynamic rotating subtitle anchored neatly beneath the heading */}
+          <div className="mt-4 min-h-[3rem] flex items-start justify-start">
+            <p className="max-w-xl border-l-2 border-indigo-600/80 pl-3.5 font-display text-sm sm:text-base font-semibold text-indigo-800 leading-relaxed transition-all duration-500 dark:border-sky-400/80 dark:text-sky-300">
               {rotatingTaglines[taglineIndex]}
             </p>
           </div>

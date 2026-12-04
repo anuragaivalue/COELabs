@@ -9,7 +9,7 @@ import React, { useEffect, useState, useRef } from "react";
  */
 export function AnimatedCounter({
   value,
-  duration = 1000,
+  duration = 1500,
   className = "",
   prefix = "",
   suffix = ""

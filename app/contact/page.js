@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { IValueEmblem } from "@/components/ui/ivalue-logo";
 import { Card } from "@/components/ui/card";
+import { SmokyMistSection } from "@/components/ui/section-transitions";
 import {
   MapPin,
   Mail,
@@ -146,8 +147,10 @@ export default function ContactPage() {
             </p>
           </div>
 
+          {/* Transition: SmokyMistSection (Soft) — Contact inquiry form, office locations & map */}
+          <SmokyMistSection className="mt-14">
           {/* Contact Details & Form Grid (Form on Left, Locations & Map on Right) */}
-          <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
             {/* Left Column: Executive Briefing & Architecture Inquiry Form */}
             <div className="lg:col-span-7">
               <Card className="p-6 sm:p-10 border border-neutral-200/90 bg-white/90 dark:border-white/10 dark:bg-neutral-900/90 backdrop-blur-md shadow-lg">
@@ -485,6 +488,7 @@ export default function ContactPage() {
               </Card>
             </div>
           </div>
+          </SmokyMistSection>
         </div>
       </main>
 

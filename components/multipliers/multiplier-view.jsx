@@ -20,6 +20,7 @@ import {
   LuBoxes
 } from "react-icons/lu";
 import { formatCurrency } from "@/lib/currency";
+import { ChevronBladeSection } from "@/components/ui/section-transitions";
 
 export const MULTIPLIER_LIST = [
   { slug: "ztnamultiplier", label: "Zero Trust (ZTNA)", short: "ZTNA" },
@@ -791,13 +792,12 @@ export function MultiplierView({ data }) {
 
       </div>
 
-      {/* ======================================================== */}
-      {/* RELATED MARKETPLACE PRODUCTS & SOLUTION STACKS           */}
-      {/* ======================================================== */}
+      {/* Transition: ChevronBladeSection (Sharp) — Related Marketplace & partner ecosystem connections (kept separate from sticky Running Total card above) */}
       {relatedMarketplace.length > 0 && (
+        <ChevronBladeSection className="mt-10">
         <section
           aria-labelledby="related-marketplace-heading"
-          className="mt-10 rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white/90 p-5 sm:p-7 md:p-8 shadow-sm backdrop-blur-xl dark:border-sky-400/15 dark:bg-[#0b1430]/85"
+          className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white/90 p-5 sm:p-7 md:p-8 shadow-sm backdrop-blur-xl dark:border-sky-400/15 dark:bg-[#0b1430]/85"
         >
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 pb-5 border-b border-slate-200/80 dark:border-white/10">
             <div>
@@ -926,6 +926,7 @@ export function MultiplierView({ data }) {
             })}
           </div>
         </section>
+        </ChevronBladeSection>
       )}
     </div>
   );

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { VerticalStackMatrix } from "@/components/stacks/vertical-stack-matrix";
+import { ThermalHazeSection } from "@/components/ui/section-transitions";
 import {
   VERTICAL_DOMAINS,
   VERTICAL_TOTAL_CONTROLS,
@@ -126,13 +127,13 @@ export default function VerticalStacksPage() {
           </div>
         </div>
 
-        {/* Interactive Matrix Section */}
+        {/* Interactive Matrix Section (verified controls table uses FocusGlideSection glass/blur transition internally — no outer double-wrap) */}
         <div className="mx-auto max-w-7xl px-6 sm:px-10 mt-10">
           <VerticalStackMatrix />
         </div>
 
-        {/* Bottom Calculators & Technology Stacks Navigation Banner */}
-        <div className="mx-auto max-w-7xl px-6 sm:px-10 mt-16">
+        {/* Transition: ThermalHazeSection (Soft) — Executive ROI calculators & technology suite navigation banner */}
+        <ThermalHazeSection className="mx-auto max-w-7xl px-6 sm:px-10 mt-16">
           <div className="relative overflow-hidden rounded-3xl bg-brand-gradient p-8 sm:p-12 text-white shadow-xl">
             <div
               aria-hidden="true"
@@ -168,7 +169,7 @@ export default function VerticalStacksPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ThermalHazeSection>
       </main>
 
       <Footer />

@@ -8,6 +8,8 @@ import { OemImage } from "@/components/ui/oem-image";
 import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 import { stackControlsData } from "@/data/stack-controls";
 import { solutionStacks } from "@/data/stacks";
+import { FocusGlideSection } from "@/components/ui/section-transitions";
+import { ControlsPdfButton } from "@/components/stacks/controls-pdf-button";
 import {
   ArrowRight,
   Calculator,
@@ -155,6 +157,10 @@ export default async function StackControlsPage({ params }) {
         kind: "multiplier"
       }))
     ];
+
+    /* Both Technology & Vertical Stacks verified controls tables use calm glass/blur
+       FocusGlideSection (zero clip-path so wide scrollable headers never clip). */
+    const TableTransition = FocusGlideSection;
 
     return (
       <div className="relative min-h-screen flex flex-col bg-transparent text-foreground transition-colors duration-900">
@@ -313,8 +319,9 @@ export default async function StackControlsPage({ params }) {
               </aside>
             </div>
 
-            {/* Verified Regulatory Control Matrix Table */}
-            <section className="mt-10">
+            {/* Transition: FocusGlideSection (Glass/Blur) — subtle optical focus-in with zero header/table clipping */}
+            <TableTransition className="mt-10">
+            <section>
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
                 <div>
                   <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -325,16 +332,28 @@ export default async function StackControlsPage({ params }) {
                   </p>
                 </div>
 
-                <Link
-                  href={suiteHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:underline dark:text-sky-400"
-                >
-                  <span>Back to {suiteLabel}</span>
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
+                <div className="flex flex-wrap items-center gap-3">
+                  {/* Download PDF Action — exports current stack name & verified controls matrix */}
+                  <ControlsPdfButton
+                    title={verifiedStack.title}
+                    suiteLabel={suiteLabel}
+                    subtitle={verifiedStack.overview}
+                    note={verifiedStack.note}
+                    columns={verifiedStack.columns}
+                    rows={verifiedStack.rows}
+                    frameworks={verifiedStack.frameworks}
+                  />
+                  <Link
+                    href={suiteHref}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 hover:underline dark:text-sky-400"
+                  >
+                    <span>Back to {suiteLabel}</span>
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
 
-              <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md dark:border-sky-400/15 dark:bg-[#0b1430]/90">
+              <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/88 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#0b1430]/82">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
@@ -380,6 +399,7 @@ export default async function StackControlsPage({ params }) {
                 </div>
               </div>
             </section>
+            </TableTransition>
           </div>
         </main>
 

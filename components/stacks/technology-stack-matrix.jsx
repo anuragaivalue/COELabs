@@ -3,6 +3,8 @@
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
 import { TECHNOLOGY_DOMAINS } from "@/data/technology-stacks-data";
+import { FocusGlideSection } from "@/components/ui/section-transitions";
+import { ControlsPdfButton } from "@/components/stacks/controls-pdf-button";
 import {
   ArrowRight,
   Calculator,
@@ -324,74 +326,92 @@ export function TechnologyStackMatrix() {
         )}
       </div>
 
-      {/* 4. Verified Counterpart Capability Matrix Table */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-sm backdrop-blur-md dark:border-sky-400/15 dark:bg-[#0b1430]/90">
-        <div className="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-          <span>
-            Showing <strong className="text-slate-900 dark:text-white">{filteredRows.length}</strong> of{" "}
-            <strong className="text-slate-900 dark:text-white">{currentDomain.rows.length}</strong> verified controls
-          </span>
-          {selectedFramework !== "All" && (
-            <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
-              <FileCheck2 className="size-3.5" aria-hidden="true" />
-              <span>Filtered by {selectedFramework}</span>
-            </span>
-          )}
-        </div>
+      {/* 4. Verified Counterpart Capability Matrix Table
+          Transition: FocusGlideSection (Glass/Blur) — subtle optical focus-in (4px -> 0px blur,
+          zero clip-path so wide scrollable table headers and filters are never clipped).
+          Swap to ThermalHazeSection or pass `offset` / `disabled` here to tune manually. */}
+      <FocusGlideSection className="mt-4">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/88 shadow-sm backdrop-blur-xl dark:border-sky-400/20 dark:bg-[#0b1430]/82">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 px-4 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                Showing <strong className="text-slate-900 dark:text-white">{filteredRows.length}</strong> of{" "}
+                <strong className="text-slate-900 dark:text-white">{currentDomain.rows.length}</strong> verified controls
+              </span>
+              {selectedFramework !== "All" && (
+                <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
+                  <FileCheck2 className="size-3.5" aria-hidden="true" />
+                  <span>Filtered by {selectedFramework}</span>
+                </span>
+              )}
+            </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-slate-200/90 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-sky-400/15 dark:bg-[#071a5c]/45 dark:text-slate-200">
-                {currentDomain.columns.map((col, idx) => (
-                  <th
-                    key={idx}
-                    className={`py-3.5 px-3.5 sm:px-4 whitespace-nowrap ${
-                      currentDomain.frameworks.includes(col) ? "text-center" : ""
-                    }`}
-                  >
-                    {col}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs font-sans">
-              {filteredRows.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className="hover:bg-indigo-50/40 dark:hover:bg-sky-500/5 transition-colors"
-                >
-                  {currentDomain.columns.map((col, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className={`py-3.5 px-3.5 sm:px-4 align-top ${
-                        currentDomain.frameworks.includes(col)
-                          ? "text-center whitespace-nowrap"
-                          : cIdx === 0
-                            ? "whitespace-nowrap"
-                            : "min-w-[140px]"
+            {/* Download PDF Action — exports current Technology Stack name & visible verified controls rows */}
+            <ControlsPdfButton
+              title={currentDomain.title}
+              subtitle={currentDomain.overview}
+              note={currentDomain.note}
+              columns={currentDomain.columns}
+              rows={filteredRows}
+              frameworks={currentDomain.frameworks}
+              activeFilter={selectedFramework}
+            />
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200/90 bg-slate-50/90 text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:border-sky-400/15 dark:bg-[#071a5c]/45 dark:text-slate-200">
+                  {currentDomain.columns.map((col, idx) => (
+                    <th
+                      key={idx}
+                      className={`py-3.5 px-3.5 sm:px-4 whitespace-nowrap ${
+                        currentDomain.frameworks.includes(col) ? "text-center" : ""
                       }`}
                     >
-                      {renderCell(row[cIdx], col, cIdx)}
-                    </td>
+                      {col}
+                    </th>
                   ))}
                 </tr>
-              ))}
-
-              {filteredRows.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={currentDomain.columns.length}
-                    className="py-12 text-center text-slate-500 dark:text-slate-400"
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-white/5 text-xs font-sans">
+                {filteredRows.map((row, rIdx) => (
+                  <tr
+                    key={rIdx}
+                    className="hover:bg-indigo-50/40 dark:hover:bg-sky-500/5 transition-colors"
                   >
-                    No controls match your current search or regulatory filter.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                    {currentDomain.columns.map((col, cIdx) => (
+                      <td
+                        key={cIdx}
+                        className={`py-3.5 px-3.5 sm:px-4 align-top ${
+                          currentDomain.frameworks.includes(col)
+                            ? "text-center whitespace-nowrap"
+                            : cIdx === 0
+                              ? "whitespace-nowrap"
+                              : "min-w-[140px]"
+                        }`}
+                      >
+                        {renderCell(row[cIdx], col, cIdx)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+
+                {filteredRows.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={currentDomain.columns.length}
+                      className="py-12 text-center text-slate-500 dark:text-slate-400"
+                    >
+                      No controls match your current search or regulatory filter.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </FocusGlideSection>
     </div>
   );
 }

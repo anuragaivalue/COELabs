@@ -8,7 +8,6 @@ import {
   Layers,
   ShieldCheck,
   FileCheck2,
-  Zap,
   Building2,
   Check
 } from "lucide-react";
@@ -57,14 +56,6 @@ export function Dialog({ open, onClose, stack }) {
   };
 
   const detailedMeta = findMatchingControls();
-
-  // Combine compliance frameworks
-  const complianceList = detailedMeta?.compliance || [
-    { name: "CERT-In Guidelines", desc: "Mandatory incident response, logging & baseline security controls" },
-    { name: "RBI Cybersecurity Framework", desc: "Enterprise governance, third-party risk & continuous auditing" },
-    { name: "SEBI CSCRF", desc: "Critical cyber-resilience controls and automated evidence capture" },
-    { name: "ISO 27001:2022 / PCI-DSS v4.0", desc: "Turnkey mappings for enterprise audits and risk assessment" }
-  ];
 
   // Combine controls list prioritizing exact stack verbatim controls from MAIN site
   const rawControls = (stack.controls && stack.controls.length > 0)
@@ -272,29 +263,6 @@ export function Dialog({ open, onClose, stack }) {
               </div>
             </div>
           )}
-
-          {/* Compliance & Regulatory Framework Alignment */}
-          <div>
-            <h4 className="flex items-center gap-2 font-display text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-sky-400">
-              <Zap className="size-4" />
-              <span>Compliance & Regulatory Framework Alignment</span>
-            </h4>
-            <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {complianceList.map((comp, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-3 dark:border-white/10 dark:bg-neutral-800/30"
-                >
-                  <span className="font-display text-xs font-bold text-neutral-900 dark:text-neutral-100">
-                    {comp.name}
-                  </span>
-                  <p className="mt-1 text-[11px] text-neutral-500 dark:text-neutral-400 font-sans leading-relaxed">
-                    {comp.desc}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
 
           {/* Business Impact Multiplier */}
           {detailedMeta?.multiplier && (

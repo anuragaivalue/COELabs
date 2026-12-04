@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { TechnologyStackMatrix } from "@/components/stacks/technology-stack-matrix";
+import { ThermalHazeSection } from "@/components/ui/section-transitions";
 import {
   TECHNOLOGY_DOMAINS,
   TECHNOLOGY_FRAMEWORKS,
@@ -123,13 +124,13 @@ export default function TechnologyStacksPage() {
           </div>
         </div>
 
-        {/* Interactive Matrix Section */}
+        {/* Interactive Matrix Section (verified controls table uses FocusGlideSection glass/blur transition internally — no outer double-wrap) */}
         <div className="mx-auto max-w-7xl px-6 sm:px-10 mt-10">
           <TechnologyStackMatrix />
         </div>
 
-        {/* Bottom Calculators & Vertical Stacks Navigation Banner */}
-        <div className="mx-auto max-w-7xl px-6 sm:px-10 mt-16">
+        {/* Transition: ThermalHazeSection (Soft) — Executive ROI calculators & vertical suite navigation banner */}
+        <ThermalHazeSection className="mx-auto max-w-7xl px-6 sm:px-10 mt-16">
           <div className="relative overflow-hidden rounded-3xl bg-brand-gradient p-8 sm:p-12 text-white shadow-xl">
             <div
               aria-hidden="true"
@@ -165,7 +166,7 @@ export default function TechnologyStacksPage() {
               </div>
             </div>
           </div>
-        </div>
+        </ThermalHazeSection>
       </main>
 
       <Footer />

@@ -19,8 +19,8 @@ export function AcceleratorsSection() {
     selectedOption === "All"
       ? accelerators
       : accelerators.filter((a) =>
-          a.title.toLowerCase().includes(selectedOption.toLowerCase())
-        );
+        a.title.toLowerCase().includes(selectedOption.toLowerCase())
+      );
 
   const scrollBy = (offset) => {
     if (carouselRef.current) {
@@ -53,11 +53,10 @@ export function AcceleratorsSection() {
               <button
                 key={opt}
                 onClick={() => setSelectedOption(opt)}
-                className={`rounded-full px-4 py-1.5 text-xs font-display font-medium transition-all cursor-pointer ${
-                  selectedOption === opt
-                    ? "bg-neutral-900 text-white shadow dark:bg-white dark:text-black"
-                    : "border border-neutral-200 bg-white/70 text-neutral-600 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-400 dark:hover:bg-white/5"
-                }`}
+                className={`rounded-full px-4 py-1.5 text-xs font-display font-medium transition-all cursor-pointer ${selectedOption === opt
+                  ? "bg-neutral-900 text-white shadow dark:bg-white dark:text-black"
+                  : "border border-neutral-200 bg-white/70 text-neutral-600 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900/60 dark:text-neutral-400 dark:hover:bg-white/5"
+                  }`}
               >
                 {opt === "All" ? "All Accelerators" : `${opt} Multiplier`}
               </button>
@@ -137,7 +136,7 @@ export function AcceleratorsSection() {
                       href={item.url}
                       className="block w-full rounded-lg bg-neutral-100 py-2.5 text-center text-xs font-display font-semibold text-neutral-800 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 transition-colors"
                     >
-                      Deploy Accelerator →
+                      Calculate using Accelarator →
                     </Link>
                   </div>
                 </Card>
