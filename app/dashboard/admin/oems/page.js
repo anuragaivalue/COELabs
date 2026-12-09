@@ -391,14 +391,14 @@ export default function AdminOEMsPage() {
 
   return (
     <div className="space-y-6 pb-36 animate-in fade-in duration-200">
-      {/* Toast Feedback */}
+      {/* Toast Feedback — aligned with Users / Requested Users / Archived Users ChaiUI restrained toast */}
       {feedback && (
         <div
           className={cn(
             "fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg px-4 py-3 border text-xs font-medium backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200",
             feedback.type === "success"
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-black border-neutral-700 dark:border-white shadow-xl"
-              : "bg-red-950 text-red-200 border-red-800 shadow-xl"
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-black border-neutral-700 dark:border-white"
+              : "bg-red-950 text-red-200 border-red-800"
           )}
         >
           {feedback.type === "success" ? (
@@ -417,11 +417,11 @@ export default function AdminOEMsPage() {
         </div>
       )}
 
-      {/* Header Banner (ChaiUI Restrained Hairline) */}
+      {/* Header Banner — ChaiUI Restrained Hairline card matching Users / Requested Users / Archived Users */}
       <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
                 Partner Ecosystem
               </span>
@@ -508,6 +508,7 @@ export default function AdminOEMsPage() {
           <p className="text-[10px] text-neutral-500 mt-0.5">CDN assets connected</p>
         </div>
 
+        {/* KPI Card 3: aligned font-montserrat rhythm with sibling KPI tiles */}
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between text-neutral-500 mb-1.5">
             <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
@@ -515,7 +516,7 @@ export default function AdminOEMsPage() {
             </span>
             <UploadCloud className="size-3.5 text-indigo-600 dark:text-sky-200" />
           </div>
-          <p className="text-xs font-mono font-medium text-neutral-900 dark:text-white truncate pt-1">
+          <p className="text-sm sm:text-base font-medium font-montserrat text-neutral-900 dark:text-white truncate pt-1">
             cdn.ivaluetv.com/oem
           </p>
           <p className="text-[10px] text-neutral-500 mt-1">Google Cloud Storage</p>
@@ -713,10 +714,10 @@ export default function AdminOEMsPage() {
                           </div>
                         </td>
 
-                        {/* OEM Name */}
+                        {/* OEM Name — font-medium matches Users / Requested Users primary table text */}
                         <td className="py-3 px-4">
                           <div className="flex flex-col">
-                            <span className="font-semibold text-xs text-neutral-900 dark:text-white">
+                            <span className="font-medium text-xs text-neutral-900 dark:text-white">
                               {oem.oemName}
                             </span>
                             <span className="text-[10px] text-neutral-500 font-mono">
@@ -818,10 +819,11 @@ export default function AdminOEMsPage() {
                 const isSelected = selectedIds.includes(oem.id);
 
                 return (
+                  /* Grid Card — aligned translucent surface & bordered action icons with Table view */
                   <div
                     key={oem.id}
                     className={cn(
-                      "relative rounded-xl border border-neutral-200 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] p-4 flex flex-col justify-between gap-3 backdrop-blur-xs transition hover:border-neutral-400 dark:hover:border-white/25",
+                      "relative rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 flex flex-col justify-between gap-3 backdrop-blur-sm transition hover:border-neutral-400 dark:hover:border-white/25",
                       isSelected && "ring-2 ring-indigo-600/60 dark:ring-sky-200/60 bg-indigo-500/[0.03]"
                     )}
                   >
@@ -844,7 +846,7 @@ export default function AdminOEMsPage() {
                           type="button"
                           onClick={() => openEditModal(oem)}
                           title="Edit"
-                          className="p-1 rounded text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                          className="p-1.5 rounded border border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
                         >
                           <Edit3 className="size-3" />
                         </button>
@@ -852,7 +854,7 @@ export default function AdminOEMsPage() {
                           type="button"
                           onClick={() => openDeleteModal(oem)}
                           title="Delete"
-                          className="p-1 rounded text-neutral-400 hover:text-red-500"
+                          className="p-1.5 rounded border border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
                         >
                           <Trash2 className="size-3" />
                         </button>
@@ -882,7 +884,7 @@ export default function AdminOEMsPage() {
 
                     {/* Brand Info */}
                     <div>
-                      <h4 className="font-semibold text-xs text-neutral-900 dark:text-white truncate">
+                      <h4 className="font-medium text-xs text-neutral-900 dark:text-white truncate font-sans">
                         {oem.oemName}
                       </h4>
                       <div className="flex items-center justify-between text-[10px] text-neutral-500 font-mono mt-0.5">
@@ -920,7 +922,7 @@ export default function AdminOEMsPage() {
               type="button"
               onClick={() => setPage(1)}
               disabled={safePage <= 1}
-              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronsLeft className="size-3.5" />
             </button>
@@ -928,7 +930,7 @@ export default function AdminOEMsPage() {
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={safePage <= 1}
-              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronLeft className="size-3.5" />
             </button>
@@ -941,7 +943,7 @@ export default function AdminOEMsPage() {
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={safePage >= totalPages}
-              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronRight className="size-3.5" />
             </button>
@@ -949,7 +951,7 @@ export default function AdminOEMsPage() {
               type="button"
               onClick={() => setPage(totalPages)}
               disabled={safePage >= totalPages}
-              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
             >
               <ChevronsRight className="size-3.5" />
             </button>

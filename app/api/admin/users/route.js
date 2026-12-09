@@ -1,24 +1,63 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { normalizeRoleSlug } from "@/lib/rbac-registry";
+import { ensureDefaultRolesSeeded, requirePagePermission } from "@/lib/rbac-server";
 
 /**
- * Verify if the requesting session belongs to an authenticated Admin
+ * Verify caller holds live RBAC permission for `admin.users`.
  */
-async function verifyAdminSession() {
-  const session = await getServerSession(authOptions);
+async function verifyAdminSession(request = null) {
+  const guard = await requirePagePermission(request, "admin.users");
+  if (!guard.ok) {
+    return {
+      authorized: false,
+      status: guard.response.status,
+      message:
+        guard.response.status === 401
+          ? "Unauthorized: Please sign in."
+          : "Forbidden: Users management access required.",
+    };
+  }
+  return { authorized: true, rbac: guard.rbac, session: { user: guard.rbac } };
+}
 
-  if (!session || !session.user) {
-    return { authorized: false, status: 401, message: "Unauthorized: Please sign in." };
+/**
+ * Resolves and validates a requested role slug against active MySQL `roles`.
+ * Blocks non-`super-admin` callers from assigning `super-admin`.
+ */
+async function resolveAssignableRole(requestedRole, callerRbac) {
+  await ensureDefaultRolesSeeded();
+  const slug = normalizeRoleSlug(requestedRole || "user");
+  const rows = await prisma.$queryRaw`
+    SELECT id, slug, name, isSuperAdmin, isActive
+    FROM roles
+    WHERE slug = ${slug}
+    LIMIT 1
+  `;
+  const roleRow = rows?.[0];
+
+  if (!roleRow || !Boolean(roleRow.isActive)) {
+    return { ok: false, status: 400, message: `Role "${requestedRole}" does not exist or is inactive.` };
   }
 
-  const role = session.user.userType || session.user.role;
-  if (role !== "admin") {
-    return { authorized: false, status: 403, message: "Forbidden: Admin privileges required." };
+  if (Boolean(roleRow.isSuperAdmin) && !callerRbac.isSuperAdmin) {
+    return {
+      ok: false,
+      status: 403,
+      message: "Forbidden: Only an existing Super-Admin can assign the Super-Admin role.",
+    };
   }
 
-  return { authorized: true, session };
+  return {
+    ok: true,
+    role: {
+      id: Number(roleRow.id),
+      slug: roleRow.slug,
+      name: roleRow.name,
+      isSuperAdmin: Boolean(roleRow.isSuperAdmin),
+      isActive: Boolean(roleRow.isActive),
+    },
+  };
 }
 
 /**
@@ -44,16 +83,29 @@ export async function GET(request) {
     const roleFilter = (searchParams.get("role") || "").trim().toLowerCase();
     const providerFilter = (searchParams.get("provider") || "").trim().toLowerCase();
 
-    // Fetch all users from the userlist table to compute live stats and apply filtering
-    const allUsers = await prisma.$queryRaw`
-      SELECT id, email, name, userType, provider, profileImage, accessToken, accessTillDate
-      FROM userlist
-      ORDER BY id DESC
-    `;
+    await ensureDefaultRolesSeeded();
+
+    // Fetch all users + active role list from MySQL
+    const [allUsers, activeRoles] = await Promise.all([
+      prisma.$queryRaw`
+        SELECT id, email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate
+        FROM userlist
+        ORDER BY id DESC
+      `,
+      prisma.$queryRaw`
+        SELECT id, slug, name, isSystem, isSuperAdmin
+        FROM roles
+        WHERE isActive = 1
+        ORDER BY isSystem DESC, id ASC
+      `,
+    ]);
 
     // Calculate system statistics from live database
     const totalUsers = allUsers.length;
-    const adminCount = allUsers.filter((u) => (u.userType || "").toLowerCase() === "admin").length;
+    const adminCount = allUsers.filter((u) => {
+      const slug = normalizeRoleSlug(u.userType || "user");
+      return slug === "admin" || slug === "super-admin";
+    }).length;
     const regularUserCount = totalUsers - adminCount;
     const googleCount = allUsers.filter((u) => (u.provider || "").toLowerCase() === "google").length;
     const msCount = allUsers.filter((u) => (u.provider || "").toLowerCase() === "microsoft").length;
@@ -72,7 +124,10 @@ export async function GET(request) {
     }
 
     if (roleFilter && roleFilter !== "all") {
-      filteredUsers = filteredUsers.filter((u) => (u.userType || "").toLowerCase() === roleFilter);
+      const targetFilterSlug = normalizeRoleSlug(roleFilter);
+      filteredUsers = filteredUsers.filter(
+        (u) => normalizeRoleSlug(u.userType || "user") === targetFilterSlug
+      );
     }
 
     if (providerFilter && providerFilter !== "all") {
@@ -88,6 +143,14 @@ export async function GET(request) {
     return NextResponse.json({
       success: true,
       users: paginatedUsers,
+      roles: (activeRoles || []).map((r) => ({
+        id: Number(r.id),
+        slug: r.slug,
+        name: r.name,
+        isSystem: Boolean(r.isSystem),
+        isSuperAdmin: Boolean(r.isSuperAdmin),
+      })),
+      callerIsSuperAdmin: Boolean(authCheck.rbac?.isSuperAdmin),
       pagination: {
         total: totalFiltered,
         totalUnfiltered: totalUsers,
@@ -139,7 +202,15 @@ export async function POST(request) {
 
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = name.trim();
-    const cleanRole = userType === "admin" ? "admin" : "user";
+    const roleCheck = await resolveAssignableRole(userType, authCheck.rbac);
+    if (!roleCheck.ok) {
+      return NextResponse.json(
+        { success: false, message: roleCheck.message },
+        { status: roleCheck.status }
+      );
+    }
+    const cleanRole = roleCheck.role.slug;
+    const cleanRoleId = roleCheck.role.id;
     const cleanProvider = (provider || "credentials").trim().toLowerCase();
     const cleanDate = (accessTillDate || "").trim();
     const cleanImage = (profileImage || "").trim();
@@ -159,13 +230,13 @@ export async function POST(request) {
 
     // Insert new user into userlist
     await prisma.$executeRaw`
-      INSERT INTO userlist (email, name, userType, provider, profileImage, accessToken, accessTillDate)
-      VALUES (${cleanEmail}, ${cleanName}, ${cleanRole}, ${cleanProvider}, ${cleanImage}, ${generatedToken}, ${cleanDate})
+      INSERT INTO userlist (email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate)
+      VALUES (${cleanEmail}, ${cleanName}, ${cleanRole}, ${cleanRoleId}, ${cleanProvider}, ${cleanImage}, ${generatedToken}, ${cleanDate})
     `;
 
     // Fetch the newly inserted user
     const created = await prisma.$queryRaw`
-      SELECT id, email, name, userType, provider, profileImage, accessToken, accessTillDate
+      SELECT id, email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate
       FROM userlist
       WHERE email = ${cleanEmail}
       ORDER BY id DESC
@@ -213,7 +284,7 @@ export async function PUT(request) {
 
     // Fetch existing user to ensure they exist
     const existing = await prisma.$queryRaw`
-      SELECT id, email, name FROM userlist WHERE id = ${targetId} LIMIT 1
+      SELECT id, email, name, userType, roleId FROM userlist WHERE id = ${targetId} LIMIT 1
     `;
 
     if (!Array.isArray(existing) || existing.length === 0) {
@@ -223,9 +294,26 @@ export async function PUT(request) {
       );
     }
 
+    // Prevent non-super-admins from modifying an existing Super-Admin account
+    const existingSlug = normalizeRoleSlug(existing[0].userType || "user");
+    if (existingSlug === "super-admin" && !authCheck.rbac.isSuperAdmin) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only a Super-Admin can modify a Super-Admin account." },
+        { status: 403 }
+      );
+    }
+
     const cleanEmail = (email || existing[0].email).trim().toLowerCase();
     const cleanName = (name || existing[0].name).trim();
-    const cleanRole = userType === "admin" ? "admin" : "user";
+    const roleCheck = await resolveAssignableRole(userType || existing[0].userType || "user", authCheck.rbac);
+    if (!roleCheck.ok) {
+      return NextResponse.json(
+        { success: false, message: roleCheck.message },
+        { status: roleCheck.status }
+      );
+    }
+    const cleanRole = roleCheck.role.slug;
+    const cleanRoleId = roleCheck.role.id;
     const cleanProvider = (provider || "google").trim().toLowerCase();
     const cleanDate = accessTillDate !== undefined ? String(accessTillDate).trim() : "";
     const cleanImage = profileImage !== undefined ? String(profileImage).trim() : "";
@@ -236,6 +324,7 @@ export async function PUT(request) {
       SET name = ${cleanName},
           email = ${cleanEmail},
           userType = ${cleanRole},
+          roleId = ${cleanRoleId},
           provider = ${cleanProvider},
           accessTillDate = ${cleanDate},
           profileImage = ${cleanImage}
@@ -250,6 +339,7 @@ export async function PUT(request) {
         name: cleanName,
         email: cleanEmail,
         userType: cleanRole,
+        roleId: cleanRoleId,
         provider: cleanProvider,
         accessTillDate: cleanDate,
         profileImage: cleanImage,
@@ -289,15 +379,42 @@ export async function PATCH(request) {
       );
     }
 
-    if (userType && ["admin", "user"].includes(userType)) {
+    if (userType) {
+      const existingTarget = await prisma.$queryRaw`
+        SELECT id, userType FROM userlist WHERE id = ${targetId} LIMIT 1
+      `;
+      if (!existingTarget || existingTarget.length === 0) {
+        return NextResponse.json(
+          { success: false, message: `User #${targetId} not found.` },
+          { status: 404 }
+        );
+      }
+      if (
+        normalizeRoleSlug(existingTarget[0].userType || "user") === "super-admin" &&
+        !authCheck.rbac.isSuperAdmin
+      ) {
+        return NextResponse.json(
+          { success: false, message: "Forbidden: Only a Super-Admin can alter a Super-Admin role." },
+          { status: 403 }
+        );
+      }
+
+      const roleCheck = await resolveAssignableRole(userType, authCheck.rbac);
+      if (!roleCheck.ok) {
+        return NextResponse.json(
+          { success: false, message: roleCheck.message },
+          { status: roleCheck.status }
+        );
+      }
+
       await prisma.$executeRaw`
         UPDATE userlist
-        SET userType = ${userType}
+        SET userType = ${roleCheck.role.slug}, roleId = ${roleCheck.role.id}
         WHERE id = ${targetId}
       `;
       return NextResponse.json({
         success: true,
-        message: `User #${targetId} role updated to "${userType}".`,
+        message: `User #${targetId} role updated to "${roleCheck.role.slug}".`,
       });
     }
 
@@ -391,16 +508,23 @@ export async function DELETE(request) {
       );
     }
 
-    // Filter out active admin account
-    const safeUsers = usersToDelete.filter(
-      (u) => !currentAdminEmail || (u.email || "").toLowerCase() !== currentAdminEmail
-    );
+    // Filter out active caller AND protect Super-Admin rows from non-super-admins
+    const safeUsers = usersToDelete.filter((u) => {
+      if (currentAdminEmail && (u.email || "").toLowerCase() === currentAdminEmail) {
+        return false;
+      }
+      if (normalizeRoleSlug(u.userType || "user") === "super-admin" && !authCheck.rbac.isSuperAdmin) {
+        return false;
+      }
+      return true;
+    });
 
     if (safeUsers.length === 0) {
       return NextResponse.json(
         {
           success: false,
-          message: "Action Blocked: You cannot delete your own active administrator account.",
+          message:
+            "Action Blocked: You cannot delete your own active account or a protected Super-Admin account.",
         },
         { status: 400 }
       );

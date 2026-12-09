@@ -1,13 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import {
   LayoutDashboard,
   Layers,
   Clock,
+  MessageSquare,
   User,
   Database,
   ChevronLeft,
@@ -16,29 +17,99 @@ import {
   Sparkles,
   ShieldCheck,
   X,
-  ArrowUpRight,
-  ExternalLink,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  ADMIN_PAGE_KEYS,
+  PAGE_BY_KEY,
+  hasPageKeyAccess,
+} from "@/lib/rbac-registry";
 
-export function UserSidebar({ mobileOpen, setMobileOpen }) {
+export function UserSidebar({
+  mobileOpen,
+  setMobileOpen,
+  initialRbac = null,
+  canBootstrapSuperAdmin = false,
+}) {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const router = useRouter();
+  const { data: session, status } = useSession();
   const [collapsed, setCollapsed] = useState(false);
+  const [switchingToAdmin, setSwitchingToAdmin] = useState(false);
+  const [rbacState, setRbacState] = useState({
+    rbac: initialRbac,
+    canBootstrapSuperAdmin: Boolean(canBootstrapSuperAdmin),
+  });
+
+  useEffect(() => {
+    let active = true;
+    async function syncPermissions() {
+      try {
+        const res = await fetch("/api/auth/permissions", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && data?.success && data.permissions) {
+          setRbacState({
+            rbac: data.permissions,
+            canBootstrapSuperAdmin: Boolean(data.canBootstrapSuperAdmin),
+          });
+        }
+      } catch {
+        // Fallback silently to initialRbac
+      }
+    }
+    syncPermissions();
+    const handler = () => syncPermissions();
+    window.addEventListener("rbac-updated", handler);
+    return () => {
+      active = false;
+      window.removeEventListener("rbac-updated", handler);
+    };
+  }, [pathname]);
 
   const currentUser = session?.user || {};
-  const userName = currentUser.name || "Authenticated User";
-  const userImage = currentUser.image || "";
+  const liveRbac = rbacState.rbac;
+  const userName = liveRbac?.name || currentUser.name || "Authenticated User";
+  const userImage = liveRbac?.profileImage || currentUser.image || "";
   const userInitial = userName.charAt(0).toUpperCase();
+
+  const isSuperAdmin = Boolean(liveRbac?.isSuperAdmin ?? currentUser.isSuperAdmin);
+  const allowedPageKeys = Array.isArray(liveRbac?.allowedPageKeys)
+    ? liveRbac.allowedPageKeys
+    : Array.isArray(currentUser.allowedPageKeys)
+      ? currentUser.allowedPageKeys
+      : [];
+
+  // Show Admin Portal Switch whenever the user's role grants >= 1 Admin Portal page
+  // (e.g., `super-admin`, `admin`, `content reviewer`, or a custom admin role).
+  const firstPermittedAdminKey = isSuperAdmin
+    ? "admin.dashboard"
+    : ADMIN_PAGE_KEYS.find((k) => allowedPageKeys.includes(k)) ||
+      (rbacState.canBootstrapSuperAdmin ? "admin.roles" : null);
+  const adminLandingHref = firstPermittedAdminKey
+    ? PAGE_BY_KEY[firstPermittedAdminKey]?.routePath
+    : null;
+  const hasAdminAccess = Boolean(
+    adminLandingHref && (liveRbac || status === "authenticated")
+  );
+
+  const handleSwitchToAdmin = () => {
+    if (!hasAdminAccess || !adminLandingHref || switchingToAdmin) return;
+    setSwitchingToAdmin(true);
+    setMobileOpen?.(false);
+    router.push(adminLandingHref);
+  };
 
   const navItems = [
     {
+      pageKey: "user.dashboard",
       label: "Dashboard",
       href: "/dashboard/user",
       icon: LayoutDashboard,
       active: pathname === "/dashboard/user",
     },
     {
+      pageKey: "user.products",
       label: "Products",
       href: "/dashboard/user/products",
       icon: Layers,
@@ -46,13 +117,24 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Catalog",
     },
     {
+      pageKey: "user.track",
       label: "Track My Product",
       href: "/dashboard/user/track",
       icon: Clock,
       active: pathname.startsWith("/dashboard/user/track"),
       badge: "Requests",
     },
+    // User My Replies route: lets authenticated users view, edit, and delete only their own blog replies
     {
+      pageKey: "user.replies",
+      label: "My Replies",
+      href: "/dashboard/user/replies",
+      icon: MessageSquare,
+      active: pathname.startsWith("/dashboard/user/replies"),
+      badge: "Blog",
+    },
+    {
+      pageKey: "user.profile",
       label: "Profile",
       href: "/dashboard/user/profile",
       icon: User,
@@ -60,6 +142,10 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Account",
     },
   ];
+
+  const visibleNavItems = navItems.filter((item) =>
+    hasPageKeyAccess(allowedPageKeys, item.pageKey, isSuperAdmin)
+  );
 
   const secondaryNavItems = [
     {
@@ -165,7 +251,7 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
               </p>
             )}
             <nav className="space-y-1">
-              {navItems.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
@@ -173,10 +259,11 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-all group relative",
+                      "group flex items-center gap-3 rounded-md px-3 py-2 text-xs font-medium transition-colors relative",
                       item.active
-                        ? "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold shadow-2xs border border-indigo-500/20"
-                        : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-neutral-200"
+                        ? "bg-neutral-100 dark:bg-white/5 text-neutral-900 dark:text-white border-l-2 border-indigo-600 dark:border-sky-100 font-semibold"
+                        : "text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-white/5 dark:hover:text-neutral-200",
+                      collapsed && "justify-center px-2"
                     )}
                     title={collapsed ? item.label : undefined}
                   >
@@ -184,8 +271,8 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
                       className={cn(
                         "size-4 shrink-0 transition-colors",
                         item.active
-                          ? "text-indigo-600 dark:text-indigo-400"
-                          : "text-neutral-500 group-hover:text-neutral-800 dark:text-neutral-400 dark:group-hover:text-neutral-200"
+                          ? "text-neutral-900 dark:text-white"
+                          : "text-neutral-400 group-hover:text-neutral-700 dark:text-neutral-500 dark:group-hover:text-neutral-300"
                       )}
                     />
                     {!collapsed && (
@@ -193,21 +280,9 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
                     )}
 
                     {!collapsed && item.badge && (
-                      <span
-                        className={cn(
-                          "text-[9px] font-mono px-1.5 py-0.5 rounded uppercase tracking-wider",
-                          item.active
-                            ? "bg-indigo-500/20 text-indigo-800 dark:text-indigo-200"
-                            : "bg-neutral-200/60 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400"
-                        )}
-                      >
+                      <span className="rounded px-1.5 py-0.2 text-[9px] font-mono border border-neutral-300 dark:border-white/10 text-neutral-500 dark:text-neutral-400">
                         {item.badge}
                       </span>
-                    )}
-
-                    {/* Active Indicator Bar on Left */}
-                    {item.active && (
-                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-indigo-500 rounded-r-full" />
                     )}
                   </Link>
                 );
@@ -248,24 +323,85 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
               })}
             </div>
           </div>
+
+          {/* Role-Gated Portal Switch: visible whenever role grants >= 1 Admin Portal page */}
+          {hasAdminAccess && (
+            <div>
+              {!collapsed && (
+                <p className="px-3 text-[10px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
+                  Portal Switch
+                </p>
+              )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={switchingToAdmin}
+                aria-label="Switch to Admin View"
+                onClick={handleSwitchToAdmin}
+                disabled={switchingToAdmin}
+                title={
+                  collapsed
+                    ? "Switch to Admin View"
+                    : "Switch back to Admin Dashboard"
+                }
+                className={cn(
+                  "group w-full flex items-center rounded-md border transition-colors cursor-pointer font-sans",
+                  "border-neutral-200 bg-neutral-50/70 hover:border-neutral-400 hover:bg-neutral-100",
+                  "dark:border-white/10 dark:bg-white/[0.03] dark:hover:border-white/25 dark:hover:bg-white/5",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/40 dark:focus-visible:ring-sky-200/40",
+                  collapsed ? "justify-center px-2 py-2" : "justify-between gap-2.5 px-3 py-2",
+                  switchingToAdmin && "opacity-80 cursor-wait"
+                )}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <Sparkles className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-200 transition-transform duration-200 group-hover:scale-105" />
+                  {!collapsed && (
+                    <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200 truncate">
+                      Admin View
+                    </span>
+                  )}
+                </span>
+
+                {/* Pill Toggle Track & Knob */}
+                {!collapsed && (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "relative inline-flex h-4.5 w-8 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200",
+                      switchingToAdmin
+                        ? "bg-indigo-600 dark:bg-sky-300"
+                        : "bg-neutral-300 group-hover:bg-indigo-600/80 dark:bg-neutral-700 dark:group-hover:bg-sky-300/80"
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "inline-block size-3.5 rounded-full bg-white shadow-xs transition-transform duration-200",
+                        switchingToAdmin ? "translate-x-3.5" : "translate-x-0 group-hover:translate-x-0.5"
+                      )}
+                    />
+                  </span>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Bottom Section: User Profile & Actions */}
-      <div className="p-3 border-t border-neutral-200/80 dark:border-white/10 bg-neutral-50/50 dark:bg-black/20">
+      {/* Bottom Section: User Profile & Actions — unified with AdminSidebar footer */}
+      <div className="p-3 border-t border-neutral-200/80 dark:border-white/10 bg-neutral-100/50 dark:bg-black/40">
         <div
           className={cn(
-            "flex items-center gap-3 rounded-xl p-2",
+            "flex items-center gap-2.5",
             collapsed ? "justify-center" : "justify-between"
           )}
         >
           {/* User info */}
           <Link
             href="/dashboard/user/profile"
-            className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-85 transition-opacity group"
+            className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition-opacity group"
             title="View User Profile & Identity"
           >
-            <div className="size-8 rounded-full bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+            <div className="size-8 rounded-full bg-neutral-800 dark:bg-neutral-700 text-white border border-white/10 flex items-center justify-center font-medium text-xs shrink-0 overflow-hidden shadow-2xs">
               {userImage ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -280,10 +416,10 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
 
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                <p className="text-xs font-semibold text-neutral-900 dark:text-white truncate group-hover:text-indigo-600 dark:group-hover:text-sky-100 transition-colors">
                   {userName}
                 </p>
-                <p className="text-[10px] font-mono text-neutral-400 truncate">
+                <p className="text-[10px] font-mono text-neutral-500 truncate">
                   {currentUser.email || "user@enterprise"}
                 </p>
               </div>
@@ -296,7 +432,7 @@ export function UserSidebar({ mobileOpen, setMobileOpen }) {
               type="button"
               onClick={handleSignOut}
               title="Sign out of account"
-              className="size-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors cursor-pointer shrink-0"
+              className="size-7 rounded flex items-center justify-center text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-neutral-200/60 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="size-3.5" />
             </button>

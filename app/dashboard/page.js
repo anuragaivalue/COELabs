@@ -1,19 +1,17 @@
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { getAuthenticatedRbac } from "@/lib/rbac-server";
 
-export default async function DashboardIndexPage() {
-  const session = await getServerSession(authOptions);
+export const dynamic = "force-dynamic";
 
-  if (!session || !session.user) {
-    redirect("/login?returnUrl=/dashboard");
+/**
+ * `/dashboard` smart landing router backed by live MySQL RBAC permissions.
+ */
+export default async function DashboardPage() {
+  const rbac = await getAuthenticatedRbac();
+
+  if (!rbac) {
+    redirect("/login");
   }
 
-  const userType = session.user.userType || session.user.role || "user";
-
-  if (userType === "admin") {
-    redirect("/dashboard/admin");
-  }
-
-  redirect("/dashboard/user");
+  redirect(rbac.landingPath || "/dashboard/user");
 }

@@ -237,7 +237,7 @@ export default function ProductDetailPage({ params }) {
 
   if (error || !product) {
     return (
-      <div className="p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 max-w-xl mx-auto my-12 space-y-4">
+      <div className="p-12 text-center rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 max-w-xl mx-auto my-12 space-y-4 backdrop-blur-sm">
         <AlertCircle className="size-10 text-rose-500 mx-auto" />
         <h2 className="text-base font-bold text-neutral-900 dark:text-white">
           Solution Unavailable
@@ -296,7 +296,7 @@ export default function ProductDetailPage({ params }) {
         <div className="flex items-center gap-3">
           <Link
             href="/dashboard/user/products"
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white hover:border-neutral-400 font-semibold text-xs shadow-2xs transition-all shrink-0 group"
+            className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 shrink-0 group"
           >
             <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
             <span>Back to Products</span>
@@ -305,19 +305,19 @@ export default function ProductDetailPage({ params }) {
           <div className="h-4 w-px bg-neutral-200 dark:bg-white/10 hidden sm:block" />
 
           {/* Breadcrumb trail */}
-          <div className="hidden md:flex items-center gap-1.5 text-xs text-neutral-400">
+          <div className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-neutral-500">
             <Link
               href="/dashboard/user/products"
-              className="hover:text-neutral-700 dark:hover:text-neutral-300"
+              className="hover:text-neutral-900 dark:hover:text-white transition-colors"
             >
               Solutions Catalog
             </Link>
-            <ChevronRight className="size-3 text-neutral-300 dark:text-neutral-600" />
-            <span className="font-mono text-neutral-600 dark:text-neutral-300 font-medium">
+            <ChevronRight className="size-3 text-neutral-400" />
+            <span className="text-neutral-600 dark:text-neutral-300">
               {product.oem}
             </span>
-            <ChevronRight className="size-3 text-neutral-300 dark:text-neutral-600" />
-            <span className="text-neutral-900 dark:text-white font-semibold truncate max-w-xs">
+            <ChevronRight className="size-3 text-neutral-400" />
+            <span className="text-neutral-900 dark:text-white font-medium truncate max-w-xs">
               {product.head}
             </span>
           </div>
@@ -328,17 +328,17 @@ export default function ProductDetailPage({ params }) {
           <button
             type="button"
             onClick={handleCopyShareLink}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white font-semibold text-xs shadow-2xs transition-all cursor-pointer"
+            className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             title="Copy link to this OEM solution"
           >
             {copiedLink ? (
               <>
                 <Check className="size-3.5 text-emerald-500" />
-                <span className="text-emerald-600 dark:text-emerald-400 font-bold">Link Copied!</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Link Copied!</span>
               </>
             ) : (
               <>
-                <Share2 className="size-3.5 text-indigo-500" />
+                <Share2 className="size-3" />
                 <span>Share</span>
               </>
             )}
@@ -350,20 +350,20 @@ export default function ProductDetailPage({ params }) {
               setFormErrors({});
               setRequestModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+            className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
           >
-            <KeyRound className="size-3.5 text-indigo-500" />
+            <KeyRound className="size-3.5" />
             <span>Request Access</span>
           </button>
         </div>
       </div>
 
-      {/* Hero Banner: Solution Overview & Identity */}
-      <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] p-6 lg:p-8 shadow-2xs">
+      {/* Hero Banner: Solution Overview & Identity (OEM Reference Surface) */}
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-start sm:items-center gap-5">
             {/* OEM Logo Badge */}
-            <div className="h-16 w-32 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 p-2.5 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="h-14 w-28 rounded-lg bg-white border border-neutral-200/90 dark:border-white/10 p-2 flex items-center justify-center shrink-0 shadow-2xs">
               {product.oemImage ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -375,34 +375,34 @@ export default function ProductDetailPage({ params }) {
                   }}
                 />
               ) : (
-                <Building2 className="size-8 text-neutral-400" />
+                <Building2 className="size-7 text-neutral-400" />
               )}
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider bg-indigo-500/10 text-indigo-600 dark:text-sky-100 border border-indigo-500/20">
                   {product.oem}
                 </span>
 
                 {product.comingSoon === "Yes" ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border border-indigo-500/20">
                     <span className="size-1 rounded-full bg-indigo-500" />
                     Coming Soon
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                     <span className="size-1 rounded-full bg-emerald-500" />
                     Available
                   </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-900 dark:text-white">
+              <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
                 {product.head}
               </h1>
 
-              <p className="text-xs text-neutral-400 font-mono">
+              <p className="text-[11px] text-neutral-500 font-mono">
                 Product ID: #{product.id} • Key: {product.idKey?.slice(0, 16)}...
               </p>
             </div>
@@ -411,12 +411,12 @@ export default function ProductDetailPage({ params }) {
 
         {/* Executive Summary */}
         {product.headDetails && (
-          <div className="mt-6 p-4.5 rounded-xl bg-indigo-500/5 border border-indigo-500/20">
-            <h3 className="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <div className="mt-5 p-4 rounded-lg bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200/80 dark:border-white/10">
+            <h3 className="text-[10px] font-mono text-indigo-600 dark:text-sky-100 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <ShieldCheck className="size-3.5" />
               <span>Executive Briefing</span>
             </h3>
-            <p className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+            <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
               {product.headDetails}
             </p>
           </div>
@@ -424,29 +424,29 @@ export default function ProductDetailPage({ params }) {
       </div>
 
       {/* Main Content Tabs: Overview & Architecture | Playbooks & Docs | Videos & Demos */}
-      <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] overflow-hidden shadow-2xs">
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm overflow-hidden">
         {/* Navigation Tabs Header */}
-        <div className="flex items-center gap-2 px-6 border-b border-neutral-200 dark:border-white/10 bg-neutral-50/50 dark:bg-neutral-900/60 text-xs font-semibold overflow-x-auto">
+        <div className="flex items-center gap-2 px-6 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.02] text-xs font-medium overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab("overview")}
             className={cn(
-              "py-4 px-2 border-b-2 font-bold transition-all whitespace-nowrap cursor-pointer",
+              "py-3.5 px-2 border-b-2 transition-colors whitespace-nowrap cursor-pointer",
               activeTab === "overview"
-                ? "border-indigo-500 text-neutral-900 dark:text-white"
+                ? "border-indigo-600 dark:border-sky-100 text-neutral-900 dark:text-white font-semibold"
                 : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
             )}
           >
-            Technical Overview & Architecture
+            Technical Overview &amp; Architecture
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab("videos")}
             className={cn(
-              "py-4 px-2 border-b-2 font-bold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5",
+              "py-3.5 px-2 border-b-2 transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5",
               activeTab === "videos"
-                ? "border-indigo-500 text-neutral-900 dark:text-white"
+                ? "border-indigo-600 dark:border-sky-100 text-neutral-900 dark:text-white font-semibold"
                 : "border-transparent text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
             )}
           >
@@ -530,7 +530,7 @@ export default function ProductDetailPage({ params }) {
                 {product.ytvideos.map((yt, idx) => (
                   <div
                     key={idx}
-                    className="rounded-2xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-black shadow-md flex flex-col"
+                    className="rounded-xl overflow-hidden border border-neutral-200 dark:border-white/10 bg-black flex flex-col"
                   >
                     <div className="aspect-video w-full">
                       <iframe
@@ -553,7 +553,7 @@ export default function ProductDetailPage({ params }) {
                 ))}
               </div>
             ) : (
-              <div className="p-16 text-center rounded-2xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-white/10 space-y-3">
+              <div className="p-14 text-center rounded-xl bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/10 space-y-3">
                 <Video className="size-10 mx-auto text-neutral-300 dark:text-neutral-700" />
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
                   Not Available
@@ -587,9 +587,9 @@ export default function ProductDetailPage({ params }) {
             {decodedSupport ? (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Designated Engineer Card */}
-                <div className="lg:col-span-2 p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-br from-neutral-50/70 via-white to-indigo-500/5 dark:from-neutral-900 dark:via-neutral-900/90 dark:to-neutral-800/40 shadow-xs space-y-5">
+                <div className="lg:col-span-2 p-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm space-y-5">
                   <div className="flex items-start gap-4">
-                    <div className="size-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                    <div className="size-11 rounded-lg bg-neutral-100 dark:bg-white/5 text-indigo-600 dark:text-sky-100 border border-neutral-200 dark:border-white/10 flex items-center justify-center shrink-0">
                       <UserCheck className="size-6" />
                     </div>
                     <div>
@@ -643,7 +643,7 @@ export default function ProductDetailPage({ params }) {
                 </div>
 
                 {/* Central Escalation Matrix */}
-                <div className="p-6 rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/50 dark:bg-neutral-900/60 shadow-xs flex flex-col justify-between gap-4">
+                <div className="p-6 rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.02] flex flex-col justify-between gap-4">
                   <div className="space-y-3">
                     <div className="size-9 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center">
                       <LifeBuoy className="size-4.5" />
@@ -690,8 +690,8 @@ export default function ProductDetailPage({ params }) {
               </div>
             ) : (
               /* If no specific engineer assigned, show clean Central Desk */
-              <div className="p-12 text-center rounded-2xl bg-neutral-50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-white/10 space-y-4 max-w-xl mx-auto">
-                <div className="size-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center mx-auto">
+              <div className="p-12 text-center rounded-xl bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/10 space-y-4 max-w-xl mx-auto">
+                <div className="size-11 rounded-lg bg-neutral-100 dark:bg-white/5 text-indigo-600 dark:text-sky-100 border border-neutral-200 dark:border-white/10 flex items-center justify-center mx-auto">
                   <Headphones className="size-6" />
                 </div>
                 <div>
@@ -735,14 +735,14 @@ export default function ProductDetailPage({ params }) {
       {/* ======================================================== */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-xl max-h-[90vh] rounded-2xl bg-white dark:bg-[#0f0f11] border border-neutral-200 dark:border-white/10 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-xl max-h-[90vh] rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Modal Header */}
-            <div className="p-5 border-b border-neutral-200 dark:border-white/10 flex items-start justify-between gap-3 bg-neutral-50/50 dark:bg-neutral-900/50">
+            <div className="p-5 border-b border-neutral-200/80 dark:border-white/10 flex items-start justify-between gap-3 bg-neutral-50/70 dark:bg-white/[0.02]">
               <div>
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                   COE Solution Access
                 </span>
-                <h3 className="text-base font-bold text-neutral-900 dark:text-white mt-0.5">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white mt-0.5 font-sans">
                   Request Access: {product.head}
                 </h3>
               </div>

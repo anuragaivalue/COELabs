@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
  * GET /api/user/requests
@@ -9,15 +8,12 @@ import prisma from "@/lib/prisma";
  */
 export async function GET(request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user || !session.user.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Please sign in." },
-        { status: 401 }
-      );
+    const guard = await requirePagePermission(request, ["user.track", "user.dashboard", "user.products"]);
+    if (!guard.ok) {
+      return guard.response;
     }
 
-    const userEmail = session.user.email.trim();
+    const userEmail = guard.rbac.email;
 
     // Query user's requests joined with content
     const rawRequests = await prisma.$queryRaw`
@@ -72,13 +68,11 @@ export async function GET(request) {
  */
 export async function POST(request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user || !session.user.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Please sign in." },
-        { status: 401 }
-      );
+    const guard = await requirePagePermission(request, ["user.products", "user.track"]);
+    if (!guard.ok) {
+      return guard.response;
     }
+    const session = { user: { name: guard.rbac.name, email: guard.rbac.email } };
 
     const body = await request.json();
     const {

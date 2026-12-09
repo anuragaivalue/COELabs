@@ -1,24 +1,23 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
- * Verify if the requesting session belongs to an authenticated Admin
+ * Verify caller holds live RBAC permission for `admin.requested_users`.
  */
-async function verifyAdminSession() {
-  const session = await getServerSession(authOptions);
-
-  if (!session || !session.user) {
-    return { authorized: false, status: 401, message: "Unauthorized: Sign in required." };
+async function verifyAdminSession(request = null) {
+  const guard = await requirePagePermission(request, "admin.requested_users");
+  if (!guard.ok) {
+    return {
+      authorized: false,
+      status: guard.response.status,
+      message:
+        guard.response.status === 401
+          ? "Unauthorized: Sign in required."
+          : "Forbidden: Requested Users access required.",
+    };
   }
-
-  const role = session.user.userType || session.user.role;
-  if (role !== "admin") {
-    return { authorized: false, status: 403, message: "Forbidden: Admin privileges required." };
-  }
-
-  return { authorized: true, session };
+  return { authorized: true, rbac: guard.rbac, session: { user: guard.rbac } };
 }
 
 /**

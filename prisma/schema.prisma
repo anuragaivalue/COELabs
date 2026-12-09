@@ -67,7 +67,18 @@ model userlist {
   profileImage   String
   accessToken    String
   accessTillDate String
+  roleId         Int?
 
+  // Normalized RBAC relation (non-destructive optional FK to `roles.id`)
+  assignedRole Role?  @relation("UserAssignedRole", fields: [roleId], references: [id], onDelete: SetNull)
+  createdRoles Role[] @relation("RoleCreatedBy")
+
+  // Virtual Prisma back-relations for Blog CMS models (does not alter MySQL `userlist` table)
+  blogPosts   BlogPost[]
+  blogReplies BlogReply[]
+  blogMedia   BlogMedia[]
+
+  @@index([roleId], map: "idx_userlist_roleId")
   @@map("userlist")
 }
 
@@ -363,4 +374,212 @@ model VerificationToken {
 
   @@unique([identifier, token])
   @@map("verification_tokens")
+}
+
+// ==========================================
+// NORMALIZED BLOG CMS MODELS (Linked to `userlist`)
+// ==========================================
+
+enum BlogPostStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
+enum BlogMediaType {
+  IMAGE
+  VIDEO
+}
+
+model BlogCategory {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique(map: "uq_blog_categories_name") @db.VarChar(120)
+  slug        String     @unique(map: "uq_blog_categories_slug") @db.VarChar(140)
+  description String?    @db.VarChar(500)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  posts       BlogPost[]
+
+  @@index([createdAt], map: "idx_blog_categories_createdAt")
+  @@map("blog_categories")
+}
+
+model BlogTag {
+  id           Int              @id @default(autoincrement())
+  name         String           @unique(map: "uq_blog_tags_name") @db.VarChar(80)
+  slug         String           @unique(map: "uq_blog_tags_slug") @db.VarChar(100)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  postMappings BlogTagMapping[]
+
+  @@index([createdAt], map: "idx_blog_tags_createdAt")
+  @@map("blog_tags")
+}
+
+model BlogPost {
+  id               Int              @id @default(autoincrement())
+  title            String           @db.VarChar(255)
+  slug             String           @unique(map: "uq_blog_posts_slug") @db.VarChar(255)
+  content          String           @db.LongText
+  excerpt          String?          @db.VarChar(600)
+  status           BlogPostStatus   @default(DRAFT)
+  publishedAt      DateTime?
+  scheduledFor     DateTime?
+
+  // SEO & OpenGraph metadata
+  metaTitle        String?          @db.VarChar(255)
+  metaDescription  String?          @db.VarChar(500)
+  metaTags         String?          @db.VarChar(500)
+  canonicalUrl     String?          @db.VarChar(1000)
+  ogTitle          String?          @db.VarChar(255)
+  ogDescription    String?          @db.VarChar(500)
+  ogImage          String?          @db.VarChar(1000)
+
+  // Media fields (GCP Cloud Storage URLs)
+  videoUrl         String?          @db.VarChar(1000)
+  featuredImage    String?          @db.VarChar(1000)
+  featuredImageAlt String?          @db.VarChar(255)
+
+  // Ownership & Taxonomy
+  authorId         Int
+  categoryId       Int?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  author           userlist         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  category         BlogCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tagMappings      BlogTagMapping[]
+  media            BlogMedia[]
+  redirects        BlogRedirect[]
+  replies          BlogReply[]
+
+  @@index([authorId], map: "idx_blog_posts_authorId")
+  @@index([categoryId], map: "idx_blog_posts_categoryId")
+  @@index([status], map: "idx_blog_posts_status")
+  @@index([publishedAt], map: "idx_blog_posts_publishedAt")
+  @@index([scheduledFor], map: "idx_blog_posts_scheduledFor")
+  @@index([status, publishedAt], map: "idx_blog_posts_status_publishedAt")
+  @@index([createdAt], map: "idx_blog_posts_createdAt")
+  @@map("blog_posts")
+}
+
+model BlogTagMapping {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  tagId     Int
+  createdAt DateTime @default(now())
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag       BlogTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, tagId], map: "uq_blog_tag_mappings_post_tag")
+  @@index([postId], map: "idx_blog_tag_mappings_postId")
+  @@index([tagId], map: "idx_blog_tag_mappings_tagId")
+  @@map("blog_tag_mappings")
+}
+
+model BlogMedia {
+  id           Int           @id @default(autoincrement())
+  postId       Int?
+  uploadedById Int
+  mediaType    BlogMediaType
+  url          String        @db.VarChar(1000)
+  gcsPath      String        @db.VarChar(500)
+  bucket       String        @db.VarChar(191)
+  filename     String        @db.VarChar(255)
+  mimeType     String        @db.VarChar(120)
+  sizeBytes    Int
+  altText      String?       @db.VarChar(255)
+  createdAt    DateTime      @default(now())
+
+  post         BlogPost?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+  uploadedBy   userlist      @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([postId], map: "idx_blog_media_postId")
+  @@index([uploadedById], map: "idx_blog_media_uploadedById")
+  @@index([mediaType], map: "idx_blog_media_mediaType")
+  @@index([createdAt], map: "idx_blog_media_createdAt")
+  @@map("blog_media")
+}
+
+model BlogRedirect {
+  id         Int       @id @default(autoincrement())
+  fromSlug   String    @unique(map: "uq_blog_redirects_fromSlug") @db.VarChar(255)
+  toSlug     String    @db.VarChar(255)
+  statusCode Int       @default(301)
+  postId     Int?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  post       BlogPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([toSlug], map: "idx_blog_redirects_toSlug")
+  @@index([postId], map: "idx_blog_redirects_postId")
+  @@map("blog_redirects")
+}
+
+model BlogReply {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  authorId  Int
+  body      String   @db.Text
+  videoUrl  String?  @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    userlist @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId], map: "idx_blog_replies_postId")
+  @@index([authorId], map: "idx_blog_replies_authorId")
+  @@index([createdAt], map: "idx_blog_replies_createdAt")
+  @@map("blog_replies")
+}
+
+// ==========================================
+// DYNAMIC ROLE-BASED ACCESS CONTROL (RBAC)
+// Managed exclusively by `super-admin`
+// ==========================================
+
+model Role {
+  id                 Int              @id @default(autoincrement())
+  slug               String           @unique(map: "uq_roles_slug") @db.VarChar(80)
+  name               String           @db.VarChar(120)
+  description        String?          @db.VarChar(500)
+  isSystem           Boolean          @default(false)
+  isSuperAdmin       Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  defaultLandingPath String           @default("/dashboard/user") @db.VarChar(255)
+  createdById        Int?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  createdBy          userlist?        @relation("RoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  assignedUsers      userlist[]       @relation("UserAssignedRole")
+  pageAccesses       RolePageAccess[]
+
+  @@index([isActive], map: "idx_roles_isActive")
+  @@index([createdById], map: "idx_roles_createdById")
+  @@map("roles")
+}
+
+model RolePageAccess {
+  id        Int      @id @default(autoincrement())
+  roleId    Int
+  pageKey   String   @db.VarChar(120)
+  routePath String   @db.VarChar(255)
+  canAccess Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, pageKey], map: "uq_role_page_access_role_page")
+  @@index([roleId], map: "idx_role_page_access_roleId")
+  @@index([pageKey], map: "idx_role_page_access_pageKey")
+  @@map("role_page_access")
 }

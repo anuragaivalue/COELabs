@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
  * GET /api/user/products
- * Retrieves published OEM products for standard authenticated users.
+ * Retrieves published OEM products for authorized User Portal users.
  * Supports:
  *  - ?id=123 (full details with relations)
  *  - ?limit=5 (e.g. for dashboard featured products preview)
@@ -15,12 +14,9 @@ import prisma from "@/lib/prisma";
  */
 export async function GET(request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Please sign in." },
-        { status: 401 }
-      );
+    const guard = await requirePagePermission(request, ["user.products", "user.dashboard"]);
+    if (!guard.ok) {
+      return guard.response;
     }
 
     const { searchParams } = new URL(request.url);

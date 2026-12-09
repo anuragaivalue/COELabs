@@ -9,14 +9,13 @@ import { SpecializedBento } from "@/components/sections/specialized-bento";
 import { AudienceBenefits } from "@/components/sections/audience-benefits";
 import { StacksExplorer } from "@/components/sections/stacks-explorer";
 import { AcceleratorsSection } from "@/components/sections/accelerators-section";
-import { InsightsSection } from "@/components/sections/insights-section";
+import { BlogFeedSection } from "@/components/blog/blog-feed-section";
 import { ContactSection } from "@/components/sections/contact-section";
 import { ScrollEffects } from "@/components/ui/scroll-effects";
 import { AmbientTelemetry } from "@/components/ui/ambient-telemetry";
 import {
   ChevronBladeSection,
   DualGateLaserSection,
-  EditorialMaskSection,
   FocusGlideSection,
   RadialApertureSection,
   SmokyMistSection,
@@ -76,10 +75,10 @@ export default function Home() {
           <AcceleratorsSection />
         </FocusGlideSection>
 
-        {/* Transition: EditorialMaskSection (Sharp) — Cyber Security News & technical guides reading-order reveal */}
-        <EditorialMaskSection>
-          <InsightsSection />
-        </EditorialMaskSection>
+        {/* Transition: ThermalHazeSection (Soft glass/blur) — Public CoE Blog & Community Replies (replaces Cybersecurity News) */}
+        <ThermalHazeSection>
+          <BlogFeedSection />
+        </ThermalHazeSection>
 
         {/* Transition: SmokyMistSection (Soft) — Contact & executive briefing CTA (alternates after EditorialMask) */}
         <SmokyMistSection>

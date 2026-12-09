@@ -22,22 +22,114 @@ import { MARKETPLACE_OEMS, TOTAL_AUDITED_PRODUCTS, TOTAL_AUDITED_OEMS } from "@/
    CONFIG — clearly named top-level constants for easy manual editing
    ============================================================ */
 
-// Where a click on a card goes (fallback route when no OEM name/link exists)
+// Where a click on a card goes (fallback routes when no matching Marketplace records exist)
 const MARKETPLACE_HREF = "/portal/marketplace";
+const MARKETPLACE_STACKS_HREF = "/portal/marketplace?tab=stacks#solutions-stack";
 const OEM_API_ENDPOINT = "/api/oems";
+const MARKETPLACE_STACKS_API_ENDPOINT = "/api/marketplace/solution-stacks";
+const MARKETPLACE_CONTENT_API_ENDPOINT = "/api/marketplace/content";
 const OEM_API_TIMEOUT_MS = 6000;
 
-function getPartnerSolutionsHref(oem) {
-  if (oem?.href && oem.href !== "#") return oem.href;
+/**
+ * Normalize text the same way /portal/marketplace filters OEMs & Solution Stacks
+ * so we know before navigating whether a prefilled search query will return matches.
+ */
+function normalizeMarketplaceText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function hasMatchingPartnerSolution(name, livePartners) {
+  const q = String(name || "").toLowerCase().trim();
+  if (!q || !Array.isArray(livePartners) || livePartners.length === 0) return false;
+  const qNorm = normalizeMarketplaceText(q);
+  return livePartners.some((item) => {
+    const oem = String(item?.oem || "");
+    const head = String(item?.head || "");
+    const headDetails = String(item?.headDetails || "");
+    return (
+      oem.toLowerCase().includes(q) ||
+      head.toLowerCase().includes(q) ||
+      headDetails.toLowerCase().includes(q) ||
+      (qNorm.length > 0 &&
+        (normalizeMarketplaceText(oem).includes(qNorm) ||
+          normalizeMarketplaceText(head).includes(qNorm)))
+    );
+  });
+}
+
+function hasMatchingSolutionStack(name, liveStacks) {
+  const q = String(name || "").toLowerCase().trim();
+  if (!q || !Array.isArray(liveStacks) || liveStacks.length === 0) return false;
+  const qNorm = normalizeMarketplaceText(q);
+  return liveStacks.some((item) => {
+    const oem = String(item?.oem || "");
+    const head = String(item?.head || "");
+    const headDetails = String(item?.headDetails || "");
+    const subs = Array.isArray(item?.subCategories) ? item.subCategories : [];
+    return (
+      oem.toLowerCase().includes(q) ||
+      head.toLowerCase().includes(q) ||
+      headDetails.toLowerCase().includes(q) ||
+      subs.some((s) => String(s).toLowerCase().includes(q)) ||
+      (qNorm.length > 0 &&
+        (normalizeMarketplaceText(oem).includes(qNorm) ||
+          normalizeMarketplaceText(head).includes(qNorm) ||
+          subs.some((s) => normalizeMarketplaceText(s).includes(qNorm))))
+    );
+  });
+}
+
+/**
+ * Barrel Carousel -> Marketplace URL Mapping (Solution Stack & Partner Cards):
+ * - Cards with no product preview list (`products.length === 0`) display "Solution Stacks".
+ * - Clicking a card body routes to `/portal/marketplace?partner=<Name>#oem-partners` ONLY
+ *   when matching OEM Partner records exist; otherwise it checks for matching Solution Stacks
+ *   and falls back cleanly to `/portal/marketplace?tab=stacks#solutions-stack` (for Solution
+ *   Stack cards) or `/portal/marketplace` rather than landing on an empty search result.
+ * - Clicking the "Solution Stacks" button/popover routes to `/portal/marketplace?oem=<Name>#solutions-stack`
+ *   ONLY when matching Solution Stacks exist; otherwise it opens `/portal/marketplace?tab=stacks#solutions-stack`
+ *   with the populated "Solution Stacks" tab pre-selected.
+ * To override a specific card manually, set a custom `href` or `stacksHref` that does not
+ * use the default `?partner=` / `?oem=` search params.
+ */
+function getPartnerSolutionsHref(oem, catalog) {
   const name = String(oem?.name || "").trim();
-  if (!name) return MARKETPLACE_HREF;
+  const isSolutionStackCard = !Array.isArray(oem?.products) || oem.products.length === 0;
+  if (!name) return isSolutionStackCard ? MARKETPLACE_STACKS_HREF : MARKETPLACE_HREF;
+
+  if (catalog?.partnersLoaded) {
+    if (hasMatchingPartnerSolution(name, catalog.partners)) {
+      return `${MARKETPLACE_HREF}?partner=${encodeURIComponent(name)}#oem-partners`;
+    }
+    if (catalog?.stacksLoaded && hasMatchingSolutionStack(name, catalog.stacks)) {
+      return `${MARKETPLACE_HREF}?oem=${encodeURIComponent(name)}#solutions-stack`;
+    }
+    return isSolutionStackCard ? MARKETPLACE_STACKS_HREF : MARKETPLACE_HREF;
+  }
+
+  // While live catalog metadata is still loading, avoid sending Solution Stack cards to an unverified search query
+  if (isSolutionStackCard) return MARKETPLACE_STACKS_HREF;
+  if (oem?.href && oem.href !== "#") return oem.href;
   return `${MARKETPLACE_HREF}?partner=${encodeURIComponent(name)}#oem-partners`;
 }
 
-function getSolutionStacksHref(oem) {
-  if (oem?.stacksHref && oem.stacksHref !== "#") return oem.stacksHref;
+function getSolutionStacksHref(oem, catalog) {
   const name = String(oem?.name || "").trim();
-  if (!name) return `${MARKETPLACE_HREF}#solutions-stack`;
+  const isSolutionStackCard = !Array.isArray(oem?.products) || oem.products.length === 0;
+  if (!name) return MARKETPLACE_STACKS_HREF;
+
+  if (catalog?.stacksLoaded) {
+    if (hasMatchingSolutionStack(name, catalog.stacks)) {
+      return `${MARKETPLACE_HREF}?oem=${encodeURIComponent(name)}#solutions-stack`;
+    }
+    return MARKETPLACE_STACKS_HREF;
+  }
+
+  // While live Solution Stacks are loading, default Solution Stack cards to the populated tab view
+  if (isSolutionStackCard) return MARKETPLACE_STACKS_HREF;
+  if (oem?.stacksHref && oem.stacksHref !== "#") return oem.stacksHref;
   return `${MARKETPLACE_HREF}?oem=${encodeURIComponent(name)}#solutions-stack`;
 }
 
@@ -225,12 +317,12 @@ function SelectionCard({
    Clicking inside routes to /portal/marketplace Solution Stacks prefilled with OEM name
    ============================================================ */
 
-function ProductsPopover({ popover, onEnter, onLeave, onClose, onSelectStacks }) {
+function ProductsPopover({ popover, marketplaceCatalog, onEnter, onLeave, onClose, onSelectStacks }) {
   if (typeof document === "undefined" || !document.body) return null;
 
   const { oem, rect } = popover;
   const products = Array.isArray(oem.products) ? oem.products : [];
-  const stacksHref = getSolutionStacksHref(oem);
+  const stacksHref = getSolutionStacksHref(oem, marketplaceCatalog);
 
   const viewportW = window.innerWidth;
   const viewportH = window.innerHeight;
@@ -391,8 +483,15 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
   const [oems, setOems] = useState(
     Array.isArray(initialOems) && initialOems.length > 0 ? initialOems : MARKETPLACE_OEMS
   );
+  const [marketplaceCatalog, setMarketplaceCatalog] = useState({
+    stacks: [],
+    partners: [],
+    stacksLoaded: false,
+    partnersLoaded: false
+  });
 
   // Primary source: Read-only MySQL `oem` table via /api/oems
+  // Also reads existing Marketplace catalog endpoints so Solution Stack cards never route to empty searches
   // Secondary fallback: local MARKETPLACE_OEMS array if DB/API fails, times out, or is empty
   useEffect(() => {
     let isActive = true;
@@ -401,15 +500,58 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
 
     async function loadOemsFromDb() {
       try {
-        const res = await fetch(OEM_API_ENDPOINT, {
-          method: "GET",
-          signal: controller.signal,
-          cache: "no-store"
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (isActive && Array.isArray(data?.oems) && data.oems.length > 0) {
-          setOems(data.oems);
+        const [oemsRes, stacksRes, partnersRes] = await Promise.allSettled([
+          fetch(OEM_API_ENDPOINT, {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store"
+          }),
+          fetch(MARKETPLACE_STACKS_API_ENDPOINT, {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store"
+          }),
+          fetch(MARKETPLACE_CONTENT_API_ENDPOINT, {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store"
+          })
+        ]);
+
+        if (oemsRes.status === "fulfilled" && oemsRes.value.ok) {
+          const data = await oemsRes.value.json();
+          if (isActive && Array.isArray(data?.oems) && data.oems.length > 0) {
+            setOems(data.oems);
+          }
+        }
+
+        let nextStacks = [];
+        let stacksLoaded = false;
+        if (stacksRes.status === "fulfilled" && stacksRes.value.ok) {
+          const stacksData = await stacksRes.value.json();
+          if (stacksData?.success && Array.isArray(stacksData.stacks)) {
+            nextStacks = stacksData.stacks;
+            stacksLoaded = true;
+          }
+        }
+
+        let nextPartners = [];
+        let partnersLoaded = false;
+        if (partnersRes.status === "fulfilled" && partnersRes.value.ok) {
+          const partnersData = await partnersRes.value.json();
+          if (partnersData?.success && Array.isArray(partnersData.solutions)) {
+            nextPartners = partnersData.solutions;
+            partnersLoaded = true;
+          }
+        }
+
+        if (isActive && (stacksLoaded || partnersLoaded)) {
+          setMarketplaceCatalog({
+            stacks: nextStacks,
+            partners: nextPartners,
+            stacksLoaded,
+            partnersLoaded
+          });
         }
       } catch {
         // Keep local/static fallback array seamlessly on DB/network error or timeout
@@ -568,24 +710,24 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
     if (delta) rotation.set(rotation.get() - delta * WHEEL_DEG_PER_PX);
   };
 
-  /* ---- card click -> Marketplace Partner Solutions prefill (ignored on drag) ---- */
+  /* ---- card click -> Marketplace Partner Solutions (or Solution Stacks / Marketplace fallback if unmatched) ---- */
   const handleCardClick = useCallback(
     (oem) => {
       if (dragRef.current.moved > DRAG_CLICK_THRESHOLD_PX) return;
       setPopover(null);
-      router.push(getPartnerSolutionsHref(oem));
+      router.push(getPartnerSolutionsHref(oem, marketplaceCatalog));
     },
-    [router]
+    [router, marketplaceCatalog]
   );
 
-  /* ---- hover section click -> Marketplace Solution Stacks prefill ---- */
+  /* ---- hover section click -> Marketplace Solution Stacks (filtered when matched, else populated Solution Stacks tab) ---- */
   const handleHoverSectionClick = useCallback(
     (oem) => {
       if (dragRef.current.moved > DRAG_CLICK_THRESHOLD_PX) return;
       setPopover(null);
-      router.push(getSolutionStacksHref(oem));
+      router.push(getSolutionStacksHref(oem, marketplaceCatalog));
     },
-    [router]
+    [router, marketplaceCatalog]
   );
 
   // Jump directly to a specific card
@@ -755,6 +897,7 @@ export function FullCardSelection({ oems: initialOems = MARKETPLACE_OEMS }) {
       {popover && (
         <ProductsPopover
           popover={popover}
+          marketplaceCatalog={marketplaceCatalog}
           onEnter={cancelClosePopover}
           onLeave={scheduleClosePopover}
           onClose={() => setPopover(null)}

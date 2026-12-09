@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -12,37 +12,162 @@ import {
   ChevronRight,
   LogOut,
   Sparkles,
-  ShieldAlert,
+  Clock,
   X,
   ClipboardList,
   ArrowUpRight,
   Archive,
   Building2,
   FileText,
+  BookOpen,
   User,
+  KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  ADMIN_PAGE_KEYS,
+  PAGE_BY_KEY,
+  USER_PAGE_KEYS,
+  hasPageKeyAccess,
+} from "@/lib/rbac-registry";
 
-export function AdminSidebar({ mobileOpen, setMobileOpen }) {
+// Admin Sidebar TELEMETRY polling configuration (read-only ping + pending queue count)
+// Adjust TELEMETRY_POLL_INTERVAL_MS (default 60s) if you want faster/slower live refreshes.
+const TELEMETRY_API_ENDPOINT = "/api/admin/telemetry";
+const TELEMETRY_POLL_INTERVAL_MS = 60000;
+
+export function AdminSidebar({
+  mobileOpen,
+  setMobileOpen,
+  initialRbac = null,
+  canBootstrapSuperAdmin = false,
+}) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const [collapsed, setCollapsed] = useState(false);
+  const [rbacState, setRbacState] = useState({
+    rbac: initialRbac,
+    canBootstrapSuperAdmin: Boolean(canBootstrapSuperAdmin),
+  });
+
+  // Sync live RBAC permissions so changes made by super-admin reflect in sidebar navigation
+  useEffect(() => {
+    let active = true;
+    async function syncPermissions() {
+      try {
+        const res = await fetch("/api/auth/permissions", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active && data?.success && data.permissions) {
+          setRbacState({
+            rbac: data.permissions,
+            canBootstrapSuperAdmin: Boolean(data.canBootstrapSuperAdmin),
+          });
+        }
+      } catch {
+        // Keep server-provided initialRbac on transient network errors
+      }
+    }
+    syncPermissions();
+    const handler = () => syncPermissions();
+    window.addEventListener("rbac-updated", handler);
+    return () => {
+      active = false;
+      window.removeEventListener("rbac-updated", handler);
+    };
+  }, [pathname]);
+
+  // Live TELEMETRY state populated from GET /api/admin/telemetry on mount + gentle interval
+  const [telemetry, setTelemetry] = useState({
+    loading: true,
+    connected: null,
+    latencyMs: null,
+    pendingCount: null,
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    let activeController = null;
+
+    async function fetchTelemetry() {
+      if (activeController) activeController.abort();
+      activeController = new AbortController();
+
+      try {
+        const res = await fetch(TELEMETRY_API_ENDPOINT, {
+          method: "GET",
+          cache: "no-store",
+          signal: activeController.signal,
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (!isMounted) return;
+
+        setTelemetry({
+          loading: false,
+          connected: Boolean(data?.connected),
+          latencyMs: typeof data?.latencyMs === "number" ? data.latencyMs : null,
+          pendingCount: typeof data?.pendingCount === "number" ? data.pendingCount : null,
+        });
+      } catch (err) {
+        if (err?.name === "AbortError" || !isMounted) return;
+        setTelemetry({
+          loading: false,
+          connected: false,
+          latencyMs: null,
+          pendingCount: null,
+        });
+      }
+    }
+
+    fetchTelemetry();
+    const intervalId = setInterval(fetchTelemetry, TELEMETRY_POLL_INTERVAL_MS);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+      if (activeController) activeController.abort();
+    };
+  }, []);
 
   const currentUser = session?.user || {};
-  const userName = currentUser.name || "Administrator";
-  const userImage = currentUser.image || "";
+  const liveRbac = rbacState.rbac;
+  const userName = liveRbac?.name || currentUser.name || "Administrator";
+  const userImage = liveRbac?.profileImage || currentUser.image || "";
   const userInitial = userName.charAt(0).toUpperCase();
+
+  const isSuperAdmin = Boolean(liveRbac?.isSuperAdmin ?? currentUser.isSuperAdmin);
+  const allowedPageKeys = Array.isArray(liveRbac?.allowedPageKeys)
+    ? liveRbac.allowedPageKeys
+    : Array.isArray(currentUser.allowedPageKeys)
+      ? currentUser.allowedPageKeys
+      : [];
+  const bootstrapAvailable = Boolean(rbacState.canBootstrapSuperAdmin);
+  const roleDisplayName = liveRbac?.roleName || currentUser.roleName || currentUser.roleSlug || "Admin";
+  const firstPermittedAdminKey = isSuperAdmin
+    ? "admin.dashboard"
+    : ADMIN_PAGE_KEYS.find((k) => allowedPageKeys.includes(k)) || "admin.dashboard";
+  const firstPermittedUserKey = isSuperAdmin
+    ? "user.dashboard"
+    : USER_PAGE_KEYS.find((k) => allowedPageKeys.includes(k)) || null;
+  const firstPermittedAdminHref = PAGE_BY_KEY[firstPermittedAdminKey]?.routePath || "/dashboard/admin";
+  const firstPermittedUserHref = firstPermittedUserKey ? PAGE_BY_KEY[firstPermittedUserKey]?.routePath : null;
+  const canViewOwnAdminProfile = hasPageKeyAccess(allowedPageKeys, "admin.profile", isSuperAdmin);
 
   const navItems = [
     {
+      pageKey: "admin.dashboard",
       label: "Dashboard",
       href: "/dashboard/admin",
       icon: LayoutDashboard,
       active: pathname === "/dashboard/admin",
     },
     {
+      pageKey: "admin.users",
       label: "Users",
-      href: "/dashboard/admin/userlist",
+      href: "/dashboard/admin/users",
       icon: Users,
       active:
         pathname.startsWith("/dashboard/admin/users") ||
@@ -50,6 +175,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Manage",
     },
     {
+      pageKey: "admin.requested_users",
       label: "Requested Users",
       href: "/dashboard/admin/requested-users",
       icon: ClipboardList,
@@ -59,6 +185,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Labs",
     },
     {
+      pageKey: "admin.archived_users",
       label: "Archived Users",
       href: "/dashboard/admin/archived-users",
       icon: Archive,
@@ -68,6 +195,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Vault",
     },
     {
+      pageKey: "admin.oems",
       label: "OEMs",
       href: "/dashboard/admin/oems",
       icon: Building2,
@@ -77,6 +205,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
       badge: "Brands",
     },
     {
+      pageKey: "admin.new_content",
       label: "New Content",
       href: "/dashboard/admin/new-content",
       icon: FileText,
@@ -85,26 +214,96 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
         pathname.startsWith("/dashboard/admin/content"),
       badge: "Studio",
     },
+    // Admin Blog sub-panel route: manage blog posts, GCP video clips, and user replies
     {
+      pageKey: "admin.blog",
+      label: "Blog",
+      href: "/dashboard/admin/blog",
+      icon: BookOpen,
+      active: pathname.startsWith("/dashboard/admin/blog"),
+      badge: "Posts",
+    },
+    // Super-Admin RBAC governance page (or one-time Admin bootstrap when 0 super-admins exist)
+    {
+      pageKey: "admin.roles",
+      label: "Roles & Access",
+      href: "/dashboard/admin/roles",
+      icon: KeyRound,
+      active: pathname.startsWith("/dashboard/admin/roles"),
+      badge: "RBAC",
+    },
+    // Keeps Admin Profile inside the Admin dashboard layout instead of redirecting to /dashboard/user/profile
+    {
+      pageKey: "admin.profile",
       label: "Profile",
-      href: "/dashboard/user/profile",
+      href: "/dashboard/admin/profile",
       icon: User,
-      active: pathname.startsWith("/dashboard/user/profile"),
+      active: pathname.startsWith("/dashboard/admin/profile"),
       badge: "Account",
     },
   ];
+
+  const visibleNavItems = navItems.filter((item) => {
+    if (item.pageKey === "admin.roles") {
+      return isSuperAdmin || bootstrapAvailable;
+    }
+    return hasPageKeyAccess(allowedPageKeys, item.pageKey, isSuperAdmin);
+  });
+
+  // Live TELEMETRY rows: Database ping latency (ms / Offline) & Pending Queue count
+  const dbStatusText = telemetry.loading
+    ? "..."
+    : telemetry.connected && telemetry.latencyMs !== null
+    ? `${telemetry.latencyMs}ms`
+    : "Offline";
+  const dbStatusDotClass = telemetry.loading
+    ? "bg-neutral-400 animate-pulse"
+    : telemetry.connected
+    ? "bg-emerald-500"
+    : "bg-rose-500";
+  const dbStatusTextClass = telemetry.loading
+    ? "text-neutral-400 dark:text-neutral-500"
+    : telemetry.connected
+    ? "text-emerald-600 dark:text-emerald-400"
+    : "text-rose-600 dark:text-rose-400";
+
+  const hasPendingCount = telemetry.connected && telemetry.pendingCount !== null;
+  const pendingStatusText = telemetry.loading
+    ? "..."
+    : hasPendingCount
+    ? `${telemetry.pendingCount} Pending`
+    : "Offline";
+  const pendingStatusDotClass = telemetry.loading
+    ? "bg-neutral-400 animate-pulse"
+    : !hasPendingCount
+    ? "bg-rose-500"
+    : telemetry.pendingCount > 0
+    ? "bg-amber-500"
+    : "bg-emerald-500";
+  const pendingStatusTextClass = telemetry.loading
+    ? "text-neutral-400 dark:text-neutral-500"
+    : !hasPendingCount
+    ? "text-rose-600 dark:text-rose-400"
+    : telemetry.pendingCount > 0
+    ? "text-amber-600 dark:text-amber-400"
+    : "text-emerald-600 dark:text-emerald-400";
 
   const secondaryNavItems = [
     {
       label: "Database",
       icon: Database,
-      badge: "ivaluecoe",
-      tag: "Live",
+      tag: dbStatusText,
+      dotClass: dbStatusDotClass,
+      textClass: dbStatusTextClass,
+      tooltip: `Database: ${dbStatusText}`,
     },
     {
-      label: "RBAC Security",
-      icon: ShieldAlert,
-      tag: "Active",
+      label: "Pending Queue",
+      icon: Clock,
+      tag: pendingStatusText,
+      dotClass: pendingStatusDotClass,
+      textClass: pendingStatusTextClass,
+      tooltip: `Pending Queue: ${pendingStatusText}`,
     },
   ];
 
@@ -128,7 +327,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
           )}
         >
           <Link
-            href="/dashboard/admin"
+            href={firstPermittedAdminHref}
             className={cn(
               "flex items-center gap-2.5 transition-opacity hover:opacity-90",
               collapsed ? "justify-center" : "overflow-hidden"
@@ -198,7 +397,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
               </p>
             )}
             <nav className="space-y-1">
-              {navItems.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
@@ -236,7 +435,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
             </nav>
           </div>
 
-          {/* System Telemetry */}
+          {/* System Telemetry (live DB ping + pending lab requests queue via /api/admin/telemetry) */}
           <div>
             {!collapsed && (
               <p className="px-3 text-[10px] font-mono uppercase tracking-wider text-neutral-400 dark:text-neutral-500 mb-2">
@@ -253,15 +452,20 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                       "flex items-center gap-3 rounded-md px-3 py-1.5 text-xs text-neutral-500 dark:text-neutral-400 select-none",
                       collapsed && "justify-center px-2"
                     )}
-                    title={collapsed ? item.label : undefined}
+                    title={collapsed ? item.tooltip : item.tooltip}
                   >
                     <Icon className="size-3.5 shrink-0 text-neutral-400 dark:text-neutral-500" />
                     {!collapsed && (
                       <>
                         <span className="flex-1 truncate text-[11px]">{item.label}</span>
                         {item.tag && (
-                          <span className="flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
-                            <span className="size-1 rounded-full bg-emerald-500" />
+                          <span
+                            className={cn(
+                              "flex items-center gap-1 text-[10px] font-mono shrink-0",
+                              item.textClass
+                            )}
+                          >
+                            <span className={cn("size-1 rounded-full", item.dotClass)} />
                             {item.tag}
                           </span>
                         )}
@@ -292,17 +496,19 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                 <ArrowUpRight className="size-3.5 shrink-0" />
                 {!collapsed && <span>Public Website</span>}
               </Link>
-              <Link
-                href="/dashboard/user"
-                className={cn(
-                  "flex items-center gap-3 rounded-md px-3 py-1.5 text-[11px] text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors",
-                  collapsed && "justify-center px-2"
-                )}
-                title={collapsed ? "User Dashboard View" : undefined}
-              >
-                <Sparkles className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-200" />
-                {!collapsed && <span>User View</span>}
-              </Link>
+              {firstPermittedUserHref && (
+                <Link
+                  href={firstPermittedUserHref}
+                  className={cn(
+                    "flex items-center gap-3 rounded-md px-3 py-1.5 text-[11px] text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors",
+                    collapsed && "justify-center px-2"
+                  )}
+                  title={collapsed ? "User Dashboard View" : undefined}
+                >
+                  <Sparkles className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-200" />
+                  {!collapsed && <span>User View</span>}
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -339,10 +545,12 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2.5">
+            {/* Footer profile link stays inside /dashboard/admin/profile to preserve Admin sidebar layout */}
             <Link
-              href="/dashboard/user/profile"
+              href={canViewOwnAdminProfile ? "/dashboard/admin/profile" : "#"}
+              onClick={() => setMobileOpen(false)}
               className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity group"
-              title="View Account Profile"
+              title="View Admin Account Profile"
             >
               <div className="size-8 rounded-full bg-neutral-800 dark:bg-neutral-700 flex items-center justify-center text-white font-medium text-xs shrink-0 overflow-hidden border border-white/10 shadow-2xs">
                 {userImage ? (
@@ -357,7 +565,7 @@ export function AdminSidebar({ mobileOpen, setMobileOpen }) {
                   {userName}
                 </span>
                 <span className="text-[10px] text-neutral-500 truncate">
-                  Super Admin
+                  {roleDisplayName}
                 </span>
               </div>
             </Link>

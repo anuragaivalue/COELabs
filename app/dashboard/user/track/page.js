@@ -214,53 +214,58 @@ export default function UserTrackMyProductPage() {
         </div>
       )}
 
-      {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80 dark:border-white/10">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20">
-              <Clock className="size-5" />
-            </span>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-              Track My Product Requests
+      {/* Header Banner — Unified with OEM brands & technology partners reference */}
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
+                Request Tracking
+              </span>
+              <span className="text-neutral-300 dark:text-neutral-700">•</span>
+              <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-white/10 text-neutral-500">
+                {requests.length} Requests
+              </span>
+            </div>
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
+              Track my{" "}
+              <span className="font-medium tracking-tight text-indigo-600 dark:text-sky-100">
+                product requests
+              </span>
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-700/50">
-              {requests.length} Requests
-            </span>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
+              Real-time tracking of your OEM evaluation requests, scheduled timeframes, and provisioned sandbox VDI credentials.
+            </p>
           </div>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Real-time tracking of your OEM evaluation requests, scheduled
-            timeframes, and provisioned sandbox VDI credentials.
-          </p>
-        </div>
 
-        <Link
-          href="/dashboard/user/products"
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black text-xs font-bold shadow-md shadow-indigo-500/20 transition-all self-start md:self-auto"
-        >
-          <Layers className="size-3.5" />
-          <span>Explore More Products</span>
-        </Link>
+          <Link
+            href="/dashboard/user/products"
+            className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors self-start md:self-auto"
+          >
+            <Layers className="size-3.5" />
+            <span>Explore More Products</span>
+          </Link>
+        </div>
       </div>
 
-      {/* KPI Status Strip (Exact Admin Style) */}
+      {/* KPI Status Strip — OEM Reference hairline cards & medium tabular numbers */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div
           onClick={() => setStatusFilter("all")}
           className={cn(
-            "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
+            "p-4 rounded-xl border transition cursor-pointer backdrop-blur-sm",
             statusFilter === "all"
-              ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
-              : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
+              ? "bg-white/90 dark:bg-white/[0.06] border-neutral-400 dark:border-white/30"
+              : "bg-white/70 dark:bg-black/30 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25"
           )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider">
               All Inquiries
             </span>
             <Clock className="size-3.5 text-neutral-400" />
           </div>
-          <p className="text-2xl font-bold font-mono text-neutral-900 dark:text-white mt-1.5">
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
             {stats.total}
           </p>
         </div>
@@ -268,19 +273,19 @@ export default function UserTrackMyProductPage() {
         <div
           onClick={() => setStatusFilter("requested")}
           className={cn(
-            "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
+            "p-4 rounded-xl border transition cursor-pointer backdrop-blur-sm",
             statusFilter === "requested"
-              ? "bg-indigo-500/15 border-indigo-500/50 ring-1 ring-indigo-500/30"
-              : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
+              ? "bg-white/90 dark:bg-white/[0.06] border-amber-500/50"
+              : "bg-white/70 dark:bg-black/30 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25"
           )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400">
               Pending Review
             </span>
             <AlertCircle className="size-3.5 text-amber-500" />
           </div>
-          <p className="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-300 mt-1.5">
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
             {stats.pending}
           </p>
         </div>
@@ -288,19 +293,19 @@ export default function UserTrackMyProductPage() {
         <div
           onClick={() => setStatusFilter("approved")}
           className={cn(
-            "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
+            "p-4 rounded-xl border transition cursor-pointer backdrop-blur-sm",
             statusFilter === "approved"
-              ? "bg-emerald-500/15 border-emerald-500/50 ring-1 ring-emerald-500/30"
-              : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
+              ? "bg-white/90 dark:bg-white/[0.06] border-emerald-500/50"
+              : "bg-white/70 dark:bg-black/30 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25"
           )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               Approved VDI Ready
             </span>
             <CheckCircle2 className="size-3.5 text-emerald-500" />
           </div>
-          <p className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 mt-1.5">
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
             {stats.approved}
           </p>
         </div>
@@ -308,41 +313,41 @@ export default function UserTrackMyProductPage() {
         <div
           onClick={() => setStatusFilter("expired")}
           className={cn(
-            "p-4 rounded-xl border transition-all cursor-pointer shadow-2xs backdrop-blur-sm",
+            "p-4 rounded-xl border transition cursor-pointer backdrop-blur-sm",
             statusFilter === "expired"
-              ? "bg-neutral-500/15 border-neutral-500/50 ring-1 ring-neutral-500/30"
-              : "bg-white/70 dark:bg-[#0f0f11]/70 border-neutral-200/80 dark:border-white/10 hover:border-neutral-300"
+              ? "bg-white/90 dark:bg-white/[0.06] border-neutral-400 dark:border-white/30"
+              : "bg-white/70 dark:bg-black/30 border-neutral-200 dark:border-white/10 hover:border-neutral-400 dark:hover:border-white/25"
           )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider">
               Past Window
             </span>
             <Calendar className="size-3.5 text-neutral-400" />
           </div>
-          <p className="text-2xl font-bold font-mono text-neutral-700 dark:text-neutral-300 mt-1.5">
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
             {stats.expired}
           </p>
         </div>
       </div>
 
       {/* Search & Actions Toolbar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 shadow-xs flex items-center justify-between gap-3">
-        <div className="relative flex-1">
-          <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+      <div className="p-4 rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm flex items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-md">
+          <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
           <input
             type="text"
             placeholder="Search my requests by solution title, OEM, or comments..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+            className="w-full pl-8 pr-8 py-1.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white placeholder:text-neutral-400 transition"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
             >
-              <X className="size-3.5" />
+              <X className="size-3" />
             </button>
           )}
         </div>
@@ -350,32 +355,33 @@ export default function UserTrackMyProductPage() {
         <button
           onClick={fetchUserRequests}
           disabled={loading}
-          className="p-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
+          className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           title="Refresh Statuses"
         >
-          <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+          <RefreshCw className={cn("size-3", loading && "animate-spin text-neutral-400")} />
+          <span className="hidden sm:inline">Refresh</span>
         </button>
       </div>
 
       {/* Requests List */}
       {loading ? (
-        <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-          <Loader2 className="size-8 animate-spin text-indigo-500 mb-3" />
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-14 flex flex-col items-center justify-center text-neutral-500 backdrop-blur-sm">
+          <Loader2 className="size-5 animate-spin text-neutral-400 mb-2" />
           <p className="text-xs">Loading request history...</p>
         </div>
       ) : filteredRequests.length === 0 ? (
-        <div className="p-16 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 space-y-3">
-          <Clock className="size-10 mx-auto text-neutral-300 dark:text-neutral-700" />
-          <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+        <div className="p-14 text-center rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm space-y-3">
+          <Clock className="size-8 mx-auto text-neutral-400" />
+          <p className="text-sm font-semibold text-neutral-900 dark:text-white">
             No product requests found
           </p>
-          <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mx-auto">
             You haven&apos;t submitted any solution access inquiries yet, or no requests
             match the selected filter.
           </p>
           <Link
             href="/dashboard/user/products"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
+            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold transition-colors"
           >
             <Layers className="size-3.5" />
             <span>Browse OEM Products</span>
@@ -394,12 +400,12 @@ export default function UserTrackMyProductPage() {
             return (
               <div
                 key={req.id}
-                className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] p-6 shadow-2xs hover:border-indigo-500/30 transition-all space-y-6"
+                className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-white/25 transition space-y-6"
               >
                 {/* Header: OEM Logo + Title + Status Badge */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-white/5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80 dark:border-white/10">
                   <div className="flex items-center gap-4">
-                    <div className="h-12 w-24 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="h-11 w-24 rounded-md bg-white border border-neutral-200/90 dark:border-white/10 p-1.5 flex items-center justify-center shrink-0 shadow-2xs">
                       {req.oemImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -411,20 +417,20 @@ export default function UserTrackMyProductPage() {
                           }}
                         />
                       ) : (
-                        <Building2 className="size-6 text-neutral-400" />
+                        <Building2 className="size-5 text-neutral-400" />
                       )}
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+                      <h3 className="text-sm font-semibold text-neutral-900 dark:text-white font-sans">
                         {req.oemName || "OEM Solution"}
                       </h3>
                       <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-                        <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                        <span className="font-medium text-neutral-800 dark:text-neutral-200">
                           {req.solutionTitle || `Solution #${req.contentID}`}
                         </span>
                         <span className="mx-1.5 text-neutral-300 dark:text-neutral-700">•</span>
-                        <span>Requested on {formatDisplayDate(req.requestedDate)}</span>
+                        <span className="font-mono text-[11px]">Requested on {formatDisplayDate(req.requestedDate)}</span>
                       </p>
                     </div>
                   </div>
@@ -468,7 +474,7 @@ export default function UserTrackMyProductPage() {
 
                       {/* Step 1: Request Submitted */}
                       <div className="relative flex items-start gap-3">
-                        <div className="absolute -left-7 top-0.5 size-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-4 ring-white dark:ring-[#0f0f11] shadow-2xs">
+                        <div className="absolute -left-7 top-0.5 size-6 rounded-full bg-emerald-500 text-white flex items-center justify-center ring-4 ring-white dark:ring-[#121212] shadow-2xs">
                           <Check className="size-3.5 stroke-[3]" />
                         </div>
                         <div>
@@ -485,9 +491,9 @@ export default function UserTrackMyProductPage() {
                       <div className="relative flex items-start gap-3">
                         <div
                           className={cn(
-                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#0f0f11] shadow-2xs",
+                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#121212] shadow-2xs",
                             isPending
-                              ? "bg-indigo-500 text-black ring-indigo-500/20"
+                              ? "bg-indigo-600 text-white ring-indigo-500/20"
                               : isApproved || isExpired
                               ? "bg-emerald-500 text-white"
                               : "bg-rose-500 text-white"
@@ -519,7 +525,7 @@ export default function UserTrackMyProductPage() {
                       <div className="relative flex items-start gap-3">
                         <div
                           className={cn(
-                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#0f0f11] shadow-2xs",
+                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#121212] shadow-2xs",
                             isPending
                               ? "bg-neutral-200 dark:bg-neutral-800 text-neutral-500"
                               : isApproved || isExpired
@@ -557,7 +563,7 @@ export default function UserTrackMyProductPage() {
                       <div className="relative flex items-start gap-3">
                         <div
                           className={cn(
-                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#0f0f11] shadow-2xs",
+                            "absolute -left-7 top-0.5 size-6 rounded-full flex items-center justify-center ring-4 ring-white dark:ring-[#121212] shadow-2xs",
                             isApproved
                               ? "bg-emerald-500 text-white"
                               : isExpired
@@ -639,15 +645,15 @@ export default function UserTrackMyProductPage() {
                 </div>
 
                 {/* Footer Action Bar: View Product + Cancel / Credentials */}
-                <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-100 dark:border-white/5">
+                <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200/80 dark:border-white/10">
                   {/* View Product Button -> Redirects to requested OEM overview */}
                   <Link
                     href={`/dashboard/user/products/${req.contentID || req.id}`}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 font-semibold text-xs shadow-2xs transition-all group"
+                    className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 group"
                   >
-                    <Eye className="size-3.5 text-indigo-500 transition-transform group-hover:scale-110" />
+                    <Eye className="size-3.5 text-neutral-500 dark:text-neutral-400" />
                     <span>View product</span>
-                    <ExternalLink className="size-3 text-neutral-400 group-hover:text-indigo-500 transition-colors" />
+                    <ExternalLink className="size-3 text-neutral-400" />
                   </Link>
 
                   <div className="flex items-center gap-2.5">
@@ -656,7 +662,7 @@ export default function UserTrackMyProductPage() {
                       <button
                         type="button"
                         onClick={() => setCancelModalReq(req)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-300 dark:border-rose-900/50 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-rose-500/30 hover:bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors cursor-pointer"
                         title="Cancel this reservation"
                       >
                         <Trash2 className="size-3.5" />
@@ -669,10 +675,10 @@ export default function UserTrackMyProductPage() {
                       <button
                         type="button"
                         onClick={() => setCredentialsModalRequest(req)}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors cursor-pointer"
                       >
                         <Key className="size-3.5" />
-                        <span>View Credentials & VDI</span>
+                        <span>View Credentials &amp; VDI</span>
                       </button>
                     )}
                   </div>
@@ -687,17 +693,17 @@ export default function UserTrackMyProductPage() {
       {/* MODAL: CANCEL REQUEST CONFIRMATION MODAL                 */}
       {/* ======================================================== */}
       {cancelModalReq && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-md rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl p-6 space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
-              <div className="p-2.5 rounded-xl bg-rose-500/10">
-                <AlertCircle className="size-6" />
+              <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                <AlertCircle className="size-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white font-sans">
                   Cancel Request
                 </h3>
-                <span className="text-xs text-neutral-400 font-mono">
+                <span className="text-[11px] text-neutral-400 font-mono">
                   Application #{cancelModalReq.id}
                 </span>
               </div>
@@ -712,12 +718,12 @@ export default function UserTrackMyProductPage() {
               ? Your scheduled reservation will be cancelled immediately.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-200/80 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => setCancelModalReq(null)}
                 disabled={cancelling}
-                className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                className="rounded px-3 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
               >
                 Keep Request
               </button>
@@ -726,7 +732,7 @@ export default function UserTrackMyProductPage() {
                 type="button"
                 onClick={handleCancelConfirm}
                 disabled={cancelling}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
               >
                 {cancelling ? (
                   <Loader2 className="size-3.5 animate-spin" />
@@ -744,19 +750,19 @@ export default function UserTrackMyProductPage() {
       {/* MODAL: APPROVED LAB CREDENTIALS & VDI VIEWER             */}
       {/* ======================================================== */}
       {credentialsModalRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-2xl rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-6 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
+          <div className="w-full max-w-2xl rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="flex items-start justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-neutral-200/80 dark:border-white/10 pb-3">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600">
-                  <Key className="size-6" />
+                <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+                  <Key className="size-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                     Authorized Solution Access
                   </span>
-                  <h3 className="text-base font-bold text-neutral-900 dark:text-white">
+                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-white font-sans">
                     {credentialsModalRequest.solutionTitle || "Access Credentials"}
                   </h3>
                 </div>
@@ -765,9 +771,9 @@ export default function UserTrackMyProductPage() {
               <button
                 type="button"
                 onClick={() => setCredentialsModalRequest(null)}
-                className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+                className="rounded p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
               >
-                <X className="size-5" />
+                <X className="size-4" />
               </button>
             </div>
 

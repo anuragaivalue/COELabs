@@ -260,13 +260,13 @@ export default function UserDashboardPage() {
       )}
 
       {/* ======================================================== */}
-      {/* SECTION 1: EXECUTIVE USER PROFILE BANNER                */}
+      {/* SECTION 1: EXECUTIVE USER PROFILE BANNER (OEM Reference) */}
       {/* ======================================================== */}
-      <div className="rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0f0f11] p-6 shadow-xs backdrop-blur-md relative overflow-hidden">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm relative overflow-hidden">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           {/* Identity & Status */}
           <div className="flex items-center gap-4">
-            <div className="size-14 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-sky-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 font-bold text-xl shadow-xs shrink-0 overflow-hidden">
+            <div className="size-12 rounded-xl bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 flex items-center justify-center text-neutral-900 dark:text-white font-medium text-lg shrink-0 overflow-hidden">
               {currentUser.image ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
@@ -279,25 +279,30 @@ export default function UserDashboardPage() {
               )}
             </div>
 
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-neutral-900 text-white dark:bg-white dark:text-black">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
                   COE Evaluator
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-neutral-300 dark:text-neutral-700">•</span>
+                <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono border border-emerald-500/20 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
                   Active Session
                 </span>
-                <span className="text-[10px] font-mono text-neutral-400 uppercase">
+                <span className="text-neutral-300 dark:text-neutral-700">•</span>
+                <span className="rounded px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-white/10 text-neutral-500 uppercase">
                   {userProvider}
                 </span>
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                Welcome back, {userName}
+              <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
+                Welcome back,{" "}
+                <span className="font-medium tracking-tight text-indigo-600 dark:text-sky-100">
+                  {userName}
+                </span>
               </h1>
 
-              <p className="text-xs text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">
+              <p className="text-xs text-neutral-600 dark:text-neutral-400 font-mono">
                 {userEmail} • Role: {userRole}
               </p>
             </div>
@@ -306,11 +311,11 @@ export default function UserDashboardPage() {
           {/* Quick Track Link */}
           <Link
             href="/dashboard/user/track"
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-xs transition-all self-start md:self-auto shrink-0 group"
+            className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors self-start md:self-auto shrink-0 group"
           >
-            <Clock className="size-3.5 text-indigo-500" />
+            <Clock className="size-3.5" />
             <span>Track My Requests</span>
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-neutral-800 dark:bg-neutral-200 text-white dark:text-neutral-900 text-[10px] font-mono font-bold">
+            <span className="ml-0.5 px-1.5 py-0.2 rounded bg-white/15 dark:bg-black/10 text-[10px] font-mono">
               {requestsStats.total}
             </span>
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
@@ -319,87 +324,63 @@ export default function UserDashboardPage() {
       </div>
 
       {/* ======================================================== */}
-      {/* SECTION 2: 4 CRISP KPI STAT CARDS (EXACT ADMIN STYLE)    */}
+      {/* SECTION 2: 4 CRISP KPI STAT CARDS (OEM Reference)        */}
       {/* ======================================================== */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Active Products */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0f0f11]/70 p-4.5 backdrop-blur-sm shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider">
               Active Products
             </span>
-            <span className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-              <Layers className="size-3.5" />
-            </span>
+            <Layers className="size-3.5 text-neutral-400" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-900 dark:text-white">
-              {loadingProducts ? "..." : (totalProductsCount || products.length || 0)}
-            </span>
-            <span className="text-[10px] text-neutral-400 font-medium">
-              Available
-            </span>
-          </div>
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
+            {loadingProducts ? "..." : (totalProductsCount || products.length || 0)}
+          </p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">Available catalog</p>
         </div>
 
         {/* Card 2: My Total Requests */}
-        <div className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-white/70 dark:bg-[#0f0f11]/70 p-4.5 backdrop-blur-sm shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider">
               My Total Requests
             </span>
-            <span className="p-1 rounded-md bg-neutral-200/60 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
-              <Clock className="size-3.5" />
-            </span>
+            <Clock className="size-3.5 text-neutral-400" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-neutral-900 dark:text-white">
-              {requestsStats.total}
-            </span>
-            <span className="text-[10px] text-neutral-400 font-medium">
-              Submitted
-            </span>
-          </div>
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
+            {requestsStats.total}
+          </p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">Submitted inquiries</p>
         </div>
 
         {/* Card 3: Approved VDI Solutions */}
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4.5 backdrop-blur-sm shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
               Approved Solutions
             </span>
-            <span className="p-1 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-              <CheckCircle2 className="size-3.5" />
-            </span>
+            <CheckCircle2 className="size-3.5 text-emerald-500" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300">
-              {requestsStats.approved}
-            </span>
-            <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-medium">
-              VDI Ready
-            </span>
-          </div>
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
+            {requestsStats.approved}
+          </p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">VDI ready</p>
         </div>
 
         {/* Card 4: Pending Inquiries */}
-        <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-4.5 backdrop-blur-sm shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
+          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
               Pending Inquiries
             </span>
-            <span className="p-1 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-              <AlertCircle className="size-3.5" />
-            </span>
+            <AlertCircle className="size-3.5 text-indigo-600 dark:text-sky-200" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-indigo-700 dark:text-indigo-300">
-              {requestsStats.pending}
-            </span>
-            <span className="text-[10px] text-indigo-600/80 dark:text-indigo-400/80 font-medium">
-              Under Review
-            </span>
-          </div>
+          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
+            {requestsStats.pending}
+          </p>
+          <p className="text-[10px] text-neutral-500 mt-0.5">Under review</p>
         </div>
       </div>
 
@@ -408,25 +389,20 @@ export default function UserDashboardPage() {
       {/* ======================================================== */}
       <div className="space-y-4">
         {/* Section Header with "See All Products" */}
-        <div className="flex items-center justify-between pb-3 border-b border-neutral-200/80 dark:border-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-neutral-200/80 dark:border-white/10">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-black">
-                <Layers className="size-4" />
-              </span>
-              <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                Featured OEM Solutions
-              </h2>
-            </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
-              Explore leading enterprise technologies available for reservation, testing,
-              and evaluation.
+            <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
+              Featured{" "}
+              <span className="text-indigo-600 dark:text-sky-100">OEM Solutions</span>
+            </h2>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-0.5">
+              Explore leading enterprise technologies available for reservation, testing, and evaluation.
             </p>
           </div>
 
           <Link
             href="/dashboard/user/products"
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:text-indigo-600 dark:hover:text-indigo-400 shadow-2xs transition-all group shrink-0"
+            className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 group shrink-0"
           >
             <span>See All Products</span>
             <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
@@ -435,17 +411,17 @@ export default function UserDashboardPage() {
 
         {/* Product Cards Grid (First 4-5) */}
         {loadingProducts ? (
-          <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-            <Loader2 className="size-7 animate-spin text-indigo-500 mb-2" />
+          <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-14 flex flex-col items-center justify-center text-neutral-500 backdrop-blur-sm">
+            <Loader2 className="size-5 animate-spin text-neutral-400 mb-2" />
             <p className="text-xs">Loading featured OEM products...</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10">
-            <Layers className="size-8 mx-auto text-neutral-300 dark:text-neutral-700 mb-2" />
-            <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+          <div className="p-12 text-center rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm">
+            <Layers className="size-7 mx-auto text-neutral-400 mb-2" />
+            <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
               No solutions published yet
             </p>
-            <p className="text-xs text-neutral-400 mt-1">
+            <p className="text-[11px] text-neutral-500 mt-0.5">
               New OEM solutions will appear here as soon as they are published.
             </p>
           </div>
@@ -454,12 +430,12 @@ export default function UserDashboardPage() {
             {products.slice(0, 5).map((item) => (
               <div
                 key={item.id}
-                className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-indigo-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
+                className="group rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-white/25 transition flex flex-col justify-between overflow-hidden"
               >
-                <div className="p-5 space-y-3">
+                <div className="p-4 space-y-3">
                   {/* Top Row: OEM Logo & Status */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="h-10 w-24 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-1 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                    <div className="h-10 w-24 rounded-md bg-white border border-neutral-200/90 dark:border-white/10 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
                       {item.oemImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -476,16 +452,16 @@ export default function UserDashboardPage() {
                     </div>
 
                     <div className="flex flex-col items-end gap-1">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
                         {item.oem}
                       </span>
                       {item.comingSoon === "Yes" ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border border-indigo-500/20">
                           <span className="size-1 rounded-full bg-indigo-500" />
                           Coming Soon
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                           <span className="size-1 rounded-full bg-emerald-500" />
                           Available
                         </span>
@@ -495,10 +471,10 @@ export default function UserDashboardPage() {
 
                   {/* Heading & Details */}
                   <div>
-                    <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                    <h3 className="text-xs font-semibold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-sky-100 transition-colors">
                       {item.head}
                     </h3>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
                       {item.headDetails ||
                         "Explore architecture, implementation guides, and hands-on lab sandbox access."}
                     </p>
@@ -506,12 +482,12 @@ export default function UserDashboardPage() {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="px-5 py-3 bg-neutral-50/70 dark:bg-neutral-900/60 border-t border-neutral-200/70 dark:border-white/5 flex items-center justify-between gap-3">
+                <div className="px-4 py-3 bg-neutral-50/70 dark:bg-white/[0.02] border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-3">
                   <Link
                     href={`/dashboard/user/products/${item.id}`}
-                    className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 transition-colors cursor-pointer group/btn"
+                    className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1 transition-colors cursor-pointer group/btn"
                   >
-                    <span>Overview & Details</span>
+                    <span>Overview &amp; Details</span>
                     <ExternalLink className="size-3 transition-transform group-hover/btn:translate-x-0.5" />
                   </Link>
 
@@ -532,9 +508,9 @@ export default function UserDashboardPage() {
                         comments: `Requesting access for ${item.head}`,
                       });
                     }}
-                    className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 hover:bg-black/90 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black font-semibold text-xs transition-colors cursor-pointer"
                   >
-                    <KeyRound className="size-3.5 text-indigo-500" />
+                    <KeyRound className="size-3" />
                     <span>Request Access</span>
                   </button>
                 </div>
@@ -547,28 +523,27 @@ export default function UserDashboardPage() {
       {/* ======================================================== */}
       {/* SECTION 4: QUICK TRACKING STRIP                          */}
       {/* ======================================================== */}
-      <div className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-gradient-to-r from-indigo-500/10 via-indigo-500/5 to-transparent p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-5 backdrop-blur-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="size-10 rounded-xl bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-            <Clock className="size-5" />
+          <div className="size-9 rounded-md border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-white/5 text-indigo-600 dark:text-sky-100 flex items-center justify-center shrink-0">
+            <Clock className="size-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
               Track Your Solution Requests in Real Time
             </h3>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400">
-              Review review approvals, provisioned sandbox VDI credentials, and
-              scheduled evaluation timeframes.
+            <p className="text-xs text-neutral-600 dark:text-neutral-400">
+              Review approvals, provisioned sandbox VDI credentials, and scheduled evaluation timeframes.
             </p>
           </div>
         </div>
 
         <Link
           href="/dashboard/user/track"
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 text-xs font-bold text-neutral-900 dark:text-white shadow-2xs transition-colors self-start sm:self-auto shrink-0"
+          className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 self-start sm:self-auto shrink-0"
         >
           <span>Open Track My Product</span>
-          <ArrowRight className="size-3.5" />
+          <ArrowRight className="size-3" />
         </Link>
       </div>
 
@@ -577,7 +552,7 @@ export default function UserDashboardPage() {
       {/* ======================================================== */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-3xl max-h-[85vh] rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-3xl max-h-[85vh] rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="p-6 border-b border-neutral-200 dark:border-neutral-800 flex items-start justify-between gap-4 bg-neutral-50/50 dark:bg-neutral-800/50">
               <div className="flex items-center gap-4">
@@ -713,7 +688,7 @@ export default function UserDashboardPage() {
       {/* ======================================================== */}
       {requestModalProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">

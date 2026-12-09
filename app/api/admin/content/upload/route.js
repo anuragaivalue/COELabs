@@ -1,21 +1,23 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import { uploadFileToGCS } from "@/lib/gcs";
+import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
- * Verify admin privileges
+ * Verify caller holds live RBAC permission for `admin.new_content`.
  */
-async function verifyAdminSession() {
-  const session = await getServerSession(authOptions);
-  if (!session || !session.user) {
-    return { authorized: false, status: 401, message: "Unauthorized: Please sign in." };
+async function verifyAdminSession(request = null) {
+  const guard = await requirePagePermission(request, "admin.new_content");
+  if (!guard.ok) {
+    return {
+      authorized: false,
+      status: guard.response.status,
+      message:
+        guard.response.status === 401
+          ? "Unauthorized: Please sign in."
+          : "Forbidden: Content upload permission required.",
+    };
   }
-  const role = session.user.userType || session.user.role;
-  if (role !== "admin") {
-    return { authorized: false, status: 403, message: "Forbidden: Admin privileges required." };
-  }
-  return { authorized: true, session };
+  return { authorized: true, rbac: guard.rbac, session: { user: guard.rbac } };
 }
 
 /**

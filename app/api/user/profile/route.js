@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getAuthenticatedRbac, requirePagePermission } from "@/lib/rbac-server";
 
 /**
  * GET /api/user/profile
@@ -60,14 +61,14 @@ export async function GET() {
       }
     }
 
-    // Role and Admin permission check
-    const currentRole = (
-      profileData?.userType ||
-      session.user.userType ||
-      session.user.role ||
-      "user"
-    ).toLowerCase();
-    const isAdmin = currentRole === "admin";
+    // Role and live RBAC permission check
+    const rbac = await getAuthenticatedRbac();
+    const currentRole = rbac?.roleSlug || (profileData?.userType || "user").toLowerCase();
+    const isAdmin = Boolean(
+      rbac?.isSuperAdmin ||
+      rbac?.allowedPageKeys?.includes("admin.profile") ||
+      rbac?.allowedPageKeys?.includes("admin.users")
+    );
 
     // Activity stats for user
     let totalRequests = 0;
@@ -100,6 +101,9 @@ export async function GET() {
         provider: profileData?.provider || session.user.provider || "google",
         profileImage: profileData?.profileImage || session.user.image || "",
         isAdmin,
+        roleSlug: currentRole,
+        roleName: rbac?.roleName || currentRole,
+        isSuperAdmin: Boolean(rbac?.isSuperAdmin),
       },
       stats: {
         totalRequests,
@@ -124,38 +128,21 @@ export async function GET() {
  */
 export async function PUT(request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session || !session.user || !session.user.email) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized: Please sign in." },
-        { status: 401 }
-      );
-    }
-
-    const callerEmail = session.user.email.trim();
-
-    // Verify caller role directly from userlist
-    const callerRows = await prisma.$queryRaw`
-      SELECT userType FROM userlist WHERE LOWER(email) = LOWER(${callerEmail}) LIMIT 1
-    `;
-    const callerRole = (
-      callerRows[0]?.userType ||
-      session.user.userType ||
-      session.user.role ||
-      "user"
-    ).toLowerCase();
-
-    if (callerRole !== "admin") {
+    const guard = await requirePagePermission(request, ["admin.profile", "admin.users"]);
+    if (!guard.ok) {
       return NextResponse.json(
         {
           success: false,
           message:
-            "Permission Denied: Standard user accounts cannot edit profile attributes. Please contact an Administrator for access modifications.",
+            guard.response.status === 401
+              ? "Unauthorized: Please sign in."
+              : "Permission Denied: Profile modifications require admin profile permissions. Please contact an Administrator.",
         },
-        { status: 403 }
+        { status: guard.response.status }
       );
     }
 
+    const callerEmail = guard.rbac.email;
     const body = await request.json();
     const {
       name,
@@ -173,11 +160,28 @@ export async function PUT(request) {
       );
     }
 
+    // Only callers with `admin.users` (or `super-admin`) can alter `userType` or other accounts' profiles
+    const canManageOthers = guard.rbac.isSuperAdmin || guard.rbac.allowedPageKeys.includes("admin.users");
+    if (!canManageOthers && emailToUpdate.toLowerCase() !== callerEmail.toLowerCase()) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Cannot edit another user's profile." },
+        { status: 403 }
+      );
+    }
+
+    const nextUserType = canManageOthers && userType ? userType.trim() : guard.rbac.userType;
+    if (nextUserType === "super-admin" && !guard.rbac.isSuperAdmin) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only a Super-Admin can assign the super-admin role." },
+        { status: 403 }
+      );
+    }
+
     // Update in userlist table
     await prisma.$executeRaw`
       UPDATE userlist
       SET name = ${name.trim()},
-          userType = ${userType ? userType.trim() : "user"},
+          userType = ${nextUserType || "user"},
           accessTillDate = ${accessTillDate ? accessTillDate.trim() : "2026-12-31"}
       WHERE LOWER(email) = LOWER(${emailToUpdate})
     `;
@@ -188,7 +192,7 @@ export async function PUT(request) {
         where: { email: emailToUpdate },
         data: {
           name: name.trim(),
-          role: userType ? userType.trim() : undefined,
+          role: nextUserType || undefined,
           updatedAt: new Date(),
         },
       });

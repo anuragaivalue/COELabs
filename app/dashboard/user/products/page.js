@@ -273,41 +273,46 @@ export default function UserProductsPage() {
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-neutral-200/80 dark:border-white/10">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 shadow-2xs text-neutral-800 dark:text-neutral-200">
-              <Boxes className="size-5 text-indigo-500" />
-            </span>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-              COE Products & Solutions
+      {/* Header Banner — Unified with OEM brands & technology partners reference */}
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
+                Solutions Catalog
+              </span>
+              <span className="text-neutral-300 dark:text-neutral-700">•</span>
+              <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-white/10 text-neutral-500">
+                {pagination.total} Solutions
+              </span>
+            </div>
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
+              COE{" "}
+              <span className="font-medium tracking-tight text-indigo-600 dark:text-sky-100">
+                products &amp; solutions
+              </span>
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-neutral-100 dark:bg-white/10 text-neutral-800 dark:text-neutral-200 border border-neutral-300/60 dark:border-white/10 font-mono">
-              {pagination.total} Solutions
-            </span>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
+              Browse verified enterprise OEM solutions. Review technical architecture and submit direct requests for sandbox evaluation.
+            </p>
           </div>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Browse verified enterprise OEM solutions. Review technical
-            architecture and submit direct requests for sandbox evaluation.
-          </p>
-        </div>
 
-        <Link
-          href="/dashboard/user/track"
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-750 text-xs font-semibold text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 shadow-2xs transition-colors self-start md:self-auto"
-        >
-          <Clock className="size-3.5 text-indigo-500" />
-          <span>My Requested Solutions</span>
-        </Link>
+          <Link
+            href="/dashboard/user/track"
+            className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 self-start md:self-auto"
+          >
+            <Clock className="size-3.5 text-indigo-600 dark:text-sky-100" />
+            <span>My Requested Solutions</span>
+          </Link>
+        </div>
       </div>
 
       {/* Search & Filter Toolbar with Quick Partner Tags */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 shadow-2xs space-y-3">
+      <div className="p-4 rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
-          <div className="relative flex-1">
-            <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <div className="relative flex-1 max-w-md">
+            <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               placeholder="Search by solution title, OEM brand, or technology keywords..."
@@ -316,7 +321,7 @@ export default function UserProductsPage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-10 pr-8 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+              className="w-full pl-8 pr-8 py-1.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white placeholder:text-neutral-400 transition"
             />
             {searchQuery && (
               <button
@@ -324,9 +329,9 @@ export default function UserProductsPage() {
                   setSearchQuery("");
                   setPage(1);
                 }}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
               >
-                <X className="size-3.5" />
+                <X className="size-3" />
               </button>
             )}
           </div>
@@ -338,11 +343,11 @@ export default function UserProductsPage() {
                 setOemFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300"
+              className="px-3 py-1.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs font-medium text-neutral-800 dark:text-neutral-200 focus:outline-none cursor-pointer"
             >
-              <option value="all">All OEM Partners</option>
+              <option value="all" className="dark:bg-neutral-900">All OEM Partners</option>
               {availableOems.map((o) => (
-                <option key={o.id} value={o.oemName}>
+                <option key={o.id} value={o.oemName} className="dark:bg-neutral-900">
                   {o.oemName}
                 </option>
               ))}
@@ -351,10 +356,11 @@ export default function UserProductsPage() {
             <button
               onClick={() => fetchProducts(true)}
               disabled={loading}
-              className="p-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
+              className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
               title="Refresh Catalog"
             >
-              <RefreshCw className={cn("size-4", loading && "animate-spin")} />
+              <RefreshCw className={cn("size-3", loading && "animate-spin text-neutral-400")} />
+              <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
         </div>
@@ -362,7 +368,7 @@ export default function UserProductsPage() {
         {/* Quick OEM Partner Filter Pills */}
         {availableOems.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5 custom-gold-scrollbar">
-            <span className="text-[10px] font-mono uppercase text-neutral-400 shrink-0 mr-1">
+            <span className="text-[10px] font-mono uppercase text-neutral-500 shrink-0 mr-1">
               Quick Filter:
             </span>
             <button
@@ -371,10 +377,10 @@ export default function UserProductsPage() {
                 setPage(1);
               }}
               className={cn(
-                "px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all shrink-0",
+                "px-2.5 py-1 rounded text-[11px] font-medium transition shrink-0 cursor-pointer",
                 oemFilter === "all"
-                  ? "bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold shadow-2xs"
-                  : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                  : "border border-neutral-200 dark:border-white/10 bg-transparent text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5"
               )}
             >
               All Partners
@@ -387,10 +393,10 @@ export default function UserProductsPage() {
                   setPage(1);
                 }}
                 className={cn(
-                  "px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all shrink-0",
+                  "px-2.5 py-1 rounded text-[11px] font-medium transition shrink-0 cursor-pointer",
                   oemFilter.toLowerCase() === o.oemName.toLowerCase()
-                    ? "bg-neutral-900 text-white dark:bg-white dark:text-black font-semibold shadow-2xs"
-                    : "bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                    ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
+                    : "border border-neutral-200 dark:border-white/10 bg-transparent text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5"
                 )}
               >
                 {o.oemName}
@@ -402,17 +408,17 @@ export default function UserProductsPage() {
 
       {/* Products Grid (15 per page) */}
       {loading ? (
-        <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-          <Loader2 className="size-8 animate-spin text-indigo-500 mb-3" />
+        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-14 flex flex-col items-center justify-center text-neutral-500 backdrop-blur-sm">
+          <Loader2 className="size-5 animate-spin text-neutral-400 mb-2" />
           <p className="text-xs">Loading solutions catalog...</p>
         </div>
       ) : products.length === 0 ? (
-        <div className="p-16 text-center rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 space-y-3">
-          <Boxes className="size-10 mx-auto text-neutral-300 dark:text-neutral-700" />
-          <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
+        <div className="p-14 text-center rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm space-y-3">
+          <Boxes className="size-8 mx-auto text-neutral-400" />
+          <p className="text-sm font-semibold text-neutral-900 dark:text-white">
             No solutions match your search criteria
           </p>
-          <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm mx-auto">
             Try adjusting your search terms or selecting a different OEM partner.
           </p>
           <button
@@ -421,22 +427,22 @@ export default function UserProductsPage() {
               setOemFilter("all");
               setPage(1);
             }}
-            className="px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
+            className="px-4 py-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 text-xs font-semibold cursor-pointer transition-colors"
           >
             Reset Filters
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {products.map((item) => (
             <div
               key={item.id}
-              className="group rounded-2xl border border-neutral-200/80 dark:border-white/10 bg-white/95 dark:bg-[#0f0f11] shadow-2xs hover:shadow-md hover:border-indigo-500/40 transition-all duration-200 flex flex-col justify-between overflow-hidden"
+              className="group rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm hover:border-neutral-400 dark:hover:border-white/25 transition flex flex-col justify-between overflow-hidden"
             >
-              <div className="p-5 space-y-3">
+              <div className="p-4 space-y-3">
                 {/* Header row: OEM Logo & Status */}
                 <div className="flex items-start justify-between gap-3">
-                  <div className="h-10 w-24 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-1 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                  <div className="h-10 w-24 rounded-md bg-white border border-neutral-200/90 dark:border-white/10 p-1.5 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
                     {item.oemImage ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -453,16 +459,16 @@ export default function UserProductsPage() {
                   </div>
 
                   <div className="flex flex-col items-end gap-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
                       {item.oem}
                     </span>
                     {item.comingSoon === "Yes" ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border border-indigo-500/20">
                         <span className="size-1 rounded-full bg-indigo-500" />
                         Coming Soon
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                         <span className="size-1 rounded-full bg-emerald-500" />
                         Available
                       </span>
@@ -472,10 +478,10 @@ export default function UserProductsPage() {
 
                 {/* Title & Description */}
                 <div>
-                  <h3 className="text-sm font-bold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                  <h3 className="text-xs font-semibold text-neutral-900 dark:text-white line-clamp-1 group-hover:text-indigo-600 dark:group-hover:text-sky-100 transition-colors">
                     {item.head}
                   </h3>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 line-clamp-2 leading-relaxed">
                     {item.headDetails ||
                       "Explore technical architecture, evaluation playbooks, and reserve your solution instance."}
                   </p>
@@ -483,12 +489,12 @@ export default function UserProductsPage() {
               </div>
 
               {/* Actions footer */}
-              <div className="px-5 py-3 bg-neutral-50/70 dark:bg-neutral-900/60 border-t border-neutral-200/70 dark:border-white/5 flex items-center justify-between gap-3">
+              <div className="px-4 py-3 bg-neutral-50/70 dark:bg-white/[0.02] border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between gap-3">
                 <Link
                   href={`/dashboard/user/products/${item.id}`}
-                  className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1.5 transition-colors group/link cursor-pointer"
+                  className="text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1 transition-colors group/link cursor-pointer"
                 >
-                  <span>Overview & Details</span>
+                  <span>Overview &amp; Details</span>
                   <ExternalLink className="size-3 transition-transform group-hover/link:translate-x-0.5" />
                 </Link>
 
@@ -509,9 +515,9 @@ export default function UserProductsPage() {
                       comments: `Requesting access for ${item.head}`,
                     });
                   }}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 hover:bg-black/90 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black font-semibold text-xs transition-colors cursor-pointer"
                 >
-                  <KeyRound className="size-3.5 text-indigo-500" />
+                  <KeyRound className="size-3" />
                   <span>Request Access</span>
                 </button>
               </div>
@@ -521,37 +527,37 @@ export default function UserProductsPage() {
       )}
 
       {/* ======================================================== */}
-      {/* PAGINATION CONTROLS (15 PRODUCTS PER PAGE)               */}
+      {/* PAGINATION CONTROLS (OEM Reference compact footer)       */}
       {/* ======================================================== */}
       {pagination.total > 0 && (
-        <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200/80 dark:border-white/10 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+        <div className="p-3 rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-neutral-500">
           <div>
             Showing{" "}
-            <span className="font-semibold text-neutral-900 dark:text-white">
+            <span className="font-mono text-neutral-900 dark:text-white">
               {(page - 1) * limit + 1}
             </span>{" "}
             to{" "}
-            <span className="font-semibold text-neutral-900 dark:text-white">
+            <span className="font-mono text-neutral-900 dark:text-white">
               {Math.min(page * limit, pagination.total)}
             </span>{" "}
             of{" "}
-            <span className="font-semibold text-neutral-900 dark:text-white">
+            <span className="font-mono text-neutral-900 dark:text-white">
               {pagination.total}
             </span>{" "}
             solutions
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => {
                 setPage(1);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               disabled={page === 1}
-              className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
               title="First Page"
             >
-              <ChevronsLeft className="size-4" />
+              <ChevronsLeft className="size-3.5" />
             </button>
             <button
               onClick={() => {
@@ -559,13 +565,13 @@ export default function UserProductsPage() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               disabled={page === 1}
-              className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
               title="Previous Page"
             >
-              <ChevronLeft className="size-4" />
+              <ChevronLeft className="size-3.5" />
             </button>
-            <span className="px-3 py-1 font-semibold text-neutral-800 dark:text-neutral-200">
-              Page {page} of {pagination.totalPages}
+            <span className="px-2 font-mono text-neutral-900 dark:text-white">
+              {page} / {pagination.totalPages}
             </span>
             <button
               onClick={() => {
@@ -573,10 +579,10 @@ export default function UserProductsPage() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               disabled={page >= pagination.totalPages}
-              className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
               title="Next Page"
             >
-              <ChevronRight className="size-4" />
+              <ChevronRight className="size-3.5" />
             </button>
             <button
               onClick={() => {
@@ -584,10 +590,10 @@ export default function UserProductsPage() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               disabled={page >= pagination.totalPages}
-              className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+              className="p-1 rounded border border-neutral-200 dark:border-white/10 disabled:opacity-30 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
               title="Last Page"
             >
-              <ChevronsRight className="size-4" />
+              <ChevronsRight className="size-3.5" />
             </button>
           </div>
         </div>
@@ -598,7 +604,7 @@ export default function UserProductsPage() {
       {/* ======================================================== */}
       {selectedProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-4xl max-h-[85vh] rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-4xl max-h-[85vh] rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="p-6 border-b border-neutral-200 dark:border-neutral-800 flex items-start justify-between gap-4 bg-neutral-50/50 dark:bg-neutral-800/50">
               <div className="flex items-center gap-4">
@@ -773,7 +779,7 @@ export default function UserProductsPage() {
                   {modalTab === "support" && (
                     <div className="space-y-4">
                       {selectedProduct.supportContent ? (
-                        <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4">
+                        <div className="p-5 rounded-xl bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/10 space-y-4">
                           <div className="flex items-center gap-3">
                             <div className="size-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
                               <UserCheck className="size-5" />
@@ -800,7 +806,7 @@ export default function UserProductsPage() {
                           />
                         </div>
                       ) : (
-                        <div className="p-12 text-center rounded-2xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-700 space-y-2">
+                        <div className="p-12 text-center rounded-xl bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/10 space-y-2">
                           <Headphones className="size-8 mx-auto text-neutral-400" />
                           <h4 className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
                             Enterprise COE Support Desk
@@ -850,7 +856,7 @@ export default function UserProductsPage() {
                     comments: `Requesting evaluation sandbox for ${p.head}`,
                   });
                 }}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-md shadow-indigo-500/20"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 hover:bg-black/90 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black font-semibold text-xs transition-colors cursor-pointer"
               >
                 <KeyRound className="size-3.5" />
                 <span>Request Access</span>
@@ -865,7 +871,7 @@ export default function UserProductsPage() {
       {/* ======================================================== */}
       {requestModalProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-2xl p-6 space-y-5 animate-in zoom-in-95 duration-200">
+          <div className="w-full max-w-lg rounded-xl bg-white dark:bg-[#121212] border border-neutral-200 dark:border-white/15 shadow-xl p-6 space-y-5 animate-in zoom-in-95 duration-150">
             <div className="flex items-start justify-between gap-3 border-b border-neutral-200 dark:border-neutral-800 pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">

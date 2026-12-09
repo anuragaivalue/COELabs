@@ -29,6 +29,7 @@ import {
   Image as ImageIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { normalizeRoleSlug } from "@/lib/rbac-registry";
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
@@ -36,6 +37,13 @@ export default function AdminUsersPage() {
 
   // State
   const [users, setUsers] = useState([]);
+  const [availableRoles, setAvailableRoles] = useState([
+    { slug: "user", name: "User", isSuperAdmin: false },
+    { slug: "iv-user", name: "iValue User", isSuperAdmin: false },
+    { slug: "content reviewer", name: "Content Reviewer", isSuperAdmin: false },
+    { slug: "admin", name: "Admin", isSuperAdmin: false },
+  ]);
+  const [callerIsSuperAdmin, setCallerIsSuperAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -88,6 +96,12 @@ export default function AdminUsersPage() {
       const data = await res.json();
       if (data.success && Array.isArray(data.users)) {
         setUsers(data.users);
+        if (Array.isArray(data.roles) && data.roles.length > 0) {
+          setAvailableRoles(data.roles);
+        }
+        if (typeof data.callerIsSuperAdmin === "boolean") {
+          setCallerIsSuperAdmin(data.callerIsSuperAdmin);
+        }
         if (data.stats) setStats(data.stats);
       } else {
         showToast("error", data.message || "Failed to load users from database.");
@@ -107,6 +121,12 @@ export default function AdminUsersPage() {
         const data = await res.json();
         if (active && data.success && Array.isArray(data.users)) {
           setUsers(data.users);
+          if (Array.isArray(data.roles) && data.roles.length > 0) {
+            setAvailableRoles(data.roles);
+          }
+          if (typeof data.callerIsSuperAdmin === "boolean") {
+            setCallerIsSuperAdmin(data.callerIsSuperAdmin);
+          }
           if (data.stats) setStats(data.stats);
         }
       } catch {
@@ -136,7 +156,9 @@ export default function AdminUsersPage() {
     }
 
     if (roleFilter !== "all") {
-      result = result.filter((u) => (u.userType || "").toLowerCase() === roleFilter);
+      result = result.filter(
+        (u) => normalizeRoleSlug(u.userType || "user") === roleFilter
+      );
     }
 
     if (providerFilter !== "all") {
@@ -210,9 +232,16 @@ export default function AdminUsersPage() {
     }
   };
 
-  // Handle Role Toggle
-  const handleRoleToggle = async (user) => {
-    const newRole = user.userType === "admin" ? "user" : "admin";
+  // Assignable roles (only super-admin callers can assign the super-admin role)
+  const assignableRoles = useMemo(
+    () =>
+      availableRoles.filter((r) => !r.isSuperAdmin || callerIsSuperAdmin),
+    [availableRoles, callerIsSuperAdmin]
+  );
+
+  // Handle Direct Role Change
+  const handleRoleChange = async (user, nextRole) => {
+    const newRole = normalizeRoleSlug(nextRole);
     try {
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
@@ -225,10 +254,10 @@ export default function AdminUsersPage() {
         setUsers((prev) =>
           prev.map((u) => (u.id === user.id ? { ...u, userType: newRole } : u))
         );
-        showToast("success", `User "${user.name}" role updated to ${newRole.toUpperCase()}.`);
+        showToast("success", `User "${user.name}" role updated to ${newRole}.`);
         fetchUsers();
       } else {
-        showToast("error", data.message || "Failed to toggle role.");
+        showToast("error", data.message || "Failed to update role.");
       }
     } catch {
       showToast("error", "Network error updating role.");
@@ -289,7 +318,7 @@ export default function AdminUsersPage() {
     setFormData({
       name: user.name || "",
       email: user.email || "",
-      userType: user.userType || "user",
+      userType: normalizeRoleSlug(user.userType || "user"),
       provider: user.provider || "google",
       accessTillDate: user.accessTillDate || "",
       profileImage: user.profileImage || "",
@@ -571,8 +600,11 @@ export default function AdminUsersPage() {
                 className="bg-transparent text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none cursor-pointer"
               >
                 <option value="all" className="dark:bg-neutral-900">All</option>
-                <option value="admin" className="dark:bg-neutral-900">Admins</option>
-                <option value="user" className="dark:bg-neutral-900">Users</option>
+                {availableRoles.map((r) => (
+                  <option key={r.slug} value={r.slug} className="dark:bg-neutral-900">
+                    {r.name}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -652,9 +684,12 @@ export default function AdminUsersPage() {
                 </tr>
               ) : (
                 paginatedUsers.map((user) => {
-                  const isAdmin = (user.userType || "").toLowerCase() === "admin";
+                  const userSlug = normalizeRoleSlug(user.userType || "user");
+                  const isSuperAdminTarget = userSlug === "super-admin";
+                  const isElevated = isSuperAdminTarget || userSlug === "admin" || userSlug === "content reviewer";
                   const isCurrentAdmin = currentAdminEmail && user.email.toLowerCase() === currentAdminEmail;
                   const initial = (user.name || user.email || "U").charAt(0).toUpperCase();
+                  const rowRoleLocked = isSuperAdminTarget && !callerIsSuperAdmin;
 
                   return (
                     <tr
@@ -712,22 +747,34 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
 
-                      {/* Role Toggle */}
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() => handleRoleToggle(user)}
-                          title={`Click to switch role to ${isAdmin ? "user" : "admin"}`}
+                      {/* Dynamic Role Selector */}
+                      <td className="py-3 px-4" onClick={(e) => e.stopPropagation()}>
+                        <select
+                          value={userSlug}
+                          disabled={rowRoleLocked}
+                          onChange={(e) => handleRoleChange(user, e.target.value)}
+                          title={rowRoleLocked ? "Protected Super-Admin account" : "Assign RBAC role"}
                           className={cn(
-                            "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-mono uppercase tracking-wider transition-colors cursor-pointer border",
-                            isAdmin
-                              ? "border-red-500/30 text-red-600 dark:text-red-400 bg-red-500/5 hover:bg-red-500/15"
-                              : "border-neutral-300 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5"
+                            "rounded-md text-[11px] font-mono px-2 py-1 border focus:outline-none transition-colors",
+                            rowRoleLocked ? "cursor-not-allowed opacity-80" : "cursor-pointer",
+                            isSuperAdminTarget
+                              ? "border-indigo-500/40 text-indigo-700 dark:text-sky-200 bg-indigo-500/10 dark:bg-sky-400/15"
+                              : isElevated
+                                ? "border-red-500/30 text-red-600 dark:text-red-400 bg-red-500/5"
+                                : "border-neutral-300 dark:border-white/10 text-neutral-700 dark:text-neutral-300 bg-transparent"
                           )}
                         >
-                          <span className={cn("size-1.5 rounded-full", isAdmin ? "bg-red-500" : "bg-neutral-400")} />
-                          <span>{user.userType}</span>
-                        </button>
+                          {!assignableRoles.some((r) => r.slug === userSlug) && (
+                            <option value={userSlug} className="dark:bg-neutral-900">
+                              {user.userType || userSlug}
+                            </option>
+                          )}
+                          {assignableRoles.map((r) => (
+                            <option key={r.slug} value={r.slug} className="dark:bg-neutral-900">
+                              {r.slug}
+                            </option>
+                          ))}
+                        </select>
                       </td>
 
                       {/* Provider */}
@@ -887,8 +934,11 @@ export default function AdminUsersPage() {
                     onChange={(e) => setFormData({ ...formData, userType: e.target.value })}
                     className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
                   >
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
+                    {assignableRoles.map((r) => (
+                      <option key={r.slug} value={r.slug}>
+                        {r.name} ({r.slug})
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -1009,8 +1059,11 @@ export default function AdminUsersPage() {
                     onChange={(e) => setFormData({ ...formData, userType: e.target.value })}
                     className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
                   >
-                    <option value="user">User</option>
-                    <option value="admin">Admin</option>
+                    {assignableRoles.map((r) => (
+                      <option key={r.slug} value={r.slug}>
+                        {r.name} ({r.slug})
+                      </option>
+                    ))}
                   </select>
                 </div>
 

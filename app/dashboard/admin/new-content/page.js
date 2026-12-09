@@ -565,98 +565,112 @@ export default function AdminNewContentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-50/60 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 p-4 md:p-8">
-      {/* Toast Feedback */}
+    /* Wrapper spacing & entrance transition aligned with Users / Requested Users / Archived Users */
+    <div className="space-y-6 pb-36 animate-in fade-in duration-200">
+      {/* Toast Feedback — ChaiUI restrained bottom-right toast */}
       {feedback && (
         <div
           className={cn(
-            "fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border text-sm font-medium animate-in fade-in slide-in-from-bottom-5 transition-all duration-300",
+            "fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-lg px-4 py-3 border text-xs font-medium backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200",
             feedback.type === "success"
-              ? "bg-emerald-950/90 border-emerald-500/30 text-emerald-100 backdrop-blur-md"
-              : "bg-rose-950/90 border-rose-500/30 text-rose-100 backdrop-blur-md"
+              ? "bg-neutral-900 text-white dark:bg-white dark:text-black border-neutral-700 dark:border-white"
+              : "bg-red-950 text-red-200 border-red-800"
           )}
         >
           {feedback.type === "success" ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="size-4 text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+            <AlertCircle className="size-4 text-red-400 shrink-0" />
           )}
           <span>{feedback.message}</span>
           <button
+            type="button"
             onClick={() => setFeedback(null)}
-            className="ml-2 hover:opacity-75 transition-opacity"
+            className="ml-2 rounded p-0.5 hover:opacity-70 transition-opacity cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="size-3.5" />
           </button>
         </div>
       )}
 
-      {/* Top Header Bar */}
-      <div className="max-w-7xl mx-auto mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-neutral-200/80 dark:border-white/10">
-          <div>
-            <div className="flex items-center gap-3 mb-1.5">
-              <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 ring-1 ring-indigo-500/20">
-                <FileText className="w-5 h-5" />
+      {/* Header Banner — ChaiUI Restrained Hairline card matching Users / Requested Users / Archived Users */}
+      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
+                Publishing Studio
               </span>
-              <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
-                OEM Content Studio
-              </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-300 border border-indigo-300/60 dark:border-indigo-700/50">
+              <span className="text-neutral-300 dark:text-neutral-700">•</span>
+              <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-mono border border-neutral-200 dark:border-white/10 text-neutral-500">
+                <Database className="size-2.5" />
+                ivaluecoe.content
+              </span>
+              <span className="text-neutral-300 dark:text-neutral-700">•</span>
+              <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.2 text-[10px] font-mono border border-indigo-500/20 bg-indigo-500/5 text-indigo-600 dark:text-sky-200">
                 Studio Suite
               </span>
             </div>
-            <p className="text-sm text-neutral-500 dark:text-neutral-400">
-              Create, configure, and publish rich multi-asset OEM solution
-              overviews, playbooks, lab steps, and video resources.
+
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
+              OEM{" "}
+              <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">
+                content studio
+              </span>
+            </h1>
+
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl">
+              Create, configure, and publish rich multi-asset OEM solution overviews, playbooks, lab steps, and video resources.
             </p>
           </div>
 
-          {/* Navigation Mode Switcher: Studio vs Content Library */}
-          <div className="flex items-center gap-2 bg-neutral-200/70 dark:bg-neutral-900 p-1 rounded-xl border border-neutral-300/60 dark:border-white/10 self-start md:self-auto">
+          {/* Mode Switcher — compact segmented control aligned with OEMs view switcher */}
+          <div className="flex items-center bg-neutral-100 dark:bg-white/5 rounded-md p-0.5 border border-neutral-200 dark:border-white/10 self-start md:self-auto shrink-0">
             <button
+              type="button"
               onClick={() => setActiveTab("studio")}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200",
+                "flex items-center gap-1.5 px-3 py-1.5 rounded text-xs transition cursor-pointer",
                 activeTab === "studio"
-                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs font-medium"
+                  : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
               )}
             >
-              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-              {editingContentId ? "Edit Studio" : "Publishing Studio"}
+              <Sparkles className="size-3.5 text-indigo-600 dark:text-sky-200" />
+              <span>{editingContentId ? "Edit Studio" : "Publishing Studio"}</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 setActiveTab("directory");
                 fetchContents();
               }}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200",
+                "flex items-center gap-1.5 px-3 py-1.5 rounded text-xs transition cursor-pointer",
                 activeTab === "directory"
-                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-sm ring-1 ring-black/5 dark:ring-white/10"
-                  : "text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white"
+                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs font-medium"
+                  : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
               )}
             >
-              <FolderOpen className="w-3.5 h-3.5 text-neutral-500" />
-              Content Library ({stats.total})
+              <FolderOpen className="size-3.5 text-neutral-500" />
+              <span>Content Library ({stats.total})</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Container */}
-      <div className="max-w-7xl mx-auto">
+      {/* Main Content Body (inherits AdminLayout max-w-6xl without double nesting) */}
+      <div>
         {/* ======================================================== */}
         {/* VIEW 1: STUDIO 7-STEP PUBLISHING WIZARD                 */}
         {/* ======================================================== */}
         {activeTab === "studio" && (
           <div className="space-y-6">
-            {/* Active OEM Preview Card if selected */}
+            {/* Active OEM Preview Card — ChaiUI hairline card surface */}
             {formData.oem && (
-              <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900/90 border border-neutral-200/80 dark:border-white/10 shadow-sm flex items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-12 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-1.5 flex items-center justify-center overflow-hidden">
+              <div className="p-4 rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm flex items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-16 h-11 rounded-md bg-white border border-neutral-200/90 dark:border-white/10 p-1.5 flex items-center justify-center overflow-hidden shrink-0">
                     {formData.oemImage ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -668,25 +682,25 @@ export default function AdminNewContentPage() {
                         }}
                       />
                     ) : (
-                      <Building2 className="w-6 h-6 text-neutral-400" />
+                      <Building2 className="size-5 text-neutral-400" />
                     )}
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-200">
                         {formData.oem}
                       </span>
                       {formData.comingSoon === "Yes" && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border border-indigo-500/20">
                           Coming Soon
                         </span>
                       )}
                     </div>
-                    <h2 className="text-base font-semibold text-neutral-900 dark:text-white">
+                    <h2 className="text-sm font-medium text-neutral-900 dark:text-white font-sans truncate">
                       {formData.head || "Untitled Solution"}
                     </h2>
                     {formData.headDetails && (
-                      <p className="text-xs text-neutral-500 line-clamp-1 max-w-2xl">
+                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1 max-w-2xl">
                         {formData.headDetails}
                       </p>
                     )}
@@ -694,13 +708,14 @@ export default function AdminNewContentPage() {
                 </div>
 
                 {editingContentId && (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-mono">
-                      ID: #{editingContentId}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] px-2 py-1 rounded border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 text-neutral-600 dark:text-neutral-400 font-mono">
+                      ID #{editingContentId}
                     </span>
                     <button
+                      type="button"
                       onClick={resetStudioForm}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition-colors"
+                      className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors cursor-pointer"
                     >
                       New Content
                     </button>
@@ -709,8 +724,8 @@ export default function AdminNewContentPage() {
               </div>
             )}
 
-            {/* Stepper Navigation Indicator */}
-            <div className="bg-white dark:bg-neutral-900/90 rounded-2xl border border-neutral-200/80 dark:border-white/10 p-4 shadow-sm overflow-x-auto">
+            {/* Stepper Navigation Indicator — restrained ChaiUI hairline surface */}
+            <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm overflow-x-auto custom-gold-scrollbar">
               <div className="flex items-center justify-between min-w-[700px] gap-2">
                 {WIZARD_STEPS.map((step, idx) => {
                   const isActive = currentStep === step.id;
@@ -718,30 +733,31 @@ export default function AdminNewContentPage() {
                   return (
                     <React.Fragment key={step.id}>
                       <button
+                        type="button"
                         onClick={() => {
                           if (step.id < currentStep || validateStep(currentStep)) {
                             setCurrentStep(step.id);
                           }
                         }}
                         className={cn(
-                          "flex items-center gap-3 p-2 rounded-xl text-left transition-all duration-200 group",
+                          "flex items-center gap-2.5 p-2 rounded-lg text-left transition-all duration-150 group cursor-pointer",
                           isActive
-                            ? "bg-indigo-500/10 ring-1 ring-indigo-500/30"
-                            : "hover:bg-neutral-100 dark:hover:bg-neutral-800/60"
+                            ? "bg-neutral-100 dark:bg-white/5 ring-1 ring-neutral-300 dark:ring-white/15"
+                            : "hover:bg-neutral-100/70 dark:hover:bg-white/5"
                         )}
                       >
                         <div
                           className={cn(
-                            "w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold transition-all duration-200 shrink-0",
+                            "size-7 rounded-md flex items-center justify-center text-[11px] font-mono font-medium transition-all duration-150 shrink-0",
                             isActive
-                              ? "bg-indigo-500 text-black shadow-md shadow-indigo-500/20"
+                              ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
                               : isDone
-                              ? "bg-emerald-500 text-white"
-                              : "bg-neutral-100 dark:bg-neutral-800 text-neutral-500 group-hover:text-neutral-700 dark:group-hover:text-neutral-300"
+                              ? "bg-emerald-600 text-white"
+                              : "bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200"
                           )}
                         >
                           {isDone ? (
-                            <Check className="w-4 h-4 stroke-[3]" />
+                            <Check className="size-3.5 stroke-[2.5]" />
                           ) : (
                             step.id
                           )}
@@ -749,17 +765,17 @@ export default function AdminNewContentPage() {
                         <div className="min-w-0">
                           <p
                             className={cn(
-                              "text-xs font-semibold leading-tight",
+                              "text-xs font-medium leading-tight font-sans",
                               isActive
-                                ? "text-indigo-600 dark:text-indigo-400"
-                                : isDone
                                 ? "text-neutral-900 dark:text-white"
+                                : isDone
+                                ? "text-neutral-800 dark:text-neutral-200"
                                 : "text-neutral-500 dark:text-neutral-400"
                             )}
                           >
                             {step.title}
                           </p>
-                          <p className="text-[10px] text-neutral-400 truncate max-w-[90px]">
+                          <p className="text-[10px] font-mono text-neutral-400 truncate max-w-[90px]">
                             {step.desc}
                           </p>
                         </div>
@@ -768,10 +784,10 @@ export default function AdminNewContentPage() {
                       {idx < WIZARD_STEPS.length - 1 && (
                         <div
                           className={cn(
-                            "h-[2px] flex-1 mx-1 rounded-full transition-colors",
+                            "h-px flex-1 mx-1 transition-colors",
                             currentStep > idx + 1
                               ? "bg-emerald-500"
-                              : "bg-neutral-200 dark:bg-neutral-800"
+                              : "bg-neutral-200 dark:bg-white/10"
                           )}
                         />
                       )}
@@ -781,9 +797,9 @@ export default function AdminNewContentPage() {
               </div>
 
               {/* Linear Progress Bar */}
-              <div className="mt-4 w-full bg-neutral-100 dark:bg-neutral-800 h-1.5 rounded-full overflow-hidden">
+              <div className="mt-3.5 w-full bg-neutral-200/70 dark:bg-white/10 h-1 rounded-full overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-indigo-500 to-indigo-600 h-full transition-all duration-300"
+                  className="bg-indigo-600 dark:bg-sky-200 h-full transition-all duration-300"
                   style={{
                     width: `${((currentStep - 1) / (WIZARD_STEPS.length - 1)) * 100}%`,
                   }}
@@ -791,25 +807,28 @@ export default function AdminNewContentPage() {
               </div>
             </div>
 
-            {/* Wizard Body Cards */}
-            <div className="bg-white dark:bg-neutral-900/90 rounded-2xl border border-neutral-200/80 dark:border-white/10 shadow-sm p-6 md:p-8">
+            {/* Wizard Body Card — aligned translucent surface & hairline borders */}
+            <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
               {/* STEP 1: Basic Info */}
               {currentStep === 1 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="border-b border-neutral-200 dark:border-white/10 pb-4">
-                    <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                      Step 1: Add New Content - Core Details
+                  <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Step 01 / 07
+                    </span>
+                    <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                      Add New Content — <span className="font-montserrat text-indigo-600 dark:text-sky-100">Core Details</span>
                     </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                       Define the solution heading, partner OEM association, and
                       executive summary.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {/* Heading */}
-                    <div className="md:col-span-2 space-y-2">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                    <div className="md:col-span-2 space-y-1.5">
+                      <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Heading <span className="text-rose-500">*</span>
                       </label>
                       <input
@@ -819,23 +838,23 @@ export default function AdminNewContentPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, head: e.target.value })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400"
+                        className="w-full px-3 py-2 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white placeholder:text-neutral-400 transition"
                       />
                     </div>
 
                     {/* OEM Selection */}
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                    <div className="space-y-1.5">
+                      <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Partner OEM <span className="text-rose-500">*</span>
                       </label>
                       <select
                         value={formData.oem}
                         onChange={(e) => handleOemChange(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
+                        className="w-full px-3 py-2 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white cursor-pointer transition"
                       >
-                        <option value="">-- Select an OEM Partner --</option>
+                        <option value="" className="dark:bg-neutral-900">-- Select an OEM Partner --</option>
                         {availableOems.map((o) => (
-                          <option key={o.id} value={o.oemName}>
+                          <option key={o.id} value={o.oemName} className="dark:bg-neutral-900">
                             {o.oemName}
                           </option>
                         ))}
@@ -847,8 +866,8 @@ export default function AdminNewContentPage() {
                     </div>
 
                     {/* Launching Soon Toggle */}
-                    <div className="space-y-2">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                    <div className="space-y-1.5">
+                      <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Launching Soon / Coming Soon
                       </label>
                       <select
@@ -856,10 +875,10 @@ export default function AdminNewContentPage() {
                         onChange={(e) =>
                           setFormData({ ...formData, comingSoon: e.target.value })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
+                        className="w-full px-3 py-2 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white cursor-pointer transition"
                       >
-                        <option value="No">No - Ready for Lab Engagement</option>
-                        <option value="Yes">Yes - Display Coming Soon Badge</option>
+                        <option value="No" className="dark:bg-neutral-900">No - Ready for Lab Engagement</option>
+                        <option value="Yes" className="dark:bg-neutral-900">Yes - Display Coming Soon Badge</option>
                       </select>
                       <p className="text-[11px] text-neutral-400">
                         When enabled, visitors will see a preview badge before
@@ -868,8 +887,8 @@ export default function AdminNewContentPage() {
                     </div>
 
                     {/* Heading Details */}
-                    <div className="md:col-span-2 space-y-2">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                    <div className="md:col-span-2 space-y-1.5">
+                      <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                         Heading Details / Executive Summary
                       </label>
                       <textarea
@@ -882,7 +901,7 @@ export default function AdminNewContentPage() {
                             headDetails: e.target.value,
                           })
                         }
-                        className="w-full px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none"
+                        className="w-full px-3 py-2 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white placeholder:text-neutral-400 resize-none transition"
                       />
                     </div>
                   </div>
@@ -892,12 +911,15 @@ export default function AdminNewContentPage() {
               {/* STEP 2: Overview (WYSIWYG Editor) */}
               {currentStep === 2 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-white/10 pb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <div>
-                      <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                        Step 2: Add Solution Overview
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                        Step 02 / 07
+                      </span>
+                      <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                        Add Solution <span className="font-montserrat text-indigo-600 dark:text-sky-100">Overview</span>
                       </h2>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                         Author comprehensive solution architecture, typical use
                         cases, and why customers choose this solution.
                       </p>
@@ -905,22 +927,23 @@ export default function AdminNewContentPage() {
 
                     <div className="flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() =>
                           setEditorMode(
                             editorMode === "wysiwyg" ? "code" : "wysiwyg"
                           )
                         }
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors"
+                        className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                       >
-                        <Code className="w-3.5 h-3.5" />
-                        {editorMode === "wysiwyg" ? "HTML Source" : "Visual Mode"}
+                        <Code className="size-3.5" />
+                        <span>{editorMode === "wysiwyg" ? "HTML Source" : "Visual Mode"}</span>
                       </button>
                     </div>
                   </div>
 
                   {/* WYSIWYG Toolbar */}
                   {editorMode === "wysiwyg" && (
-                    <div className="flex flex-wrap items-center gap-1 p-2 rounded-xl bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 text-xs">
+                    <div className="flex flex-wrap items-center gap-1 p-1.5 rounded-md bg-neutral-100/80 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 text-xs">
                       <button
                         type="button"
                         onClick={() => execFormat("bold")}
@@ -1032,7 +1055,7 @@ export default function AdminNewContentPage() {
                         })
                       }
                       dangerouslySetInnerHTML={{ __html: formData.overView }}
-                      className="min-h-[340px] max-h-[600px] overflow-y-auto p-5 rounded-xl bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-300 dark:border-neutral-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 prose prose-sm dark:prose-invert max-w-none"
+                      className="min-h-[340px] max-h-[600px] overflow-y-auto p-4 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 prose prose-sm dark:prose-invert max-w-none transition"
                       style={{ whiteSpace: "pre-wrap" }}
                     />
                   ) : (
@@ -1042,7 +1065,7 @@ export default function AdminNewContentPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, overView: e.target.value })
                       }
-                      className="w-full font-mono text-xs p-4 rounded-xl bg-neutral-900 text-emerald-400 border border-neutral-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                      className="w-full font-mono text-xs p-4 rounded-md bg-neutral-900 text-emerald-400 border border-neutral-700 focus:outline-none focus:border-neutral-500"
                     />
                   )}
                 </div>
@@ -1051,23 +1074,26 @@ export default function AdminNewContentPage() {
               {/* STEP 3: Playbooks & Resources */}
               {currentStep === 3 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="border-b border-neutral-200 dark:border-white/10 pb-4">
-                    <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                      Step 3: Upload Playbooks & Documentation
+                  <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Step 03 / 07
+                    </span>
+                    <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                      Upload <span className="font-montserrat text-indigo-600 dark:text-sky-100">Playbooks &amp; Documentation</span>
                     </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                       Upload solution deployment playbooks, lab guides, or
                       whitepapers directly to Google Cloud Storage.
                     </p>
                   </div>
 
                   {/* Primary Playbook File Dropzone */}
-                  <div className="space-y-3">
-                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                  <div className="space-y-2.5">
+                    <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                       Primary Solution Playbook (PDF / Doc)
                     </label>
 
-                    <div className="relative border-2 border-dashed border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 rounded-2xl p-8 text-center transition-colors bg-neutral-50/50 dark:bg-neutral-800/40">
+                    <div className="relative border-2 border-dashed border-neutral-300 dark:border-white/15 hover:border-neutral-400 dark:hover:border-white/30 rounded-xl p-8 text-center transition-colors bg-neutral-50/50 dark:bg-white/[0.02]">
                       <input
                         type="file"
                         accept=".pdf,.doc,.docx,.zip"
@@ -1133,12 +1159,12 @@ export default function AdminNewContentPage() {
                   </div>
 
                   {/* Additional Supporting Playbooks / Resources */}
-                  <div className="space-y-3 pt-4 border-t border-neutral-200 dark:border-white/10">
+                  <div className="space-y-3 pt-4 border-t border-neutral-200/80 dark:border-white/10">
                     <div className="flex items-center justify-between">
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                        Additional Collaterals & Architecture Guides
+                      <label className="text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                        Additional Collaterals &amp; Architecture Guides
                       </label>
-                      <label className="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-xs font-semibold cursor-pointer border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors">
+                      <label className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer transition-colors">
                         <span>+ Add Resource</span>
                         <input
                           type="file"
@@ -1204,19 +1230,22 @@ export default function AdminNewContentPage() {
               {/* STEP 4: Support Details */}
               {currentStep === 4 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="border-b border-neutral-200 dark:border-white/10 pb-4">
-                    <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                      Step 4: Add Support Contacts & SLA
+                  <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Step 04 / 07
+                    </span>
+                    <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                      Add <span className="font-montserrat text-indigo-600 dark:text-sky-100">Support Contacts &amp; SLA</span>
                     </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                       Specify dedicated solutions engineers, SME escalation contacts,
                       and support availability for this lab environment.
                     </p>
                   </div>
 
-                  <div className="space-y-4">
-                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                      Solution Engineers & Escalation Matrix
+                  <div className="space-y-2">
+                    <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                      Solution Engineers &amp; Escalation Matrix
                     </label>
                     <textarea
                       rows={8}
@@ -1228,7 +1257,7 @@ export default function AdminNewContentPage() {
                           supportContent: e.target.value,
                         })
                       }
-                      className="w-full p-4 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500/40 text-neutral-900 dark:text-white"
+                      className="w-full p-3.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs font-mono focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white transition"
                     />
                     <p className="text-[11px] text-neutral-400">
                       Enter names, emails, contact numbers, or standard markdown.
@@ -1242,27 +1271,30 @@ export default function AdminNewContentPage() {
               {/* STEP 5: How to Access (Steps & Credentials) */}
               {currentStep === 5 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-white/10 pb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <div>
-                      <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                        Step 5: Add How to Access – Steps & Credentials
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                        Step 05 / 07
+                      </span>
+                      <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                        How to Access — <span className="font-montserrat text-indigo-600 dark:text-sky-100">Steps &amp; Credentials</span>
                       </h2>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                         Provide step-by-step onboarding walkthroughs with optional
                         screenshots and secure access credentials.
                       </p>
                     </div>
 
-                    {/* Subtab toggle */}
-                    <div className="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-neutral-800 rounded-xl border border-neutral-300/60 dark:border-neutral-700">
+                    {/* Subtab toggle aligned with OEMs view switcher */}
+                    <div className="flex items-center bg-neutral-100 dark:bg-white/5 rounded-md p-0.5 border border-neutral-200 dark:border-white/10 self-start sm:self-auto">
                       <button
                         type="button"
                         onClick={() => setAccessSubTab("steps")}
                         className={cn(
-                          "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all",
+                          "px-3 py-1 rounded text-xs transition cursor-pointer",
                           accessSubTab === "steps"
-                            ? "bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm"
-                            : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                            ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs font-medium"
+                            : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                         )}
                       >
                         Steps ({formData.accessSteps?.length || 0})
@@ -1271,10 +1303,10 @@ export default function AdminNewContentPage() {
                         type="button"
                         onClick={() => setAccessSubTab("credentials")}
                         className={cn(
-                          "px-4 py-1.5 rounded-lg text-xs font-semibold transition-all",
+                          "px-3 py-1 rounded text-xs transition cursor-pointer",
                           accessSubTab === "credentials"
-                            ? "bg-white dark:bg-neutral-700 text-neutral-900 dark:text-white shadow-sm"
-                            : "text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                            ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs font-medium"
+                            : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
                         )}
                       >
                         Credentials ({formData.accessCredentials?.length || 0})
@@ -1288,11 +1320,11 @@ export default function AdminNewContentPage() {
                       {formData.accessSteps.map((step, idx) => (
                         <div
                           key={idx}
-                          className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
+                          className="p-4 sm:p-5 rounded-xl bg-white/60 dark:bg-white/[0.02] border border-neutral-200/80 dark:border-white/10 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                              <span className="w-6 h-6 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+                            <span className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-200">
+                              <span className="size-6 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-sky-200 flex items-center justify-center font-mono font-medium">
                                 {idx + 1}
                               </span>
                               Step #{idx + 1}
@@ -1418,9 +1450,9 @@ export default function AdminNewContentPage() {
                             ],
                           }));
                         }}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
+                        className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3.5 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="size-3.5" />
                         Add Next Step
                       </button>
                     </div>
@@ -1432,10 +1464,10 @@ export default function AdminNewContentPage() {
                       {formData.accessCredentials.map((cred, idx) => (
                         <div
                           key={idx}
-                          className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
+                          className="p-4 sm:p-5 rounded-xl bg-white/60 dark:bg-white/[0.02] border border-neutral-200/80 dark:border-white/10 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-200">
                               Credential Profile #{idx + 1}
                             </span>
                             {formData.accessCredentials.length > 1 && (
@@ -1618,9 +1650,9 @@ export default function AdminNewContentPage() {
                             ],
                           }));
                         }}
-                        className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
+                        className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3.5 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Plus className="w-4 h-4" />
+                        <Plus className="size-3.5" />
                         Add Credential Profile
                       </button>
                     </div>
@@ -1631,11 +1663,14 @@ export default function AdminNewContentPage() {
               {/* STEP 6: Videos (YouTube & CDN) */}
               {currentStep === 6 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
-                  <div className="border-b border-neutral-200 dark:border-white/10 pb-4">
-                    <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                      Step 6: Product & Demo Videos
+                  <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Step 06 / 07
+                    </span>
+                    <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                      Product &amp; <span className="font-montserrat text-indigo-600 dark:text-sky-100">Demo Videos</span>
                     </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                       Embed YouTube solution demonstrations and high-performance
                       CDN walkthrough videos.
                     </p>
@@ -1643,7 +1678,7 @@ export default function AdminNewContentPage() {
 
                   {/* YouTube Embeds */}
                   <div className="space-y-4">
-                    <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
+                    <label className="block text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
                       YouTube Videos (Single or Playlist)
                     </label>
 
@@ -1652,10 +1687,10 @@ export default function AdminNewContentPage() {
                       return (
                         <div
                           key={idx}
-                          className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-4"
+                          className="p-4 sm:p-5 rounded-xl bg-white/60 dark:bg-white/[0.02] border border-neutral-200/80 dark:border-white/10 space-y-4"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-200">
                               YouTube Video #{idx + 1}
                             </span>
                             {formData.ytvideos.length > 1 && (
@@ -1752,9 +1787,9 @@ export default function AdminNewContentPage() {
                           ],
                         }));
                       }}
-                      className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 text-xs font-bold transition-colors"
+                      className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3.5 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus className="size-3.5" />
                       Add Another YouTube Video
                     </button>
                   </div>
@@ -1763,12 +1798,15 @@ export default function AdminNewContentPage() {
 
               {/* STEP 7: Review & Final Publishing Actions */}
               {currentStep === 7 && (
-                <div className="space-y-8 animate-in fade-in duration-200">
-                  <div className="border-b border-neutral-200 dark:border-white/10 pb-4">
-                    <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
-                      Step 7: Final Overview & Live Portal Simulation
+                <div className="space-y-6 animate-in fade-in duration-200">
+                  <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                      Step 07 / 07
+                    </span>
+                    <h2 className="text-base font-medium tracking-tight text-neutral-900 dark:text-white font-sans mt-0.5">
+                      Final Overview &amp; <span className="font-montserrat text-indigo-600 dark:text-sky-100">Live Portal Simulation</span>
                     </h2>
-                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
                       Review the end-user representation before deploying. Use the
                       action buttons below to publish live, save as draft, or
                       restrict to private.
@@ -1776,11 +1814,11 @@ export default function AdminNewContentPage() {
                   </div>
 
                   {/* Categories / Tagging Section */}
-                  <div className="p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200 dark:border-neutral-700 space-y-3">
+                  <div className="p-4 sm:p-5 rounded-xl bg-neutral-50/70 dark:bg-white/[0.02] border border-neutral-200 dark:border-white/10 space-y-3">
                     <div className="flex items-center gap-2">
-                      <Tag className="w-4 h-4 text-indigo-500" />
-                      <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 uppercase tracking-wider">
-                        Categorization & Taxonomy Tags
+                      <Tag className="size-3.5 text-neutral-500" />
+                      <label className="text-[10px] font-mono font-medium text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
+                        Categorization &amp; Taxonomy Tags
                       </label>
                     </div>
 
@@ -1809,10 +1847,10 @@ export default function AdminNewContentPage() {
                                 }));
                               }}
                               className={cn(
-                                "px-3 py-1.5 rounded-xl text-xs font-medium border transition-all duration-200",
+                                "px-3 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer",
                                 isChecked
-                                  ? "bg-indigo-500 text-black border-indigo-500 shadow-sm font-semibold"
-                                  : "bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-indigo-400"
+                                  ? "bg-neutral-900 text-white border-neutral-900 dark:bg-white dark:text-black dark:border-white"
+                                  : "bg-white dark:bg-black/40 border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-white/25"
                               )}
                             >
                               {c.category}
@@ -1923,32 +1961,31 @@ export default function AdminNewContentPage() {
                     </div>
                   </div>
 
-                  {/* 3 Distinct Publishing Buttons Requested by User */}
-                  <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900/90 border border-neutral-200/80 dark:border-white/10 shadow-sm space-y-4">
+                  {/* 3 Distinct Publishing Buttons — aligned ChaiUI asymmetric button shapes */}
+                  <div className="p-5 rounded-xl bg-white/70 dark:bg-black/30 border border-neutral-200 dark:border-white/10 backdrop-blur-sm space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div>
-                        <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+                        <h3 className="text-sm font-medium text-neutral-900 dark:text-white font-sans">
                           Ready to Commit this Content?
                         </h3>
-                        <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                        <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                           Choose the appropriate visibility state. You can
                           re-edit or change visibility at any time.
                         </p>
                       </div>
 
-                      {/* 3 User-Requested Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         {/* 1. Publish (Live) */}
                         <button
                           type="button"
                           disabled={submittingStatus !== null}
                           onClick={() => handleFinalPublish("published")}
-                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-600/20 transition-all duration-200 disabled:opacity-50"
+                          className="rounded-none rounded-tr-lg rounded-bl-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {submittingStatus === "published" ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="size-3.5 animate-spin" />
                           ) : (
-                            <Globe className="w-4 h-4" />
+                            <Globe className="size-3.5" />
                           )}
                           <span>Publish Live</span>
                         </button>
@@ -1958,12 +1995,12 @@ export default function AdminNewContentPage() {
                           type="button"
                           disabled={submittingStatus !== null}
                           onClick={() => handleFinalPublish("draft")}
-                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50"
+                          className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {submittingStatus === "draft" ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-black" />
+                            <Loader2 className="size-3.5 animate-spin" />
                           ) : (
-                            <Save className="w-4 h-4" />
+                            <Save className="size-3.5" />
                           )}
                           <span>Publish Draft</span>
                         </button>
@@ -1973,12 +2010,12 @@ export default function AdminNewContentPage() {
                           type="button"
                           disabled={submittingStatus !== null}
                           onClick={() => handleFinalPublish("private")}
-                          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-xs border border-neutral-700 transition-all duration-200 disabled:opacity-50"
+                          className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3.5 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
                         >
                           {submittingStatus === "private" ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="size-3.5 animate-spin" />
                           ) : (
-                            <Lock className="w-4 h-4" />
+                            <Lock className="size-3.5" />
                           )}
                           <span>Private</span>
                         </button>
@@ -1989,42 +2026,42 @@ export default function AdminNewContentPage() {
               )}
 
               {/* Wizard Bottom Step Controller Bar */}
-              <div className="mt-8 pt-6 border-t border-neutral-200 dark:border-white/10 flex items-center justify-between">
+              <div className="mt-8 pt-5 border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between">
                 <button
                   type="button"
                   onClick={prevStep}
                   disabled={currentStep === 1}
                   className={cn(
-                    "flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all duration-200",
+                    "rounded-none rounded-tl-lg rounded-br-lg border px-3.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-colors",
                     currentStep === 1
-                      ? "opacity-40 cursor-not-allowed border-neutral-200 dark:border-neutral-800 text-neutral-400"
-                      : "border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+                      ? "opacity-40 cursor-not-allowed border-neutral-200 dark:border-white/10 text-neutral-400"
+                      : "border-neutral-300 dark:border-white/15 bg-transparent text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
                   )}
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  Previous
+                  <ChevronLeft className="size-3.5" />
+                  <span>Previous</span>
                 </button>
 
-                <div className="text-xs text-neutral-400">
-                  Step <span className="font-bold text-neutral-700 dark:text-neutral-200">{currentStep}</span> of {WIZARD_STEPS.length}
+                <div className="text-[11px] font-mono text-neutral-500">
+                  Step <span className="text-neutral-900 dark:text-white font-medium">{currentStep}</span> / {WIZARD_STEPS.length}
                 </div>
 
                 {currentStep < WIZARD_STEPS.length ? (
                   <button
                     type="button"
                     onClick={nextStep}
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-neutral-900 text-xs font-bold shadow-md transition-all duration-200"
+                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
                   >
                     <span>Next</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="size-3.5" />
                   </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleFinalPublish("published")}
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition-all duration-200"
+                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
                   >
-                    <Globe className="w-4 h-4" />
+                    <Globe className="size-3.5" />
                     <span>Publish Solution</span>
                   </button>
                 )}
@@ -2038,21 +2075,21 @@ export default function AdminNewContentPage() {
         {/* ======================================================== */}
         {activeTab === "directory" && (
           <div className="space-y-6 animate-in fade-in duration-200">
-            {/* Quick Stat Counter Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            {/* Quick Stat Counter Cards — aligned with Users / Requested Users / Archived Users KPI cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               <div
                 onClick={() => setStatusFilter("all")}
                 className={cn(
-                  "p-4 rounded-2xl border transition-all cursor-pointer",
+                  "rounded-xl border p-4 backdrop-blur-sm transition-colors cursor-pointer",
                   statusFilter === "all"
-                    ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
+                    ? "border-neutral-400 dark:border-white/25 bg-white dark:bg-white/[0.06]"
+                    : "border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 hover:border-neutral-300 dark:hover:border-white/20"
                 )}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                   All Content
                 </p>
-                <p className="text-2xl font-bold text-neutral-900 dark:text-white mt-1">
+                <p className="text-xl sm:text-2xl font-medium font-montserrat text-neutral-900 dark:text-white mt-1.5">
                   {stats.total}
                 </p>
               </div>
@@ -2060,16 +2097,16 @@ export default function AdminNewContentPage() {
               <div
                 onClick={() => setStatusFilter("published")}
                 className={cn(
-                  "p-4 rounded-2xl border transition-all cursor-pointer",
+                  "rounded-xl border p-4 backdrop-blur-sm transition-colors cursor-pointer",
                   statusFilter === "published"
-                    ? "bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/20"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
+                    ? "border-emerald-500/40 bg-emerald-500/5"
+                    : "border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 hover:border-neutral-300 dark:hover:border-white/20"
                 )}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                   Published
                 </p>
-                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+                <p className="text-xl sm:text-2xl font-medium font-montserrat text-neutral-900 dark:text-white mt-1.5">
                   {stats.published}
                 </p>
               </div>
@@ -2077,16 +2114,16 @@ export default function AdminNewContentPage() {
               <div
                 onClick={() => setStatusFilter("draft")}
                 className={cn(
-                  "p-4 rounded-2xl border transition-all cursor-pointer",
+                  "rounded-xl border p-4 backdrop-blur-sm transition-colors cursor-pointer",
                   statusFilter === "draft"
-                    ? "bg-indigo-500/10 border-indigo-500/40 ring-1 ring-indigo-500/20"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
+                    ? "border-indigo-500/40 bg-indigo-500/5"
+                    : "border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 hover:border-neutral-300 dark:hover:border-white/20"
                 )}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 dark:text-sky-100">
                   Drafts
                 </p>
-                <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1">
+                <p className="text-xl sm:text-2xl font-medium font-montserrat text-neutral-900 dark:text-white mt-1.5">
                   {stats.draft}
                 </p>
               </div>
@@ -2094,141 +2131,152 @@ export default function AdminNewContentPage() {
               <div
                 onClick={() => setStatusFilter("private")}
                 className={cn(
-                  "p-4 rounded-2xl border transition-all cursor-pointer",
+                  "rounded-xl border p-4 backdrop-blur-sm transition-colors cursor-pointer",
                   statusFilter === "private"
-                    ? "bg-neutral-500/10 border-neutral-500/40 ring-1 ring-neutral-500/20"
-                    : "bg-white dark:bg-neutral-900 border-neutral-200 dark:border-white/10 hover:border-neutral-300"
+                    ? "border-neutral-400 dark:border-white/25 bg-white dark:bg-white/[0.06]"
+                    : "border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 hover:border-neutral-300 dark:hover:border-white/20"
                 )}
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                   Private
                 </p>
-                <p className="text-2xl font-bold text-neutral-700 dark:text-neutral-300 mt-1">
+                <p className="text-xl sm:text-2xl font-medium font-montserrat text-neutral-900 dark:text-white mt-1.5">
                   {stats.private}
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+              <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
+                <p className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                   Coming Soon
                 </p>
-                <p className="text-2xl font-bold text-neutral-900 dark:text-white mt-1">
+                <p className="text-xl sm:text-2xl font-medium font-montserrat text-neutral-900 dark:text-white mt-1.5">
                   {stats.comingSoon}
                 </p>
               </div>
             </div>
 
-            {/* Filter & Action Toolbar */}
-            <div className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-white/10 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-              <div className="flex-1 flex flex-col sm:flex-row items-center gap-3">
-                {/* Search Bar */}
-                <div className="relative flex-1 w-full">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    placeholder="Search content by title, OEM, ID, or keywords..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery("")}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+            {/* Unified Content Table Container — ChaiUI Restrained Hairline */}
+            <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm overflow-hidden">
+              {/* Filter & Action Toolbar */}
+              <div className="p-4 border-b border-neutral-200/80 dark:border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  {/* Search Bar */}
+                  <div className="relative flex-1 max-w-md">
+                    <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <input
+                      type="text"
+                      placeholder="Search content by title, OEM, ID, or keywords..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full pl-8 pr-8 py-1.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Status Filter */}
+                  <div className="flex items-center gap-1.5 bg-neutral-100 dark:bg-white/5 rounded-md px-2 py-1 border border-neutral-200 dark:border-white/10">
+                    <span className="text-[10px] font-mono uppercase text-neutral-500">Status</span>
+                    <select
+                      value={statusFilter}
+                      onChange={(e) => setStatusFilter(e.target.value)}
+                      className="bg-transparent text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none cursor-pointer"
                     >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                      <option value="all" className="dark:bg-neutral-900">All</option>
+                      <option value="published" className="dark:bg-neutral-900">Published</option>
+                      <option value="draft" className="dark:bg-neutral-900">Drafts</option>
+                      <option value="private" className="dark:bg-neutral-900">Private</option>
+                    </select>
+                  </div>
+
+                  {/* OEM Filter */}
+                  <div className="flex items-center gap-1.5 bg-neutral-100 dark:bg-white/5 rounded-md px-2 py-1 border border-neutral-200 dark:border-white/10">
+                    <span className="text-[10px] font-mono uppercase text-neutral-500">OEM</span>
+                    <select
+                      value={oemFilter}
+                      onChange={(e) => setOemFilter(e.target.value)}
+                      className="bg-transparent text-xs text-neutral-800 dark:text-neutral-200 focus:outline-none cursor-pointer"
+                    >
+                      <option value="all" className="dark:bg-neutral-900">All OEMs</option>
+                      {availableOems.map((o) => (
+                        <option key={o.id} value={o.oemName} className="dark:bg-neutral-900">
+                          {o.oemName}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
-                {/* Status Filter */}
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Drafts</option>
-                  <option value="private">Private</option>
-                </select>
-
-                {/* OEM Filter */}
-                <select
-                  value={oemFilter}
-                  onChange={(e) => setOemFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-xs font-medium text-neutral-700 dark:text-neutral-300"
-                >
-                  <option value="all">All OEMs</option>
-                  {availableOems.map((o) => (
-                    <option key={o.id} value={o.oemName}>
-                      {o.oemName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* Refresh */}
-                <button
-                  onClick={fetchContents}
-                  disabled={loading}
-                  className="p-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition-colors"
-                  title="Refresh Data"
-                >
-                  <RefreshCw
-                    className={cn("w-4 h-4", loading && "animate-spin")}
-                  />
-                </button>
-
-                {/* Create New Content Button */}
-                <button
-                  onClick={() => {
-                    resetStudioForm();
-                    setActiveTab("studio");
-                  }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-black font-bold text-xs shadow-md shadow-indigo-500/20 transition-all duration-200"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Create New Content</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Content Table */}
-            <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm overflow-hidden">
-              {loading ? (
-                <div className="p-16 flex flex-col items-center justify-center text-neutral-400">
-                  <Loader2 className="w-8 h-8 animate-spin text-indigo-500 mb-3" />
-                  <p className="text-xs">Loading solutions content library...</p>
-                </div>
-              ) : contents.length === 0 ? (
-                <div className="p-16 text-center text-neutral-400 space-y-3">
-                  <FileText className="w-10 h-10 mx-auto text-neutral-300 dark:text-neutral-700" />
-                  <p className="text-sm font-semibold text-neutral-700 dark:text-neutral-300">
-                    No solutions found matching filters
-                  </p>
-                  <p className="text-xs text-neutral-500 max-w-sm mx-auto">
-                    Try adjusting your search criteria or create a new content
-                    package using the publishing studio.
-                  </p>
+                <div className="flex items-center gap-2 shrink-0">
+                  {/* Refresh */}
                   <button
+                    type="button"
+                    onClick={fetchContents}
+                    disabled={loading}
+                    className="rounded-none rounded-tl-lg rounded-br-lg border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    title="Refresh Data"
+                  >
+                    <RefreshCw
+                      className={cn("size-3", loading && "animate-spin text-neutral-400")}
+                    />
+                    <span>Refresh</span>
+                  </button>
+
+                  {/* Create New Content Button */}
+                  <button
+                    type="button"
                     onClick={() => {
                       resetStudioForm();
                       setActiveTab("studio");
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-500 text-black text-xs font-bold"
+                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
                   >
-                    <Plus className="w-4 h-4" />
-                    Create First Content
+                    <Plus className="size-3.5" />
+                    <span>Create New</span>
+                  </button>
+                </div>
+              </div>
+
+              {loading ? (
+                <div className="py-12 flex flex-col items-center justify-center text-neutral-500">
+                  <Loader2 className="size-5 animate-spin text-neutral-400 mb-1.5" />
+                  <p className="text-xs">Loading solutions content library...</p>
+                </div>
+              ) : contents.length === 0 ? (
+                <div className="py-12 text-center text-neutral-500 space-y-2.5">
+                  <FileText className="size-8 mx-auto text-neutral-300 dark:text-neutral-700" />
+                  <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200">
+                    No solutions found matching filters
+                  </p>
+                  <p className="text-[11px] text-neutral-400 max-w-sm mx-auto">
+                    Try adjusting your search criteria or create a new content
+                    package using the publishing studio.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetStudioForm();
+                      setActiveTab("studio");
+                    }}
+                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Plus className="size-3.5" />
+                    <span>Create First Content</span>
                   </button>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-neutral-50 dark:bg-neutral-800/80 border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 dark:text-neutral-400 uppercase tracking-wider font-semibold">
-                      <tr>
-                        <th className="p-4 w-10">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.02] text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                        <th className="py-3 px-3 w-10 text-center">
                           <input
                             type="checkbox"
                             checked={
@@ -2236,42 +2284,42 @@ export default function AdminNewContentPage() {
                               selectedIds.length === contents.length
                             }
                             onChange={handleSelectAll}
-                            className="rounded border-neutral-300 text-indigo-500 focus:ring-indigo-500"
+                            className="size-3.5 rounded border-neutral-300 dark:border-white/20 text-neutral-900 focus:ring-0 cursor-pointer accent-neutral-900 dark:accent-white"
                           />
                         </th>
-                        <th className="p-4 w-16">ID</th>
-                        <th className="p-4">Solution & OEM</th>
-                        <th className="p-4">Summary</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4">Coming Soon</th>
-                        <th className="p-4 text-right">Actions</th>
+                        <th className="py-3 px-4 w-16">ID</th>
+                        <th className="py-3 px-4">Solution &amp; OEM</th>
+                        <th className="py-3 px-4">Summary</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Coming Soon</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-neutral-200 dark:divide-white/5">
+                    <tbody className="divide-y divide-neutral-200/60 dark:divide-white/5 font-sans">
                       {contents.map((item) => {
                         const isSelected = selectedIds.includes(item.id);
                         return (
                           <tr
                             key={item.id}
                             className={cn(
-                              "hover:bg-neutral-50/80 dark:hover:bg-neutral-800/40 transition-colors",
-                              isSelected && "bg-indigo-500/5 dark:bg-indigo-500/10"
+                              "hover:bg-neutral-500/[0.03] dark:hover:bg-white/[0.02] transition-colors",
+                              isSelected && "bg-neutral-100/60 dark:bg-white/[0.04]"
                             )}
                           >
-                            <td className="p-4">
+                            <td className="py-3 px-3 text-center">
                               <input
                                 type="checkbox"
                                 checked={isSelected}
                                 onChange={() => handleSelectRow(item.id)}
-                                className="rounded border-neutral-300 text-indigo-500 focus:ring-indigo-500"
+                                className="size-3.5 rounded border-neutral-300 dark:border-white/20 text-neutral-900 focus:ring-0 cursor-pointer accent-neutral-900 dark:accent-white"
                               />
                             </td>
-                            <td className="p-4 font-mono font-semibold text-neutral-500">
+                            <td className="py-3 px-4 font-mono text-[11px] text-neutral-400">
                               #{item.id}
                             </td>
-                            <td className="p-4">
+                            <td className="py-3 px-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-8 rounded-lg bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 p-1 flex items-center justify-center shrink-0">
+                                <div className="w-10 h-8 rounded-md bg-white border border-neutral-200/90 dark:border-white/10 p-1 flex items-center justify-center shrink-0">
                                   {item.oemImage ? (
                                     /* eslint-disable-next-line @next/next/no-img-element */
                                     <img
@@ -2280,67 +2328,69 @@ export default function AdminNewContentPage() {
                                       className="max-h-full max-w-full object-contain"
                                     />
                                   ) : (
-                                    <Building2 className="w-4 h-4 text-neutral-400" />
+                                    <Building2 className="size-4 text-neutral-400" />
                                   )}
                                 </div>
-                                <div>
-                                  <p className="font-bold text-neutral-900 dark:text-white line-clamp-1">
+                                <div className="min-w-0">
+                                  <p className="font-medium text-neutral-900 dark:text-white line-clamp-1">
                                     {item.head}
                                   </p>
-                                  <p className="text-[11px] text-indigo-600 dark:text-indigo-400 uppercase font-semibold">
+                                  <p className="text-[10px] font-mono text-neutral-500 uppercase">
                                     {item.oem}
                                   </p>
                                 </div>
                               </div>
                             </td>
-                            <td className="p-4 max-w-xs">
+                            <td className="py-3 px-4 max-w-xs">
                               <p className="text-neutral-500 dark:text-neutral-400 line-clamp-1">
                                 {item.headDetails || "—"}
                               </p>
                             </td>
-                            <td className="p-4">
+                            <td className="py-3 px-4">
                               <span
                                 className={cn(
-                                  "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase",
+                                  "inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-mono uppercase tracking-wider border",
                                   item.contentStatus === "published"
-                                    ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                                     : item.contentStatus === "draft"
-                                    ? "bg-indigo-500/10 text-indigo-600 border border-indigo-500/20"
-                                    : "bg-neutral-500/10 text-neutral-400 border border-neutral-500/20"
+                                    ? "bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border-indigo-500/20"
+                                    : "bg-neutral-500/10 text-neutral-500 dark:text-neutral-400 border-neutral-300 dark:border-white/10"
                                 )}
                               >
                                 {item.contentStatus || "draft"}
                               </span>
                             </td>
-                            <td className="p-4">
+                            <td className="py-3 px-4">
                               {item.comingSoon === "Yes" ? (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">
+                                <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border border-indigo-500/20">
                                   Yes
                                 </span>
                               ) : (
-                                <span className="text-neutral-400 text-[11px]">
+                                <span className="text-neutral-400 font-mono text-[11px]">
                                   No
                                 </span>
                               )}
                             </td>
-                            <td className="p-4 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
+                            <td className="py-3 px-4 text-right">
+                              <div className="flex items-center justify-end gap-1">
                                 <button
+                                  type="button"
                                   onClick={() => loadContentForEdit(item.id)}
-                                  className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition-colors"
+                                  className="p-1.5 rounded border border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
                                   title="Edit in Studio"
                                 >
-                                  <Edit3 className="w-3.5 h-3.5" />
+                                  <Edit3 className="size-3" />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => {
                                     setSingleDeleteId(item.id);
                                     setBatchDeleteModalOpen(true);
                                   }}
-                                  className="p-1.5 rounded-lg border border-rose-300/60 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors"
+                                  className="p-1.5 rounded border border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
                                   title="Delete Content"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <Trash2 className="size-3" />
                                 </button>
                               </div>
                             </td>
@@ -2352,89 +2402,96 @@ export default function AdminNewContentPage() {
                 </div>
               )}
 
-              {/* Table Footer with Pagination */}
+              {/* Table Footer with Pagination — exact Users / OEMs footer */}
               {contents.length > 0 && (
-                <div className="p-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
+                <div className="p-3 border-t border-neutral-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-neutral-500">
                   <div>
                     Showing{" "}
-                    <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                    <span className="font-mono text-neutral-900 dark:text-white">
                       {(page - 1) * limit + 1}
                     </span>{" "}
                     to{" "}
-                    <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                    <span className="font-mono text-neutral-900 dark:text-white">
                       {Math.min(page * limit, pagination.total)}
                     </span>{" "}
                     of{" "}
-                    <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                    <span className="font-mono text-neutral-900 dark:text-white">
                       {pagination.total}
                     </span>{" "}
                     solutions
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1">
                     <button
+                      type="button"
                       onClick={() => setPage(1)}
                       disabled={page === 1}
-                      className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30"
+                      className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
                     >
-                      <ChevronsLeft className="w-4 h-4" />
+                      <ChevronsLeft className="size-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page === 1}
-                      className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30"
+                      className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
                     >
-                      <ChevronLeft className="w-4 h-4" />
+                      <ChevronLeft className="size-3.5" />
                     </button>
-                    <span className="px-3 py-1 font-semibold text-neutral-800 dark:text-neutral-200">
+                    <span className="px-2 font-mono text-neutral-900 dark:text-white">
                       {page} / {pagination.totalPages}
                     </span>
                     <button
+                      type="button"
                       onClick={() =>
                         setPage((p) => Math.min(pagination.totalPages, p + 1))
                       }
                       disabled={page >= pagination.totalPages}
-                      className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30"
+                      className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="size-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setPage(pagination.totalPages)}
                       disabled={page >= pagination.totalPages}
-                      className="p-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 disabled:opacity-30"
+                      className="p-1 rounded border border-neutral-200 dark:border-white/10 hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-30 disabled:cursor-not-allowed transition cursor-pointer"
                     >
-                      <ChevronsRight className="w-4 h-4" />
+                      <ChevronsRight className="size-3.5" />
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Floating Batch Multi-Delete Bar */}
+            {/* Floating Batch Multi-Delete Bar — aligned with OEMs / Users pill bar */}
             {selectedIds.length > 0 && (
-              <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 px-6 py-3.5 rounded-2xl bg-neutral-900/95 dark:bg-neutral-800/95 border border-white/10 text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-5">
-                <span className="text-xs font-medium">
-                  <span className="font-bold text-indigo-400">
+              <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2.5 px-3.5 py-2 rounded-full border border-neutral-700/80 bg-[#121212]/95 text-white shadow-2xl backdrop-blur-xl animate-in slide-in-from-bottom-5 duration-200 max-w-[95vw] overflow-x-auto custom-gold-scrollbar ring-1 ring-white/10">
+                <div className="flex items-center gap-2 pl-1 pr-2.5 border-r border-white/15 shrink-0">
+                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-white/15 text-white">
                     {selectedIds.length}
-                  </span>{" "}
-                  solution{selectedIds.length > 1 ? "s" : ""} selected
-                </span>
+                  </span>
+                  <span className="text-xs text-neutral-300 hidden sm:inline">
+                    selected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds([])}
+                    className="text-[11px] text-neutral-400 hover:text-white underline ml-1 cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                </div>
                 <button
-                  onClick={() => setSelectedIds([])}
-                  className="text-xs text-neutral-400 hover:text-white underline font-medium"
-                >
-                  Clear
-                </button>
-                <div className="h-4 w-[1px] bg-neutral-700" />
-                <button
+                  type="button"
                   onClick={() => {
                     setSingleDeleteId(null);
                     setBatchDeleteModalOpen(true);
                   }}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 transition cursor-pointer"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Delete Selected
+                  <Trash2 className="size-3.5 text-rose-400" />
+                  <span>Delete Selected</span>
                 </button>
               </div>
             )}
@@ -2442,20 +2499,25 @@ export default function AdminNewContentPage() {
         )}
       </div>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation Modal — aligned with OEMs / Users modal */}
       {batchDeleteModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-rose-600">
-              <div className="p-2.5 rounded-xl bg-rose-500/10">
-                <AlertCircle className="w-6 h-6" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
+          <div className="relative w-full max-w-md rounded-xl border border-rose-500/30 dark:border-rose-500/20 bg-white dark:bg-[#121212] p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-start gap-3">
+              <div className="size-9 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
+                <Trash2 className="size-4" />
               </div>
-              <h3 className="text-base font-bold text-neutral-900 dark:text-white">
-                Confirm Deletion
-              </h3>
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white font-montserrat">
+                  Confirm Deletion
+                </h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Permanent removal from MySQL content library
+                </p>
+              </div>
             </div>
 
-            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed bg-neutral-50 dark:bg-white/[0.02] p-3 rounded-lg border border-neutral-200/60 dark:border-white/5">
               Are you sure you want to delete{" "}
               <strong className="text-neutral-900 dark:text-white">
                 {singleDeleteId
@@ -2466,7 +2528,7 @@ export default function AdminNewContentPage() {
               will also be cleaned up. This action cannot be undone.
             </p>
 
-            <div className="flex items-center justify-end gap-3 pt-3">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-200/80 dark:border-white/10">
               <button
                 type="button"
                 onClick={() => {
@@ -2474,7 +2536,7 @@ export default function AdminNewContentPage() {
                   setSingleDeleteId(null);
                 }}
                 disabled={batchLoading}
-                className="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                className="rounded px-3 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -2482,12 +2544,12 @@ export default function AdminNewContentPage() {
                 type="button"
                 onClick={handleDeleteConfirm}
                 disabled={batchLoading}
-                className="flex items-center gap-2 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md shadow-rose-600/20 disabled:opacity-50"
+                className="rounded-none rounded-tr-lg rounded-bl-lg bg-red-700 hover:bg-red-800 text-white inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {batchLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Loader2 className="size-3 animate-spin" />
                 ) : (
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="size-3" />
                 )}
                 <span>Delete Permanently</span>
               </button>
