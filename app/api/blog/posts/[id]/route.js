@@ -13,6 +13,10 @@ import {
   sanitizeOptionalText,
   serializeBlogPost,
 } from "@/lib/blog-cms";
+import {
+  deleteBlogMediaObjectsFromGcp,
+  extractBlogGcsPathsFromPost,
+} from "@/lib/gcp-upload";
 
 export const dynamic = "force-dynamic";
 
@@ -380,7 +384,10 @@ export async function PATCH(request, { params }) {
 /**
  * DELETE /api/blog/posts/[id]
  * Restricted to authenticated Admins.
- * Deletes the BlogPost (associated replies, tag mappings, and redirects cascade via FK; media postId sets to NULL).
+ * Extracts all associated GCP media keys (featured/cover image, inline HTML/Markdown
+ * images, videos, and linked `blog_media` rows), deletes them from the GCP bucket
+ * safely (`Promise.allSettled` + `ignoreNotFound: true`), cleans up matching
+ * `blog_media` records, and deletes the `BlogPost` row from MySQL.
  */
 export async function DELETE(_request, { params }) {
   try {
@@ -407,7 +414,14 @@ export async function DELETE(_request, { params }) {
       );
     }
 
-    const existing = await prisma.blogPost.findUnique({ where: { id: postId } });
+    // Load post + linked media & reply videos before deleting so we can extract all GCS keys
+    const existing = await prisma.blogPost.findUnique({
+      where: { id: postId },
+      include: {
+        media: { select: { id: true, gcsPath: true, url: true } },
+        replies: { select: { videoUrl: true } },
+      },
+    });
     if (!existing) {
       return NextResponse.json(
         { success: false, message: "Blog post not found." },
@@ -415,12 +429,35 @@ export async function DELETE(_request, { params }) {
       );
     }
 
-    await prisma.blogPost.delete({ where: { id: postId } });
+    // Extract cover/featured image, inline article images/videos, and linked media object paths
+    const gcsPathsToDelete = extractBlogGcsPathsFromPost(existing, existing.media);
+
+    // Run GCP cleanup safely so missing/already-deleted objects never block DB post removal
+    const gcpCleanup = await deleteBlogMediaObjectsFromGcp(gcsPathsToDelete);
+
+    // Delete post and clean up corresponding `blog_media` audit rows in MySQL
+    await prisma.$transaction(async (tx) => {
+      if (gcsPathsToDelete.length > 0) {
+        await tx.blogMedia.deleteMany({
+          where: {
+            OR: [{ postId }, { gcsPath: { in: gcsPathsToDelete } }],
+          },
+        });
+      } else {
+        await tx.blogMedia.deleteMany({ where: { postId } });
+      }
+      await tx.blogPost.delete({ where: { id: postId } });
+    });
 
     return NextResponse.json({
       success: true,
       deletedId: postId,
       message: "Blog post deleted.",
+      gcpCleanup: {
+        attempted: gcpCleanup.attempted,
+        deletedCount: gcpCleanup.deleted.length,
+        failedCount: gcpCleanup.failed.length,
+      },
     });
   } catch (error) {
     console.error("[DELETE /api/blog/posts/[id]] Error:", error?.message || error);

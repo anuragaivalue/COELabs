@@ -24,6 +24,7 @@ import {
   MAX_BLOG_VIDEO_MB,
   VIDEO_ACCEPT_ATTR,
   formatFileSize,
+  resolveBlogMediaDisplayUrl,
   validateClientVideoFile,
 } from "@/components/blog/blog-utils";
 import {
@@ -1005,7 +1006,7 @@ export function BlogPostEditorModal({
                     <div className="overflow-hidden rounded-[12px] border border-slate-200 bg-slate-100 dark:border-white/15 dark:bg-black/40">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={featuredImage}
+                        src={resolveBlogMediaDisplayUrl(featuredImage)}
                         alt={featuredImageAlt || "Featured preview"}
                         className="h-36 w-full object-cover"
                       />
@@ -1119,7 +1120,7 @@ export function BlogPostEditorModal({
                         controls
                         playsInline
                         preload="metadata"
-                        src={videoUrl}
+                        src={resolveBlogMediaDisplayUrl(videoUrl)}
                         className="max-h-40 w-full object-contain"
                       />
                     </div>

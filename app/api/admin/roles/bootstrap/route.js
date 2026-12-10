@@ -1,22 +1,19 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/prisma";
+import { getAuthenticatedRbac } from "@/lib/rbac-server";
 import {
-  ensureDefaultRolesSeeded,
-  getAuthenticatedRbac,
-  getSuperAdminCount,
-  resolveUserRbac,
-} from "@/lib/rbac-server";
+  getUserSuperAdminRequestStatus,
+  handleSubmitSuperAdminRequest,
+} from "@/lib/super-admin-requests";
 
 export const dynamic = "force-dynamic";
 
 /**
- * POST /api/admin/roles/bootstrap
- * One-time safe governance initializer:
- * When zero `super-admin` accounts exist in `userlist`, an authenticated `admin`
- * may claim the initial `super-admin` role. Once >= 1 `super-admin` exists,
- * this endpoint permanently returns `403`.
+ * GET /api/admin/roles/bootstrap
+ * Returns the authenticated admin's current Super-Admin access request status
+ * (`hasPendingRequest`, `pendingRequest`, `latestRequest`) so the UI can show
+ * "Pending Super-Admin Approval" and prevent duplicate submissions.
  */
-export async function POST(request) {
+export async function GET(request) {
   try {
     const rbac = await getAuthenticatedRbac(request);
     if (!rbac) {
@@ -26,56 +23,41 @@ export async function POST(request) {
       );
     }
 
-    if (rbac.isSuperAdmin) {
-      return NextResponse.json({
-        success: true,
-        message: "You are already a Super-Admin.",
-        permissions: rbac,
-      });
-    }
-
-    if (rbac.roleSlug !== "admin") {
+    if (!rbac.isSuperAdmin && rbac.roleSlug !== "admin") {
       return NextResponse.json(
-        { success: false, message: "Forbidden: Only an existing Admin can initialize Super-Admin." },
+        { success: false, message: "Forbidden: Admin access required." },
         { status: 403 }
       );
     }
 
-    await ensureDefaultRolesSeeded();
-    const superAdminCount = await getSuperAdminCount();
-    if (superAdminCount > 0) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Bootstrap locked: A Super-Admin already exists. Only an active Super-Admin can promote another account.",
-        },
-        { status: 403 }
-      );
-    }
-
-    const superRoleRows = await prisma.$queryRaw`
-      SELECT id FROM roles WHERE slug = 'super-admin' LIMIT 1
-    `;
-    const superRoleId = superRoleRows?.[0]?.id ? Number(superRoleRows[0].id) : null;
-
-    await prisma.$executeRaw`
-      UPDATE userlist
-      SET userType = 'super-admin', roleId = ${superRoleId}
-      WHERE id = ${Number(rbac.id)}
-    `;
-
-    const updatedRbac = await resolveUserRbac({ id: rbac.id });
-
+    const status = await getUserSuperAdminRequestStatus(rbac.id);
     return NextResponse.json({
       success: true,
-      message: "Super-Admin governance initialized for your account.",
-      permissions: updatedRbac,
+      isSuperAdmin: Boolean(rbac.isSuperAdmin),
+      ...status,
     });
+  } catch (error) {
+    console.error("[GET /api/admin/roles/bootstrap] Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to check Super-Admin request status." },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * POST /api/admin/roles/bootstrap
+ * Replaces legacy instant self-promotion with a formal Super-Admin Access Request.
+ * Submits a `Pending` row into `super_admin_access_requests` for review by an
+ * existing `super-admin` in the Requested Users tab — NEVER promotes immediately.
+ */
+export async function POST(request) {
+  try {
+    return await handleSubmitSuperAdminRequest(request);
   } catch (error) {
     console.error("[POST /api/admin/roles/bootstrap] Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to initialize Super-Admin: " + error.message },
+      { success: false, message: "Failed to submit Super-Admin access request: " + error.message },
       { status: 500 }
     );
   }

@@ -3,6 +3,8 @@ import prisma from "@/lib/prisma";
 import {
   ALL_PAGE_KEYS,
   PAGE_BY_KEY,
+  SYSTEM_ROLE_SLUGS,
+  normalizeRoleSlug,
   resolveLandingPath,
 } from "@/lib/rbac-registry";
 import { requireSuperAdmin } from "@/lib/rbac-server";
@@ -196,11 +198,13 @@ export async function PATCH(request, context) {
 
 /**
  * DELETE /api/admin/roles/[id]
- * Strictly `super-admin` only: deletes a custom role (system/super-admin roles protected)
- * and safely reassigns any members back to `user`.
+ * Strictly `super-admin` only: deletes a custom role (`isSystem === false`) inside
+ * a Prisma transaction while protecting all 5 system default roles and safely
+ * reassigning any assigned members back to the default `user` role.
  */
 export async function DELETE(request, context) {
   try {
+    // Guardrail 1: Authoritative server-side `super-admin` verification (`401`/`403`)
     const guard = await requireSuperAdmin(request);
     if (!guard.ok) {
       return guard.response;
@@ -229,13 +233,21 @@ export async function DELETE(request, context) {
     }
 
     const targetRole = roleRows[0];
-    if (Boolean(targetRole.isSystem) || Boolean(targetRole.isSuperAdmin)) {
+    const normalizedSlug = normalizeRoleSlug(targetRole.slug);
+
+    // Guardrail 2: Permanently block deleting any system role (`super-admin`, `admin`,
+    // `iv-user`, `user`, `content reviewer`) via both DB flags and canonical slug list.
+    if (
+      Boolean(targetRole.isSystem) ||
+      Boolean(targetRole.isSuperAdmin) ||
+      SYSTEM_ROLE_SLUGS.includes(normalizedSlug)
+    ) {
       return NextResponse.json(
         {
           success: false,
           message: `System role "${targetRole.name}" is protected and cannot be deleted.`,
         },
-        { status: 400 }
+        { status: 403 }
       );
     }
 
@@ -244,20 +256,33 @@ export async function DELETE(request, context) {
     `;
     const fallbackRoleId = fallbackRows?.[0]?.id ? Number(fallbackRows[0].id) : null;
 
-    await prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`
+    // Guardrail 3: Atomically reassign all users holding this custom role to default
+    // `user`, purge its page permissions, and remove the role row in one transaction.
+    const reassignedCount = await prisma.$transaction(async (tx) => {
+      const updatedUsers = await tx.$executeRaw`
         UPDATE userlist
         SET userType = 'user', roleId = ${fallbackRoleId}
-        WHERE roleId = ${roleId} OR userType = ${targetRole.slug}
+        WHERE roleId = ${roleId} OR LOWER(userType) = LOWER(${targetRole.slug})
+      `;
+      await tx.$executeRaw`
+        DELETE FROM role_page_access WHERE roleId = ${roleId}
       `;
       await tx.$executeRaw`
         DELETE FROM roles WHERE id = ${roleId}
       `;
+      return Number(updatedUsers || 0);
     });
+
+    const reassignNote =
+      reassignedCount > 0
+        ? ` ${reassignedCount} assigned account(s) were safely reassigned to "user".`
+        : "";
 
     return NextResponse.json({
       success: true,
-      message: `Custom role "${targetRole.name}" deleted and affected members reassigned to "user".`,
+      deletedRoleId: roleId,
+      reassignedCount,
+      message: `Custom role "${targetRole.name}" deleted.${reassignNote}`,
     });
   } catch (error) {
     console.error("[DELETE /api/admin/roles/[id]] Error:", error);

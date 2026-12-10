@@ -1,7 +1,7 @@
 import React from "react";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { getAuthenticatedRbac, getSuperAdminCount } from "@/lib/rbac-server";
+import { getAuthenticatedRbac } from "@/lib/rbac-server";
 
 export const dynamic = "force-dynamic";
 
@@ -16,18 +16,16 @@ export default async function AdminLayout({ children }) {
     redirect("/login?returnUrl=/dashboard/admin");
   }
 
-  let canBootstrapSuperAdmin = false;
-  if (!rbac.isSuperAdmin && rbac.roleSlug === "admin") {
-    const superCount = await getSuperAdminCount();
-    canBootstrapSuperAdmin = superCount === 0;
-  }
+  // Active `admin` accounts can access `/dashboard/admin/roles` solely to submit
+  // a formal Super-Admin Access Request for review by an existing `super-admin`.
+  const canRequestSuperAdmin = !rbac.isSuperAdmin && rbac.roleSlug === "admin";
 
-  if (!rbac.hasAnyAdminAccess && !canBootstrapSuperAdmin) {
+  if (!rbac.hasAnyAdminAccess && !canRequestSuperAdmin) {
     redirect(rbac.landingPath || "/dashboard/user?error=AccessDenied");
   }
 
   return (
-    <AdminShell initialRbac={rbac} canBootstrapSuperAdmin={canBootstrapSuperAdmin}>
+    <AdminShell initialRbac={rbac} canBootstrapSuperAdmin={canRequestSuperAdmin}>
       {children}
     </AdminShell>
   );

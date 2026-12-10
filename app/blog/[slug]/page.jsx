@@ -27,6 +27,8 @@ import {
   formatBlogTimestamp,
   getAuthorInitials,
   isAuthorAdmin,
+  resolveBlogMediaDisplayUrl,
+  rewriteBlogHtmlMediaUrls,
 } from "@/components/blog/blog-utils";
 
 export const dynamic = "force-dynamic";
@@ -148,8 +150,8 @@ export default async function PublicBlogArticlePage({ params }) {
     notFound();
   }
 
-  // Defensive server-side HTML sanitization before rendering
-  const sanitizedContentHtml = sanitizeBlogHtml(post.content || "");
+  // Defensive server-side HTML sanitization + private GCS proxy URL rewrite before rendering
+  const sanitizedContentHtml = rewriteBlogHtmlMediaUrls(sanitizeBlogHtml(post.content || ""));
   const postTags = Array.isArray(post.tags) ? post.tags : [];
   const tagIds = postTags.map((t) => t.id);
 
@@ -445,7 +447,7 @@ export default async function PublicBlogArticlePage({ params }) {
                       {rel.featuredImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={rel.featuredImage}
+                          src={resolveBlogMediaDisplayUrl(rel.featuredImage)}
                           alt={rel.featuredImageAlt || rel.title}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />

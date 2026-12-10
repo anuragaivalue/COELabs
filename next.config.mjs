@@ -2,6 +2,31 @@
 const nextConfig = {
   cleanDistDir: false,
   serverExternalPackages: ["@prisma/client", "prisma"],
+  // Whitelist GCP Cloud Storage, iValue CDN, and OAuth user avatar hosts
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "cdn.ivaluetv.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "storage.googleapis.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "**.googleusercontent.com",
+        pathname: "/**",
+      },
+    ],
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

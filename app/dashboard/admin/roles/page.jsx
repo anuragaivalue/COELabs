@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,13 +21,53 @@ import {
   Sparkles,
   Database,
   ArrowUpRight,
+  Undo2,
+  Redo2,
+  Clock,
+  Send,
+  XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   PAGE_REGISTRY,
   ALL_PAGE_KEYS,
+  SYSTEM_ROLE_SLUGS,
+  normalizeRoleSlug,
   slugifyCustomRoleName,
 } from "@/lib/rbac-registry";
+
+// Maximum number of steps retained in the Role Editor Undo/Redo stack
+const MAX_HISTORY_STEPS = 50;
+// Consecutive text keystrokes within this window (ms) coalesce into one Undo step
+const TEXT_COALESCE_WINDOW_MS = 600;
+
+const EMPTY_DRAFT = {
+  name: "",
+  description: "",
+  isActive: true,
+  defaultLandingPath: "/dashboard/user",
+  pageKeys: [],
+};
+
+function createDraftFromRole(role) {
+  if (!role) return EMPTY_DRAFT;
+  return {
+    name: role.name || "",
+    description: role.description || "",
+    isActive: Boolean(role.isActive),
+    defaultLandingPath: role.defaultLandingPath || "/dashboard/user",
+    pageKeys: Array.isArray(role.pageKeys) ? [...role.pageKeys] : [],
+  };
+}
+
+function isCustomDeletableRole(role) {
+  if (!role) return false;
+  return (
+    !role.isSystem &&
+    !role.isSuperAdmin &&
+    !SYSTEM_ROLE_SLUGS.includes(normalizeRoleSlug(role.slug))
+  );
+}
 
 /**
  * Super-Admin Dynamic RBAC Console (`/dashboard/admin/roles`)
@@ -46,24 +86,42 @@ export default function AdminRolesPage() {
   const [loading, setLoading] = useState(true);
   const [permCheck, setPermCheck] = useState({
     isSuperAdmin: false,
-    canBootstrapSuperAdmin: false,
+    canRequestSuperAdmin: false,
     roleName: "",
     roleSlug: "",
   });
+
+  // Super-Admin Access Request state (for regular `admin` accounts)
+  const [saRequestStatus, setSaRequestStatus] = useState({
+    hasPendingRequest: false,
+    pendingRequest: null,
+    latestRequest: null,
+  });
+  const [requestReason, setRequestReason] = useState("");
+  const [submittingRequest, setSubmittingRequest] = useState(false);
 
   const [roles, setRoles] = useState([]);
   const [pageRegistry, setPageRegistry] = useState(PAGE_REGISTRY);
   const [selectedRoleId, setSelectedRoleId] = useState(null);
 
-  // Editable form state for the currently selected role
-  const [draftName, setDraftName] = useState("");
-  const [draftDesc, setDraftDesc] = useState("");
-  const [draftIsActive, setDraftIsActive] = useState(true);
-  const [draftLandingPath, setDraftLandingPath] = useState("/dashboard/user");
-  const [draftPageKeys, setDraftPageKeys] = useState([]);
+  // Client-side Undo / Redo history stack (`past`, `present`, `future`) for Role Editor edits.
+  // Resets cleanly whenever switching roles, saving permissions, deleting a role, or refreshing.
+  const [history, setHistory] = useState({
+    past: [],
+    present: EMPTY_DRAFT,
+    future: [],
+  });
+  const lastTextEditRef = useRef({ field: null, at: 0 });
+
+  const draftName = history.present.name;
+  const draftDesc = history.present.description;
+  const draftIsActive = history.present.isActive;
+  const draftLandingPath = history.present.defaultLandingPath;
+  const draftPageKeys = history.present.pageKeys;
+  const canUndo = history.past.length > 0;
+  const canRedo = history.future.length > 0;
 
   const [saving, setSaving] = useState(false);
-  const [bootstrapping, setBootstrapping] = useState(false);
   const [banner, setBanner] = useState(null); // { type: 'success' | 'error', text: string }
 
   // Create Role Modal
@@ -93,11 +151,74 @@ export default function AdminRolesPage() {
   const syncDraftFromRole = useCallback((role) => {
     if (!role) return;
     setSelectedRoleId(role.id);
-    setDraftName(role.name || "");
-    setDraftDesc(role.description || "");
-    setDraftIsActive(Boolean(role.isActive));
-    setDraftLandingPath(role.defaultLandingPath || "/dashboard/user");
-    setDraftPageKeys(Array.isArray(role.pageKeys) ? [...role.pageKeys] : []);
+    lastTextEditRef.current = { field: null, at: 0 };
+    setHistory({
+      past: [],
+      present: createDraftFromRole(role),
+      future: [],
+    });
+  }, []);
+
+  /**
+   * Pushes a new Role Editor state onto the Undo/Redo stack (`past` -> `present`),
+   * clearing any forward `future` branch. Consecutive keystrokes on the same text
+   * field coalesce within `TEXT_COALESCE_WINDOW_MS` so Undo reverts whole edits cleanly.
+   */
+  const commitDraftChange = useCallback((updater, coalesceField = null) => {
+    const now = Date.now();
+    setHistory((prev) => {
+      const nextPresent = updater(prev.present);
+      if (!nextPresent || nextPresent === prev.present) return prev;
+
+      const canCoalesce =
+        Boolean(coalesceField) &&
+        prev.past.length > 0 &&
+        lastTextEditRef.current.field === coalesceField &&
+        now - lastTextEditRef.current.at < TEXT_COALESCE_WINDOW_MS;
+
+      lastTextEditRef.current = { field: coalesceField, at: now };
+
+      if (canCoalesce) {
+        return {
+          ...prev,
+          present: nextPresent,
+          future: [],
+        };
+      }
+
+      const nextPast = [...prev.past, prev.present].slice(-MAX_HISTORY_STEPS);
+      return {
+        past: nextPast,
+        present: nextPresent,
+        future: [],
+      };
+    });
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    lastTextEditRef.current = { field: null, at: 0 };
+    setHistory((prev) => {
+      if (prev.past.length === 0) return prev;
+      const previous = prev.past[prev.past.length - 1];
+      return {
+        past: prev.past.slice(0, -1),
+        present: previous,
+        future: [prev.present, ...prev.future],
+      };
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    lastTextEditRef.current = { field: null, at: 0 };
+    setHistory((prev) => {
+      if (prev.future.length === 0) return prev;
+      const next = prev.future[0];
+      return {
+        past: [...prev.past, prev.present].slice(-MAX_HISTORY_STEPS),
+        present: next,
+        future: prev.future.slice(1),
+      };
+    });
   }, []);
 
   const fetchRolesData = useCallback(
@@ -110,17 +231,33 @@ export default function AdminRolesPage() {
       }
 
       const p = permJson.permissions;
-      const canBoot = Boolean(permJson.canBootstrapSuperAdmin);
+      const canReq = Boolean(permJson.canRequestSuperAdmin ?? permJson.canBootstrapSuperAdmin);
 
       setPermCheck({
         isSuperAdmin: Boolean(p?.isSuperAdmin),
-        canBootstrapSuperAdmin: canBoot,
+        canRequestSuperAdmin: canReq,
         roleName: p?.roleName || "",
         roleSlug: p?.roleSlug || "",
       });
 
       if (!p?.isSuperAdmin) {
         setRoles([]);
+        if (canReq) {
+          // Load live pending/latest Super-Admin access request status for this admin
+          try {
+            const reqRes = await fetch("/api/admin/roles/bootstrap", { cache: "no-store" });
+            const reqJson = await reqRes.json();
+            if (reqRes.ok && reqJson?.success) {
+              setSaRequestStatus({
+                hasPendingRequest: Boolean(reqJson.hasPendingRequest),
+                pendingRequest: reqJson.pendingRequest || null,
+                latestRequest: reqJson.latestRequest || null,
+              });
+            }
+          } catch {
+            // Keep default request status if request check transiently fails
+          }
+        }
         return;
       }
 
@@ -179,36 +316,67 @@ export default function AdminRolesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleBootstrapSuperAdmin = async () => {
-    setBootstrapping(true);
+  // Formal Super-Admin Access Request submission (replaces legacy instant self-promotion).
+  // Submits a `Pending` request to MySQL; only an active `super-admin` can approve it.
+  const handleRequestSuperAdminAccess = async (e) => {
+    e?.preventDefault();
+    if (submittingRequest || saRequestStatus.hasPendingRequest) return;
+    setSubmittingRequest(true);
     setBanner(null);
     try {
       const res = await fetch("/api/admin/roles/bootstrap", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: requestReason.trim() }),
       });
       const json = await res.json();
-      if (!res.ok || !json?.success) {
-        throw new Error(json?.message || "Bootstrap failed.");
+      if (res.status === 409 && json?.alreadyPending) {
+        setSaRequestStatus((prev) => ({
+          ...prev,
+          hasPendingRequest: true,
+          pendingRequest: json.request || prev.pendingRequest,
+          latestRequest: json.request || prev.latestRequest,
+        }));
+        setBanner({
+          type: "error",
+          text:
+            json.message ||
+            "You already have a pending Super-Admin access request awaiting approval.",
+        });
+        return;
       }
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || "Failed to submit Super-Admin access request.");
+      }
+      setRequestReason("");
+      setSaRequestStatus({
+        hasPendingRequest: true,
+        pendingRequest: json.request || null,
+        latestRequest: json.request || null,
+      });
       setBanner({
         type: "success",
-        text: "Super-Admin initialized! Your account now governs custom roles and page permissions.",
+        text:
+          json.message ||
+          "Super-Admin access request submitted. Waiting for Super-Admin approval.",
       });
-      window.dispatchEvent(new Event("rbac-updated"));
-      await loadRoles();
       router.refresh();
     } catch (err) {
       setBanner({ type: "error", text: err.message });
     } finally {
-      setBootstrapping(false);
+      setSubmittingRequest(false);
     }
   };
 
   const toggleDraftPage = (pageKey, superAdminOnly) => {
     if (selectedRole?.isSuperAdmin || superAdminOnly) return;
-    setDraftPageKeys((prev) =>
-      prev.includes(pageKey) ? prev.filter((k) => k !== pageKey) : [...prev, pageKey]
-    );
+    commitDraftChange((curr) => {
+      const exists = curr.pageKeys.includes(pageKey);
+      const nextKeys = exists
+        ? curr.pageKeys.filter((k) => k !== pageKey)
+        : [...curr.pageKeys, pageKey];
+      return { ...curr, pageKeys: nextKeys };
+    });
   };
 
   const handleSaveRole = async () => {
@@ -288,10 +456,23 @@ export default function AdminRolesPage() {
 
   const handleDeleteRole = async () => {
     if (!deleteTarget || deleting) return;
+    if (!isCustomDeletableRole(deleteTarget)) {
+      setBanner({
+        type: "error",
+        text: `System role "${deleteTarget.name}" is protected and cannot be deleted.`,
+      });
+      setDeleteTarget(null);
+      return;
+    }
+
     setDeleting(true);
     setBanner(null);
+    const deletedId = deleteTarget.id;
+    const nextFallbackRoleId =
+      roles.find((r) => r.id !== deletedId)?.id || null;
+
     try {
-      const res = await fetch(`/api/admin/roles/${deleteTarget.id}`, {
+      const res = await fetch(`/api/admin/roles/${deletedId}`, {
         method: "DELETE",
       });
       const json = await res.json();
@@ -301,7 +482,7 @@ export default function AdminRolesPage() {
       setDeleteTarget(null);
       setBanner({ type: "success", text: json.message });
       window.dispatchEvent(new Event("rbac-updated"));
-      await loadRoles();
+      await loadRoles(nextFallbackRoleId);
       router.refresh();
     } catch (err) {
       setBanner({ type: "error", text: err.message });
@@ -355,29 +536,66 @@ export default function AdminRolesPage() {
     );
   }
 
-  // One-time safe Super-Admin initialization card when zero super-admins exist in DB
-  if (!permCheck.isSuperAdmin && permCheck.canBootstrapSuperAdmin) {
+  // Formal Super-Admin Access Request card for regular `admin` accounts.
+  // Instant self-promotion has been removed; requests stay `Pending` until a `super-admin`
+  // approves or rejects them in the Requested Users tab.
+  if (!permCheck.isSuperAdmin && permCheck.canRequestSuperAdmin) {
+    const pendingReq = saRequestStatus.pendingRequest;
+    const latestReq = saRequestStatus.latestRequest;
+    const wasRejectedRecently =
+      !saRequestStatus.hasPendingRequest && latestReq?.status === "Rejected";
+
+    const formatTimestamp = (iso) => {
+      if (!iso) return "Just now";
+      try {
+        return new Date(iso).toLocaleString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      } catch {
+        return iso;
+      }
+    };
+
     return (
       <div className="w-full min-w-0 space-y-6 p-6 font-sans">
-        <div className="w-full min-w-0 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 backdrop-blur-sm">
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
-              Governance Bootstrap
-            </span>
-            <span className="text-neutral-300 dark:text-neutral-700">•</span>
-            <Link
-              href="/dashboard/admin"
-              className="text-[10px] font-mono text-neutral-500 hover:underline"
+        {/* Header Card (16px card radius, iValue Design Kit Light/Dark) */}
+        <div className="w-full min-w-0 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-[#0b1430]/70 p-6 backdrop-blur-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
+                  Governance Access Request
+                </span>
+                <span className="text-neutral-300 dark:text-neutral-700">•</span>
+                <Link
+                  href="/dashboard/admin"
+                  className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400 hover:text-indigo-600 dark:hover:text-sky-300 hover:underline"
+                >
+                  Dashboard
+                </Link>
+              </div>
+              <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white">
+                Request{" "}
+                <span className="font-montserrat font-medium text-indigo-600 dark:text-sky-300">
+                  Super-Admin Access
+                </span>
+              </h1>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadRoles()}
+              disabled={loading}
+              className="rounded-xl border border-neutral-200 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
             >
-              Dashboard
-            </Link>
+              <RefreshCw className={cn("size-3.5", loading && "animate-spin text-neutral-400")} />
+              <span>Check Status</span>
+            </button>
           </div>
-          <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white">
-            Initialize{" "}
-            <span className="font-montserrat font-medium text-indigo-600 dark:text-sky-100">
-              Super-Admin Governance
-            </span>
-          </h1>
         </div>
 
         {banner && (
@@ -396,41 +614,202 @@ export default function AdminRolesPage() {
           </div>
         )}
 
-        <div className="w-full min-w-0 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 backdrop-blur-sm">
+        <div className="w-full min-w-0 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/80 dark:bg-[#0b1430]/70 p-6 backdrop-blur-sm">
           <div className="flex items-start gap-4">
-            <div className="size-11 rounded-xl border border-indigo-500/20 bg-indigo-500/10 flex items-center justify-center text-indigo-600 dark:text-sky-300 shrink-0">
-              <Sparkles className="size-5" />
+            <div
+              className={cn(
+                "size-11 rounded-xl border flex items-center justify-center shrink-0",
+                saRequestStatus.hasPendingRequest
+                  ? "border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-300"
+                  : "border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-sky-300"
+              )}
+            >
+              {saRequestStatus.hasPendingRequest ? (
+                <Clock className="size-5" />
+              ) : (
+                <ShieldCheck className="size-5" />
+              )}
             </div>
-            <div className="min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-mono text-indigo-600 dark:text-sky-300 mb-2">
-                ONE-TIME RBAC SETUP
-              </span>
-              <h2 className="text-lg font-medium text-neutral-900 dark:text-white">
-                Claim initial Super-Admin role for your account
-              </h2>
-              <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                No <span className="font-mono text-neutral-900 dark:text-neutral-200">super-admin</span> account is currently assigned in{" "}
-                <span className="font-mono">userlist</span>. Initializing promotes your active{" "}
-                <span className="font-mono">admin</span> account to{" "}
-                <span className="font-mono text-indigo-600 dark:text-sky-300">super-admin</span> so you can create custom roles, configure per-page access across{" "}
-                <span className="font-mono">admin</span>, <span className="font-mono">iv-user</span>,{" "}
-                <span className="font-mono">user</span>, and <span className="font-mono">content reviewer</span>, and promote additional Super-Admins via Users.
-              </p>
-              <p className="mt-2 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-                Once claimed, this bootstrap endpoint locks permanently.
-              </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleBootstrapSuperAdmin}
-                  disabled={bootstrapping}
-                  className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-black px-5 py-2.5 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-50"
-                >
-                  <ShieldCheck className="size-4" />
-                  {bootstrapping ? "Initializing..." : "Initialize Super-Admin Governance"}
-                </button>
-              </div>
+            <div className="min-w-0 flex-1 space-y-4">
+              {saRequestStatus.hasPendingRequest ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-mono text-amber-700 dark:text-amber-300">
+                      <span className="size-1.5 rounded-full bg-amber-500 animate-pulse" />
+                      PENDING SUPER-ADMIN APPROVAL
+                    </span>
+                    {pendingReq?.id && (
+                      <span className="inline-flex items-center rounded-full border border-neutral-200 dark:border-white/10 px-2.5 py-0.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                        Request #{pendingReq.id}
+                      </span>
+                    )}
+                  </div>
+
+                  <div>
+                    <h2 className="text-lg font-medium text-neutral-900 dark:text-white">
+                      Your Super-Admin access request is awaiting review
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      Your account remains on the{" "}
+                      <span className="font-mono text-neutral-900 dark:text-neutral-200">
+                        {permCheck.roleSlug || "admin"}
+                      </span>{" "}
+                      role until an existing{" "}
+                      <span className="font-mono text-indigo-600 dark:text-sky-300">
+                        super-admin
+                      </span>{" "}
+                      approves your request in the{" "}
+                      <span className="font-medium text-neutral-800 dark:text-neutral-200">
+                        Requested Users
+                      </span>{" "}
+                      tab. Duplicate requests are locked while this request is pending.
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50/80 dark:bg-black/30 p-4 space-y-2.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                        Submitted Justification
+                      </span>
+                      <span className="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                        Submitted {formatTimestamp(pendingReq?.requestedAt)}
+                      </span>
+                    </div>
+                    <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-wrap">
+                      {pendingReq?.reason ? (
+                        pendingReq.reason
+                      ) : (
+                        <span className="italic text-neutral-400 dark:text-neutral-500">
+                          No additional justification provided.
+                        </span>
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      disabled
+                      className="inline-flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 px-4 py-2.5 text-xs font-semibold cursor-not-allowed opacity-85"
+                    >
+                      <Clock className="size-4" />
+                      Pending Super-Admin Approval
+                    </button>
+                    <Link
+                      href="/dashboard/admin/requested-users"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/15 bg-white/80 dark:bg-white/5 px-4 py-2.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors"
+                    >
+                      <span>View Requested Users</span>
+                      <ArrowUpRight className="size-3.5" />
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <form onSubmit={handleRequestSuperAdminAccess} className="space-y-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-mono text-indigo-600 dark:text-sky-300 mb-2">
+                      APPROVAL-GATED RBAC ELEVATION
+                    </span>
+                    <h2 className="text-lg font-medium text-neutral-900 dark:text-white">
+                      Submit a formal request for Super-Admin privileges
+                    </h2>
+                    <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      Instant self-promotion is disabled. Submitting this request creates a{" "}
+                      <span className="font-mono text-amber-700 dark:text-amber-300">Pending</span>{" "}
+                      elevation request for an active{" "}
+                      <span className="font-mono text-indigo-600 dark:text-sky-300">
+                        super-admin
+                      </span>{" "}
+                      to review and approve. Your current{" "}
+                      <span className="font-mono text-neutral-900 dark:text-neutral-200">
+                        {permCheck.roleSlug || "admin"}
+                      </span>{" "}
+                      permissions will not change until approved.
+                    </p>
+                  </div>
+
+                  {wasRejectedRecently && (
+                    <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2.5">
+                      <XCircle className="size-4 shrink-0 mt-0.5" />
+                      <div className="min-w-0 space-y-1">
+                        <p className="font-medium">
+                          Your previous request (#{latestReq.id}) was declined
+                          {latestReq.reviewedAt ? ` on ${formatTimestamp(latestReq.reviewedAt)}` : ""}.
+                        </p>
+                        {latestReq.reviewNote && (
+                          <p className="text-[11px] opacity-90">
+                            Reviewer note: {latestReq.reviewNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="sa-request-reason"
+                        className="text-xs font-medium text-neutral-800 dark:text-neutral-200"
+                      >
+                        Justification / Reason{" "}
+                        <span className="font-normal text-neutral-400 dark:text-neutral-500">
+                          (optional)
+                        </span>
+                      </label>
+                      <span className="text-[10px] font-mono text-neutral-400 dark:text-neutral-500">
+                        {requestReason.length} / 1000
+                      </span>
+                    </div>
+                    <textarea
+                      id="sa-request-reason"
+                      rows={4}
+                      maxLength={1000}
+                      value={requestReason}
+                      onChange={(e) => setRequestReason(e.target.value)}
+                      placeholder="Explain why you need Super-Admin governance access (e.g., creating custom partner roles or auditing page permissions)..."
+                      className="w-full rounded-xl border border-neutral-200 dark:border-white/15 bg-white dark:bg-black/40 px-3.5 py-2.5 text-xs text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 dark:focus:ring-sky-400/30 focus:border-indigo-500 dark:focus:border-sky-400 transition-colors resize-y"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="submit"
+                      disabled={submittingRequest}
+                      className="inline-flex items-center gap-2 rounded-xl bg-brand-gradient text-white px-5 py-2.5 text-xs font-semibold shadow-sm hover:opacity-95 transition-opacity cursor-pointer disabled:opacity-50"
+                    >
+                      <Send className="size-3.5" />
+                      {submittingRequest ? "Submitting Request..." : "Request Super-Admin Access"}
+                    </button>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+                      <Lock className="size-3" />
+                      Requires existing Super-Admin approval
+                    </span>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Defense-in-depth guard: never render the Role Editor for non-super-admins
+  if (!permCheck.isSuperAdmin) {
+    return (
+      <div className="w-full min-w-0 space-y-6 p-6 font-sans">
+        <div className="w-full min-w-0 rounded-2xl border border-rose-500/25 bg-white/80 dark:bg-[#0b1430]/70 p-6 backdrop-blur-sm">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="size-5 text-rose-500 shrink-0 mt-0.5" />
+            <div>
+              <h2 className="text-base font-medium text-neutral-900 dark:text-white">
+                Super-Admin Access Required
+              </h2>
+              <p className="mt-1 text-xs text-neutral-600 dark:text-neutral-400">
+                Only active <span className="font-mono">super-admin</span> accounts can manage roles
+                and per-page access controls.
+              </p>
             </div>
           </div>
         </div>
@@ -593,11 +972,19 @@ export default function AdminRolesPage() {
           <div className="w-full space-y-3">
             {roles.map((role) => {
               const selected = role.id === selectedRoleId;
+              const deletable = isCustomDeletableRole(role);
               return (
-                <button
+                <div
                   key={role.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => syncDraftFromRole(role)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      syncDraftFromRole(role);
+                    }
+                  }}
                   className={cn(
                     "w-full text-left p-4 rounded-2xl border transition-colors cursor-pointer block backdrop-blur-sm",
                     selected
@@ -615,7 +1002,7 @@ export default function AdminRolesPage() {
                           ROOT
                         </span>
                       )}
-                      {!role.isSystem && (
+                      {deletable && (
                         <span className="rounded-full border border-neutral-300 dark:border-white/15 px-2 py-0.5 text-[10px] font-mono text-neutral-600 dark:text-neutral-300 whitespace-nowrap">
                           CUSTOM
                         </span>
@@ -624,6 +1011,20 @@ export default function AdminRolesPage() {
                         <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-mono text-rose-600 dark:text-rose-400 whitespace-nowrap">
                           DISABLED
                         </span>
+                      )}
+                      {deletable && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(role);
+                          }}
+                          title={`Delete custom role "${role.name}"`}
+                          aria-label={`Delete custom role ${role.name}`}
+                          className="p-1 rounded-lg text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </button>
                       )}
                     </div>
                   </div>
@@ -640,7 +1041,7 @@ export default function AdminRolesPage() {
                       {role.userCount || 0} {role.userCount === 1 ? "user" : "users"}
                     </span>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
@@ -650,45 +1051,85 @@ export default function AdminRolesPage() {
         <div className="lg:col-span-2 w-full min-w-0 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 backdrop-blur-sm space-y-6">
           {selectedRole ? (
             <>
-              {/* Top Header with SLUG Badge & System Role Indicator */}
+              {/* Top Header Toolbar: SLUG Badge, Undo / Redo History & Custom Role Delete */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 dark:border-white/10 pb-4 w-full">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <span className="inline-flex items-center text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 whitespace-nowrap">
                     SLUG: {selectedRole.slug}
                   </span>
-                  {selectedRole.isSystem && (
+                  {selectedRole.isSystem ? (
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
                       <Lock className="size-3 shrink-0" />
                       System Role
                     </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-indigo-600 dark:text-sky-300 whitespace-nowrap">
+                      Custom Role
+                    </span>
                   )}
                 </div>
 
-                {(!selectedRole.isSuperAdmin || !selectedRole.isSystem) && (
-                  <div className="flex items-center gap-3 shrink-0">
-                    {!selectedRole.isSuperAdmin && (
-                      <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none whitespace-nowrap">
-                        <input
-                          type="checkbox"
-                          checked={draftIsActive}
-                          onChange={(e) => setDraftIsActive(e.target.checked)}
-                          className="rounded border-neutral-300 dark:border-white/20 text-indigo-600 focus:ring-indigo-500"
-                        />
-                        Role Active
-                      </label>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {/* Undo / Redo Controls */}
+                  <button
+                    type="button"
+                    onClick={handleUndo}
+                    disabled={!canUndo}
+                    title={canUndo ? `Undo last change (${history.past.length} step${history.past.length === 1 ? "" : "s"})` : "Nothing to undo"}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    <Undo2 className="size-3.5" />
+                    <span>Undo</span>
+                    {history.past.length > 0 && (
+                      <span className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400">
+                        ({history.past.length})
+                      </span>
                     )}
-                    {!selectedRole.isSystem && !selectedRole.isSuperAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(selectedRole)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <Trash2 className="size-3.5" />
-                        Delete Role
-                      </button>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRedo}
+                    disabled={!canRedo}
+                    title={canRedo ? `Redo change (${history.future.length} step${history.future.length === 1 ? "" : "s"})` : "Nothing to redo"}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/15 bg-white/80 dark:bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    <Redo2 className="size-3.5" />
+                    <span>Redo</span>
+                    {history.future.length > 0 && (
+                      <span className="text-[10px] font-mono text-neutral-500 dark:text-neutral-400">
+                        ({history.future.length})
+                      </span>
                     )}
-                  </div>
-                )}
+                  </button>
+
+                  {!selectedRole.isSuperAdmin && (
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none whitespace-nowrap pl-1">
+                      <input
+                        type="checkbox"
+                        checked={draftIsActive}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          commitDraftChange((curr) => ({ ...curr, isActive: checked }));
+                        }}
+                        className="rounded border-neutral-300 dark:border-white/20 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      Role Active
+                    </label>
+                  )}
+
+                  {/* Strictly gated: System roles (`super-admin`, `admin`, `iv-user`, `user`, `content reviewer`) never render Delete */}
+                  {isCustomDeletableRole(selectedRole) && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(selectedRole)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="size-3.5" />
+                      <span>Delete Role</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* ROLE DISPLAY NAME, DEFAULT LANDING PAGE & DESCRIPTION */}
@@ -701,7 +1142,10 @@ export default function AdminRolesPage() {
                     <input
                       type="text"
                       value={draftName}
-                      onChange={(e) => setDraftName(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        commitDraftChange((curr) => ({ ...curr, name: val }), "name");
+                      }}
                       className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#121212] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                   </div>
@@ -711,7 +1155,10 @@ export default function AdminRolesPage() {
                     </label>
                     <select
                       value={draftLandingPath}
-                      onChange={(e) => setDraftLandingPath(e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        commitDraftChange((curr) => ({ ...curr, defaultLandingPath: val }));
+                      }}
                       disabled={selectedRole.isSuperAdmin}
                       className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#121212] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-60"
                     >
@@ -737,7 +1184,10 @@ export default function AdminRolesPage() {
                   <input
                     type="text"
                     value={draftDesc}
-                    onChange={(e) => setDraftDesc(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      commitDraftChange((curr) => ({ ...curr, description: val }), "description");
+                    }}
                     placeholder="Brief purpose of this role..."
                     className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-[#121212] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                   />
@@ -765,14 +1215,15 @@ export default function AdminRolesPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        setDraftPageKeys((prev) =>
-                          Array.from(
+                        commitDraftChange((curr) => ({
+                          ...curr,
+                          pageKeys: Array.from(
                             new Set([
-                              ...prev,
+                              ...curr.pageKeys,
                               ...adminPages.filter((p) => !p.superAdminOnly).map((p) => p.key),
                             ])
-                          )
-                        )
+                          ),
+                        }))
                       }
                       className="rounded-xl border border-neutral-200 dark:border-white/10 px-3 py-1.5 text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
                     >
@@ -781,9 +1232,12 @@ export default function AdminRolesPage() {
                     <button
                       type="button"
                       onClick={() =>
-                        setDraftPageKeys((prev) =>
-                          Array.from(new Set([...prev, ...userPages.map((p) => p.key)]))
-                        )
+                        commitDraftChange((curr) => ({
+                          ...curr,
+                          pageKeys: Array.from(
+                            new Set([...curr.pageKeys, ...userPages.map((p) => p.key)])
+                          ),
+                        }))
                       }
                       className="rounded-xl border border-neutral-200 dark:border-white/10 px-3 py-1.5 text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
                     >
@@ -791,7 +1245,12 @@ export default function AdminRolesPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDraftPageKeys(["user.dashboard", "user.profile"])}
+                      onClick={() =>
+                        commitDraftChange((curr) => ({
+                          ...curr,
+                          pageKeys: ["user.dashboard", "user.profile"],
+                        }))
+                      }
                       className="rounded-xl border border-neutral-200 dark:border-white/10 px-3 py-1.5 text-[11px] font-mono text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
                     >
                       Minimal User Only
@@ -1088,22 +1547,33 @@ export default function AdminRolesPage() {
               <div className="size-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <Trash2 className="size-5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
+                <span className="inline-flex items-center rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[10px] font-mono text-rose-600 dark:text-rose-400 mb-1.5">
+                  PERMANENT ACTION
+                </span>
                 <h3 className="text-base font-medium text-neutral-900 dark:text-white">
-                  Delete &ldquo;{deleteTarget.name}&rdquo;?
+                  Delete custom role &ldquo;{deleteTarget.name}&rdquo;?
                 </h3>
                 <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Any users currently assigned <span className="font-mono">{deleteTarget.slug}</span> (
-                  {deleteTarget.userCount || 0} user(s)) will be safely reassigned to the default{" "}
-                  <span className="font-mono">user</span> role.
+                  This permanently removes role{" "}
+                  <span className="font-mono text-neutral-900 dark:text-neutral-200">
+                    {deleteTarget.slug}
+                  </span>{" "}
+                  and all of its page access rules. Any users currently assigned to it (
+                  <span className="font-mono font-medium">
+                    {deleteTarget.userCount || 0}
+                  </span>{" "}
+                  user{deleteTarget.userCount === 1 ? "" : "s"}) will be safely reassigned to the default{" "}
+                  <span className="font-mono text-neutral-900 dark:text-neutral-200">user</span> role.
                 </p>
               </div>
             </div>
-            <div className="mt-6 flex items-center justify-end gap-2.5">
+            <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-neutral-200 dark:border-white/10 pt-4">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="rounded-xl border border-neutral-200 dark:border-white/10 px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer"
+                disabled={deleting}
+                className="rounded-xl border border-neutral-200 dark:border-white/10 px-4 py-2 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1111,9 +1581,9 @@ export default function AdminRolesPage() {
                 type="button"
                 onClick={handleDeleteRole}
                 disabled={deleting}
-                className="rounded-xl bg-rose-600 text-white px-4 py-2 text-xs font-medium hover:bg-rose-700 cursor-pointer disabled:opacity-50"
+                className="rounded-xl bg-rose-600 text-white px-4 py-2 text-xs font-semibold hover:bg-rose-700 cursor-pointer disabled:opacity-50"
               >
-                {deleting ? "Deleting..." : "Confirm Delete"}
+                {deleting ? "Deleting..." : "Confirm Delete Role"}
               </button>
             </div>
           </div>

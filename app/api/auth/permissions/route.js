@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAuthenticatedRbac, getSuperAdminCount, PAGE_REGISTRY } from "@/lib/rbac-server";
+import { getAuthenticatedRbac, PAGE_REGISTRY } from "@/lib/rbac-server";
 
 export const dynamic = "force-dynamic";
 
@@ -17,16 +17,15 @@ export async function GET(request) {
       );
     }
 
-    let canBootstrapSuperAdmin = false;
-    if (!rbac.isSuperAdmin && rbac.roleSlug === "admin") {
-      const superCount = await getSuperAdminCount();
-      canBootstrapSuperAdmin = superCount === 0;
-    }
+    // Active `admin` users can visit `/dashboard/admin/roles` to submit a formal
+    // Super-Admin Access Request (instant self-promotion has been removed).
+    const canRequestSuperAdmin = !rbac.isSuperAdmin && rbac.roleSlug === "admin";
 
     return NextResponse.json({
       success: true,
       permissions: rbac,
-      canBootstrapSuperAdmin,
+      canBootstrapSuperAdmin: canRequestSuperAdmin,
+      canRequestSuperAdmin,
       pageRegistry: PAGE_REGISTRY,
     });
   } catch (error) {

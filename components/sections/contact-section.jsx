@@ -18,6 +18,13 @@ import {
 } from "lucide-react";
 import { IValueEmblem } from "@/components/ui/ivalue-logo";
 
+// Embedded map location target: iValue InfoSolutions Ltd. (Sector 4, HSR Layout, Bengaluru)
+const IVALUE_HSR_LOCATION_QUERY =
+  "iValue InfoSolutions Ltd., 903/1, iValue Group, 1, 19th Main Rd, opp. Blue Tokai and PurnaBramha Restaurant, Sector 4, HSR Layout, Bengaluru, Karnataka 560102";
+const IVALUE_HSR_MAP_EMBED_URL = `https://www.google.com/maps?q=${encodeURIComponent(
+  IVALUE_HSR_LOCATION_QUERY
+)}&hl=en&z=17&output=embed`;
+
 const INTEREST_AREAS = [
   "Multi-OEM Solution Blueprints",
   "Zero Trust & SASE Architecture",
@@ -200,7 +207,7 @@ export function ContactSection() {
               </a>
             </div>
 
-            {/* Embedded Google Map */}
+            {/* Embedded Google Map — iValue InfoSolutions Ltd., Sector 4, HSR Layout, Bengaluru */}
             <div className="overflow-hidden rounded-2xl border border-neutral-200/90 bg-white/90 shadow-xs dark:border-white/10 dark:bg-neutral-900/80">
               <div className="p-3.5 border-b border-neutral-100 dark:border-white/5 flex items-center justify-between text-xs font-bold text-neutral-700 dark:text-neutral-300">
                 <span>Bangalore CoE Physical Lab</span>
@@ -211,8 +218,9 @@ export function ContactSection() {
               </div>
               <div className="h-56 w-full">
                 <iframe
-                  title="iValue Global Headquarters Map"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.752329381744!2d77.63972237494444!3d12.923643987387343!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae14878a8731ad%3A0xe4a1985eeea493b8!2siValue%20InfoSolutions%20Pvt.%20Ltd.!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                  title="iValue InfoSolutions Ltd. — HSR Layout, Bengaluru Map"
+                  aria-label="Google Map centered on iValue InfoSolutions Ltd., Sector 4, HSR Layout, Bengaluru"
+                  src={IVALUE_HSR_MAP_EMBED_URL}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}

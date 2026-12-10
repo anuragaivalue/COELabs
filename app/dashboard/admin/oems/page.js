@@ -29,8 +29,97 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Dynamic CDN Base URL configured via environment variables with standard default
-const DEFAULT_CDN_BASE = "https://storage.googleapis.com/cdn.ivaluetv.com/oem";
+// Primary public OEM CDN (verified 200 OK for .png/.svg/.avif/.webp partner logos)
+// plus GCS bucket fallbacks when a newly uploaded logo lives only in GCP storage.
+const PRIMARY_OEM_CDN_BASE = "https://cdn.ivaluetv.com/oem";
+const FALLBACK_GCS_CDN_BASE = "https://storage.googleapis.com/cdn.ivaluetv.com/oem";
+
+/**
+ * Builds an ordered list of unique candidate URLs for an OEM logo filename.
+ * Resolves `cdn.ivaluetv.com/oem` first so private `test-coe-portal` 403 responses
+ * do not immediately trigger the 3-letter placeholder, then falls back to the
+ * configured `NEXT_PUBLIC_GCP_STORAGE_BASE_URL` and GCS public mirror.
+ */
+function buildOemLogoCandidates(logoFilename) {
+  const trimmed = String(logoFilename || "").trim();
+  if (!trimmed) return [];
+
+  if (
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("blob:") ||
+    trimmed.startsWith("data:")
+  ) {
+    return [trimmed];
+  }
+
+  const encoded = encodeURIComponent(trimmed.replace(/^\/+/, ""));
+  const configuredBase = (process.env.NEXT_PUBLIC_GCP_STORAGE_BASE_URL || "")
+    .trim()
+    .replace(/\/+$/, "");
+
+  const candidates = [`${PRIMARY_OEM_CDN_BASE}/${encoded}`];
+  if (configuredBase && !candidates.includes(`${configuredBase}/${encoded}`)) {
+    candidates.push(`${configuredBase}/${encoded}`);
+  }
+  if (!candidates.includes(`${FALLBACK_GCS_CDN_BASE}/${encoded}`)) {
+    candidates.push(`${FALLBACK_GCS_CDN_BASE}/${encoded}`);
+  }
+
+  return candidates;
+}
+
+/**
+ * Declarative OEM brand logo renderer with multi-CDN fallback and Light/Dark contrast.
+ * Shows the 3-letter monogram ONLY when no logo exists or every candidate URL fails.
+ */
+function OemBrandLogo({ logo, name, variant = "table" }) {
+  const candidates = useMemo(() => buildOemLogoCandidates(logo), [logo]);
+  const [attemptIndex, setAttemptIndex] = useState(0);
+
+  const activeSrc = candidates[attemptIndex] || null;
+  const initials = (name || "OEM").trim().slice(0, 3).toUpperCase();
+
+  const wrapperClass =
+    variant === "grid"
+      ? "flex h-16 w-full items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-3 py-2 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden"
+      : variant === "preview"
+      ? "flex h-14 w-28 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-2 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden"
+      : "flex h-10 w-24 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-1.5 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden";
+
+  const imgClass =
+    variant === "grid"
+      ? "max-h-12 max-w-full w-auto object-contain select-none"
+      : variant === "preview"
+      ? "max-h-10 max-w-full w-auto object-contain select-none"
+      : "max-h-7 max-w-full w-auto object-contain select-none";
+
+  return (
+    <div className={wrapperClass}>
+      {activeSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={activeSrc}
+          alt={name || "OEM logo"}
+          loading="lazy"
+          decoding="async"
+          className={imgClass}
+          onError={() => setAttemptIndex((prev) => prev + 1)}
+        />
+      ) : (
+        <span
+          className={cn(
+            "font-montserrat font-bold tracking-wide text-neutral-700 select-none truncate px-1",
+            variant === "grid" ? "text-sm" : "text-xs"
+          )}
+        >
+          {variant === "grid" ? name || initials : initials}
+        </span>
+      )}
+    </div>
+  );
+}
 
 export default function AdminOEMsPage() {
   // Data & Pagination
@@ -76,18 +165,10 @@ export default function AdminOEMsPage() {
     }, 4500);
   };
 
-  // Resolve dynamic logo image URL
+  // Resolve primary public CDN logo URL (matches verified `cdn.ivaluetv.com/oem` first)
   const resolveLogoUrl = useCallback((logoFilename) => {
-    if (!logoFilename) return null;
-    if (
-      logoFilename.startsWith("http://") ||
-      logoFilename.startsWith("https://") ||
-      logoFilename.startsWith("/")
-    ) {
-      return logoFilename;
-    }
-    const base = process.env.NEXT_PUBLIC_GCP_STORAGE_BASE_URL || DEFAULT_CDN_BASE;
-    return `${base.replace(/\/+$/, "")}/${logoFilename.replace(/^\/+/, "")}`;
+    const candidates = buildOemLogoCandidates(logoFilename);
+    return candidates[0] || null;
   }, []);
 
   // Fetch OEMs
@@ -690,28 +771,14 @@ export default function AdminOEMsPage() {
                           #{oem.id}
                         </td>
 
-                        {/* Brand Logo in Natural Aspect Ratio */}
+                        {/* Brand Logo in Natural Aspect Ratio (cdn.ivaluetv.com -> GCS fallback -> monogram) */}
                         <td className="py-3 px-4">
-                          <div className="flex h-10 w-24 shrink-0 items-center justify-center rounded-md border border-neutral-200/90 bg-white p-1.5 shadow-2xs dark:border-white/10 dark:bg-white overflow-hidden">
-                            {oem.logo ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={fullUrl}
-                                alt={oem.oemName}
-                                className="max-h-7 max-w-full object-contain select-none"
-                                onError={(e) => {
-                                  // Fallback to monogram if remote logo is 404
-                                  e.currentTarget.style.display = "none";
-                                  if (e.currentTarget.nextElementSibling) {
-                                    e.currentTarget.nextElementSibling.classList.remove("hidden");
-                                  }
-                                }}
-                              />
-                            ) : null}
-                            <span className={cn("font-montserrat text-xs font-bold text-neutral-800", oem.logo && "hidden")}>
-                              {oem.oemName.slice(0, 3).toUpperCase()}
-                            </span>
-                          </div>
+                          <OemBrandLogo
+                            key={`${oem.id}-${oem.logo || "none"}`}
+                            logo={oem.logo}
+                            name={oem.oemName}
+                            variant="table"
+                          />
                         </td>
 
                         {/* OEM Name — font-medium matches Users / Requested Users primary table text */}
@@ -862,25 +929,12 @@ export default function AdminOEMsPage() {
                     </div>
 
                     {/* Logo Display Card */}
-                    <div className="flex h-16 w-full items-center justify-center rounded-lg border border-neutral-200/90 bg-white p-2 shadow-2xs dark:border-white/10 dark:bg-white">
-                      {oem.logo ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={fullUrl}
-                          alt={oem.oemName}
-                          className="max-h-12 max-w-full object-contain select-none"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                            if (e.currentTarget.nextElementSibling) {
-                              e.currentTarget.nextElementSibling.classList.remove("hidden");
-                            }
-                          }}
-                        />
-                      ) : null}
-                      <span className={cn("font-montserrat text-sm font-bold text-neutral-800", oem.logo && "hidden")}>
-                        {oem.oemName}
-                      </span>
-                    </div>
+                    <OemBrandLogo
+                      key={`grid-${oem.id}-${oem.logo || "none"}`}
+                      logo={oem.logo}
+                      name={oem.oemName}
+                      variant="grid"
+                    />
 
                     {/* Brand Info */}
                     <div>
@@ -1162,14 +1216,12 @@ export default function AdminOEMsPage() {
                 <div className="border border-neutral-200 dark:border-white/15 rounded-lg p-3 space-y-3">
                   {filePreview ? (
                     <div className="flex items-center gap-3">
-                      <div className="h-14 w-28 shrink-0 rounded border border-neutral-200 bg-white p-2 flex items-center justify-center">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={filePreview}
-                          alt="Current Logo"
-                          className="max-h-full max-w-full object-contain"
-                        />
-                      </div>
+                      <OemBrandLogo
+                        key={`preview-${formData.id || "edit"}-${fileToUpload ? filePreview : formData.logo || "none"}`}
+                        logo={fileToUpload ? filePreview : formData.logo}
+                        name={formData.oemName}
+                        variant="preview"
+                      />
                       <div className="flex flex-col min-w-0">
                         <span className="text-[11px] font-mono text-neutral-700 dark:text-neutral-300 truncate">
                           {fileToUpload?.name || formData.logo || "Current logo"}

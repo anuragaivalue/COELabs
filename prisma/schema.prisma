@@ -583,3 +583,30 @@ model RolePageAccess {
   @@index([pageKey], map: "idx_role_page_access_pageKey")
   @@map("role_page_access")
 }
+
+// ==========================================
+// SUPER-ADMIN ACCESS REQUESTS WORKFLOW
+// Additive table — does NOT touch `requesteduserlist`
+// ==========================================
+
+model SuperAdminAccessRequest {
+  id               Int       @id @default(autoincrement())
+  requesterUserId  Int
+  requesterName    String    @db.VarChar(191)
+  requesterEmail   String    @db.VarChar(191)
+  currentRole      String    @default("admin") @db.VarChar(80)
+  reason           String?   @db.Text
+  status           String    @default("Pending") @db.VarChar(32)
+  reviewedByUserId Int?
+  reviewedByName   String?   @db.VarChar(191)
+  reviewedByEmail  String?   @db.VarChar(191)
+  reviewNote       String?   @db.VarChar(500)
+  requestedAt      DateTime  @default(now())
+  reviewedAt       DateTime?
+  updatedAt        DateTime  @updatedAt
+
+  @@index([requesterUserId], map: "idx_sa_req_requesterUserId")
+  @@index([status], map: "idx_sa_req_status")
+  @@index([requestedAt], map: "idx_sa_req_requestedAt")
+  @@map("super_admin_access_requests")
+}

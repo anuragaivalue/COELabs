@@ -24,14 +24,13 @@ import {
  * ============================================================================
  * BlogArticleReplies — Article Detail Replies Thread (`/blog/[slug]`)
  * ============================================================================
+ * Discussion & Replies is strictly text-only (no video attachments).
  * Role Behavior:
- *   - Visitors (unauthenticated): Read-only replies & attached `<video controls>`
- *     playback + sign-in link (`/login?returnUrl=/blog/<slug>`). Zero edit,
- *     delete, or create controls rendered.
- *   - Logged-In Users & Admins: Shows `<BlogReplyComposer />` (text + optional
- *     `.mp4`/`.webm` <= 25MB GCP video clip) and inline Edit/Delete strictly on
- *     replies they own (or any reply for Admins), plus a shortcut to
- *     `/dashboard/user/replies`.
+ *   - Visitors (unauthenticated): Read-only text replies + sign-in link
+ *     (`/login?returnUrl=/blog/<slug>`). Zero edit, delete, or create controls.
+ *   - Logged-In Users & Admins: Shows text-only `<BlogReplyComposer />` and
+ *     inline Edit/Delete strictly on replies they own (or any reply for Admins),
+ *     plus a shortcut to `/dashboard/user/replies`.
  * ============================================================================
  */
 export function BlogArticleReplies({ postId, postSlug, initialReplies = [] }) {
@@ -287,18 +286,6 @@ export function BlogArticleReplies({ postId, postSlug, initialReplies = [] }) {
                   <p className="mt-2.5 whitespace-pre-line font-sans text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                     {reply.body}
                   </p>
-                )}
-
-                {reply?.videoUrl && (
-                  <div className="mt-3 max-w-lg overflow-hidden rounded-[12px] border border-slate-200/80 bg-black dark:border-white/15">
-                    <video
-                      controls
-                      playsInline
-                      preload="metadata"
-                      src={reply.videoUrl}
-                      className="max-h-60 w-full object-contain"
-                    />
-                  </div>
                 )}
               </div>
             );

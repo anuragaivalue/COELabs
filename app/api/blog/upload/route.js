@@ -63,10 +63,9 @@ export async function GET(request) {
 
 /**
  * POST /api/blog/upload
- * Secure GCP Media & Video Upload Endpoint.
- * - Authenticated Users & Admins: allowed to upload `.mp4` / `.webm` videos (<= 25MB).
- * - Authenticated Admins only: allowed to upload featured / in-content images
- *   (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, <= 10MB).
+ * Secure GCP Media & Video Upload Endpoint (Admin Blog CMS only; Discussion & Replies is text-only).
+ * - Authenticated Admins only: allowed to upload blog post images (`.jpg`, `.jpeg`, `.png`,
+ *   `.webp`, `.gif`, <= 10MB) and blog post videos (`.mp4` / `.webm`, <= 25MB).
  * - Validates file size, extension, MIME header, AND actual binary magic bytes server-side.
  * - Records uploaded asset metadata in `blog_media` and never exposes GCP credentials.
  */
@@ -116,12 +115,12 @@ export async function POST(request) {
       );
     }
 
-    // RBAC check: featured / in-content blog image uploads are restricted to Admins
-    if (preCheck.mediaType === "IMAGE" && !currentUser.isAdmin) {
+    // RBAC check: Discussion & Replies is text-only, so all blog media uploads are Admin-only
+    if (!currentUser.isAdmin) {
       return NextResponse.json(
         {
           success: false,
-          message: "Forbidden: Only Admins can upload blog featured or article images.",
+          message: "Forbidden: Only Admins can upload blog media.",
         },
         { status: 403 }
       );
@@ -188,6 +187,7 @@ export async function POST(request) {
         success: true,
         media: mediaRecord,
         url: result.url,
+        proxyUrl: result.proxyUrl,
         // Backward-compatible keys for existing video/image callers
         videoUrl: result.mediaType === "VIDEO" ? result.url : null,
         imageUrl: result.mediaType === "IMAGE" ? result.url : null,

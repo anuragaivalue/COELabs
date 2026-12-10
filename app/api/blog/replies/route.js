@@ -4,7 +4,6 @@ import {
   BLOG_AUTHOR_SELECT,
   getCurrentBlogUser,
   parsePositiveInt,
-  sanitizeBlogVideoUrl,
 } from "@/lib/blog-auth";
 import { isPostPubliclyVisible } from "@/lib/blog-cms";
 
@@ -108,6 +107,7 @@ export async function GET(request) {
 /**
  * POST /api/blog/replies
  * Restricted to logged-in Users & Admins.
+ * Discussion & Replies is strictly text-only (`400` if body is empty/whitespace; videoUrl ignored).
  * Non-admin Users can only reply to publicly visible (`PUBLISHED` & `publishedAt <= NOW()`) posts.
  */
 export async function POST(request) {
@@ -137,14 +137,6 @@ export async function POST(request) {
       );
     }
 
-    const videoCheck = sanitizeBlogVideoUrl(payload?.videoUrl);
-    if (videoCheck.error) {
-      return NextResponse.json(
-        { success: false, message: videoCheck.error },
-        { status: 400 }
-      );
-    }
-
     // Confirm parent post exists and is publicly published (unless caller is an Admin)
     const parentPost = await prisma.blogPost.findUnique({
       where: { id: postId },
@@ -162,7 +154,7 @@ export async function POST(request) {
         postId,
         authorId: currentUser.id,
         body,
-        videoUrl: videoCheck.provided ? videoCheck.value : null,
+        videoUrl: null,
       },
       include: {
         author: { select: BLOG_AUTHOR_SELECT },

@@ -24,6 +24,8 @@ import {
   KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   ADMIN_PAGE_KEYS,
   PAGE_BY_KEY,
@@ -45,6 +47,9 @@ export function AdminSidebar({
   const pathname = usePathname();
   const { data: session } = useSession();
   const [collapsed, setCollapsed] = useState(false);
+  // Sign-out confirmation modal state (prevents accidental immediate sign-out)
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [rbacState, setRbacState] = useState({
     rbac: initialRbac,
     canBootstrapSuperAdmin: Boolean(canBootstrapSuperAdmin),
@@ -136,7 +141,6 @@ export function AdminSidebar({
   const liveRbac = rbacState.rbac;
   const userName = liveRbac?.name || currentUser.name || "Administrator";
   const userImage = liveRbac?.profileImage || currentUser.image || "";
-  const userInitial = userName.charAt(0).toUpperCase();
 
   const isSuperAdmin = Boolean(liveRbac?.isSuperAdmin ?? currentUser.isSuperAdmin);
   const allowedPageKeys = Array.isArray(liveRbac?.allowedPageKeys)
@@ -307,12 +311,25 @@ export function AdminSidebar({
     },
   ];
 
-  const handleSignOut = async () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("ivalue_auth_token");
-      localStorage.removeItem("ivalue_auth_user");
+  // Opens confirmation dialog instead of signing out immediately
+  const openSignOutConfirm = () => {
+    setMobileOpen(false);
+    setSignOutModalOpen(true);
+  };
+
+  // Executes NextAuth sign-out only after explicit confirmation in SignOutConfirmModal
+  const handleConfirmSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ivalue_auth_token");
+        localStorage.removeItem("ivalue_auth_user");
+      }
+      await signOut({ callbackUrl: "/login" });
+    } catch {
+      setSigningOut(false);
     }
-    await signOut({ callbackUrl: "/login" });
   };
 
   const sidebarContent = (
@@ -523,21 +540,19 @@ export function AdminSidebar({
       >
         {collapsed ? (
           <div className="flex flex-col items-center gap-2 py-1">
-            <div
-              className="size-8 rounded-full bg-neutral-800 dark:bg-neutral-700 flex items-center justify-center text-white font-medium text-xs shrink-0 overflow-hidden border border-white/10 shadow-2xs"
-              title={`${userName} (Super Admin)`}
-            >
-              {userImage ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={userImage} alt={userName} className="size-full object-cover" />
-              ) : (
-                <span>{userInitial}</span>
-              )}
+            <div title={`${userName} (${roleDisplayName})`}>
+              <UserAvatar
+                src={userImage}
+                name={userName}
+                className="size-8 bg-neutral-800 dark:bg-neutral-700 text-white border border-white/10 shadow-2xs"
+                textClassName="text-xs font-medium"
+              />
             </div>
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={openSignOutConfirm}
               title="Sign Out"
+              aria-label="Sign Out"
               className="flex size-7 items-center justify-center rounded text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 cursor-pointer transition-colors"
             >
               <LogOut className="size-3.5" />
@@ -552,14 +567,12 @@ export function AdminSidebar({
               className="flex items-center gap-2.5 min-w-0 hover:opacity-80 transition-opacity group"
               title="View Admin Account Profile"
             >
-              <div className="size-8 rounded-full bg-neutral-800 dark:bg-neutral-700 flex items-center justify-center text-white font-medium text-xs shrink-0 overflow-hidden border border-white/10 shadow-2xs">
-                {userImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={userImage} alt={userName} className="size-full object-cover" />
-                ) : (
-                  <span>{userInitial}</span>
-                )}
-              </div>
+              <UserAvatar
+                src={userImage}
+                name={userName}
+                className="size-8 bg-neutral-800 dark:bg-neutral-700 text-white border border-white/10 shadow-2xs"
+                textClassName="text-xs font-medium"
+              />
               <div className="flex flex-col min-w-0 text-left">
                 <span className="text-xs font-semibold text-neutral-900 dark:text-white truncate group-hover:text-indigo-500 transition-colors">
                   {userName}
@@ -572,8 +585,9 @@ export function AdminSidebar({
 
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={openSignOutConfirm}
               title="Sign Out"
+              aria-label="Sign Out"
               className="flex size-7 items-center justify-center rounded text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-neutral-200/60 dark:hover:bg-white/5 cursor-pointer transition-colors"
             >
               <LogOut className="size-3.5" />
@@ -621,6 +635,14 @@ export function AdminSidebar({
           </div>
         </div>
       )}
+
+      {/* Sign Out Confirmation Modal */}
+      <SignOutConfirmModal
+        open={signOutModalOpen}
+        signingOut={signingOut}
+        onCancel={() => setSignOutModalOpen(false)}
+        onConfirm={handleConfirmSignOut}
+      />
     </>
   );
 }

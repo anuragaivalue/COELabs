@@ -302,3 +302,44 @@ export function getAuthorInitials(name) {
 export function isAuthorAdmin(author) {
   return String(author?.userType || "").trim().toLowerCase() === "admin";
 }
+
+// Matches private GCS blog image/video URLs (`https://storage.googleapis.com/<bucket>/blog-images/...`)
+const GCS_BLOG_MEDIA_URL_REGEX =
+  /^https?:\/\/storage\.googleapis\.com\/[^/]+\/((?:blog-images|blog-videos)\/[a-zA-Z0-9._/%-]+)(?:\?.*)?$/i;
+
+/**
+ * Resolves a stored blog image/video URL for browser display.
+ * Routes private `storage.googleapis.com/.../(blog-images|blog-videos)/...` URLs
+ * through our read-only `/api/blog/media` proxy so private GCP buckets load with 200 OK.
+ */
+export function resolveBlogMediaDisplayUrl(rawUrl) {
+  if (!rawUrl) return rawUrl;
+  const trimmed = String(rawUrl).trim();
+  if (!trimmed) return trimmed;
+  if (trimmed.startsWith("/api/blog/media?")) return trimmed;
+
+  const match = trimmed.match(GCS_BLOG_MEDIA_URL_REGEX);
+  if (match && match[1]) {
+    let gcsPath = match[1];
+    try {
+      gcsPath = decodeURIComponent(gcsPath);
+    } catch {
+      // Keep raw path if already decoded
+    }
+    return `/api/blog/media?path=${encodeURIComponent(gcsPath)}`;
+  }
+
+  return trimmed;
+}
+
+/**
+ * Rewrites private GCS blog image/video `src` attributes inside sanitized rich-text HTML
+ * to use the read-only `/api/blog/media` proxy so inline images render reliably.
+ */
+export function rewriteBlogHtmlMediaUrls(html) {
+  if (!html) return "";
+  return String(html).replace(
+    /\bsrc=(["'])(https?:\/\/storage\.googleapis\.com\/[^"'/]+\/(?:blog-images|blog-videos)\/[^"']+)\1/gi,
+    (_full, quote, url) => `src=${quote}${resolveBlogMediaDisplayUrl(url)}${quote}`
+  );
+}

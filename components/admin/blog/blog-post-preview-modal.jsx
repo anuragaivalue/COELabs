@@ -3,7 +3,11 @@
 import React from "react";
 import { Calendar, Clock, Film, Folder, Globe, Tag, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatBlogTimestamp } from "@/components/blog/blog-utils";
+import {
+  formatBlogTimestamp,
+  resolveBlogMediaDisplayUrl,
+  rewriteBlogHtmlMediaUrls,
+} from "@/components/blog/blog-utils";
 import {
   getStatusChipMeta,
   sanitizePreviewHtml,
@@ -23,7 +27,9 @@ export function BlogPostPreviewModal({ post, onClose, onEdit }) {
   if (!post) return null;
 
   const statusMeta = getStatusChipMeta(post.status);
-  const safeHtml = sanitizePreviewHtml(post.content || post.body || "");
+  const safeHtml = rewriteBlogHtmlMediaUrls(
+    sanitizePreviewHtml(post.content || post.body || "")
+  );
   const tags = Array.isArray(post.tags) ? post.tags : [];
 
   return (
@@ -116,7 +122,7 @@ export function BlogPostPreviewModal({ post, onClose, onEdit }) {
             <figure className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-100 dark:border-white/10 dark:bg-black/40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={post.featuredImage}
+                src={resolveBlogMediaDisplayUrl(post.featuredImage)}
                 alt={post.featuredImageAlt || post.title}
                 className="max-h-[420px] w-full object-cover"
               />
@@ -140,7 +146,7 @@ export function BlogPostPreviewModal({ post, onClose, onEdit }) {
                   controls
                   playsInline
                   preload="metadata"
-                  src={post.videoUrl}
+                  src={resolveBlogMediaDisplayUrl(post.videoUrl)}
                   className="max-h-[380px] w-full object-contain"
                 />
               </div>

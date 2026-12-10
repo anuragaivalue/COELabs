@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -9,35 +9,27 @@ import {
   CheckCircle2,
   Edit3,
   ExternalLink,
-  Film,
   Loader2,
   MessageSquare,
   RefreshCw,
   Search,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  MAX_BLOG_VIDEO_MB,
-  VIDEO_ACCEPT_ATTR,
-  formatBlogTimestamp,
-  formatFileSize,
-  validateClientVideoFile,
-} from "@/components/blog/blog-utils";
+import { formatBlogTimestamp } from "@/components/blog/blog-utils";
 
 /**
  * ============================================================================
  * User Side-Panel -> My Replies (`/dashboard/user/replies`)
  * ============================================================================
+ * Discussion & Replies is strictly text-only (no video attachments).
  * Displays strictly the logged-in user's own blog replies fetched from
  * `GET /api/blog/replies` (filtered server-side by `authorId === currentUser.id`).
  *
  * Users can:
- *   - View all their own replies and attached GCP video clips (`<video controls>`)
- *   - Edit reply text and upload, replace, or remove the attached video clip
- *     (`POST /api/blog/upload` + `PATCH /api/blog/replies/[id]`)
+ *   - View all their own text replies
+ *   - Edit reply text (`PATCH /api/blog/replies/[id]`)
  *   - Delete their own replies (`DELETE /api/blog/replies/[id]`)
  * All mutations are enforced server-side via strict ownership verification.
  * ============================================================================
@@ -47,7 +39,6 @@ export default function UserMyRepliesPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [mediaFilter, setMediaFilter] = useState("all"); // "all" | "video" | "text"
 
   // Toast notifications
   const [feedback, setFeedback] = useState(null);
@@ -58,15 +49,11 @@ export default function UserMyRepliesPage() {
     }, 4500);
   }, []);
 
-  // Edit Reply Modal State
+  // Edit Reply Modal State (text-only)
   const [editingReply, setEditingReply] = useState(null);
   const [bodyDraft, setBodyDraft] = useState("");
-  const [videoUrlDraft, setVideoUrlDraft] = useState("");
-  const [videoNameDraft, setVideoNameDraft] = useState("");
-  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState("");
-  const fileInputRef = useRef(null);
 
   // Delete Confirmation Modal State
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -118,17 +105,14 @@ export default function UserMyRepliesPage() {
   // Summary metrics
   const stats = useMemo(() => {
     const total = replies.length;
-    const withVideo = replies.filter((r) => Boolean(r.videoUrl)).length;
     const distinctPosts = new Set(replies.map((r) => r.postId)).size;
-    return { total, withVideo, distinctPosts };
+    return { total, distinctPosts };
   }, [replies]);
 
   // Filtered list
   const filteredReplies = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return replies.filter((reply) => {
-      if (mediaFilter === "video" && !reply.videoUrl) return false;
-      if (mediaFilter === "text" && reply.videoUrl) return false;
       if (!q) return true;
       return (
         String(reply.id).includes(q) ||
@@ -136,49 +120,13 @@ export default function UserMyRepliesPage() {
         (reply.post?.title || "").toLowerCase().includes(q)
       );
     });
-  }, [replies, searchQuery, mediaFilter]);
+  }, [replies, searchQuery]);
 
-  // --- Edit Modal Handlers ---
+  // --- Edit Modal Handlers (Text-Only) ---
   const openEditModal = (reply) => {
     setEditingReply(reply);
     setBodyDraft(reply.body || "");
-    setVideoUrlDraft(reply.videoUrl || "");
-    setVideoNameDraft(reply.videoUrl ? "Attached GCP video clip" : "");
     setEditError("");
-  };
-
-  const handleVideoFileSelected = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    setEditError("");
-    const check = validateClientVideoFile(file);
-    if (!check.valid) {
-      setEditError(check.error);
-      return;
-    }
-
-    setUploadingVideo(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/blog/upload", {
-        method: "POST",
-        body: formData,
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.success || !data?.videoUrl) {
-        throw new Error(data?.message || "Failed to upload replacement video.");
-      }
-
-      setVideoUrlDraft(data.videoUrl);
-      setVideoNameDraft(`${file.name} (${formatFileSize(file.size)})`);
-    } catch (err) {
-      setEditError(err?.message || "Video upload failed.");
-    } finally {
-      setUploadingVideo(false);
-    }
   };
 
   const handleSaveEdit = async (event) => {
@@ -198,7 +146,6 @@ export default function UserMyRepliesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           body: trimmed,
-          videoUrl: videoUrlDraft || null,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -295,7 +242,7 @@ export default function UserMyRepliesPage() {
             </h1>
 
             <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-xl font-sans">
-              Review, edit, or delete your own replies and attached short GCP video clips across the iValue CoE Blog.
+              Review, edit, or delete your own text replies across the iValue CoE Blog.
             </p>
           </div>
 
@@ -325,7 +272,7 @@ export default function UserMyRepliesPage() {
       </div>
 
       {/* KPI Strip — OEM Reference hairline cards & medium tabular numbers */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between text-neutral-500 mb-1.5">
             <span className="text-[10px] font-mono uppercase tracking-wider">
@@ -342,19 +289,6 @@ export default function UserMyRepliesPage() {
         <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
           <div className="flex items-center justify-between text-neutral-500 mb-1.5">
             <span className="text-[10px] font-mono uppercase tracking-wider">
-              Video Replies
-            </span>
-            <Film className="size-3.5 text-neutral-400" />
-          </div>
-          <p className="text-xl sm:text-2xl font-medium text-neutral-900 dark:text-white font-sans tabular-nums">
-            {stats.withVideo}
-          </p>
-          <p className="text-[10px] text-neutral-500 mt-0.5">With attached clip</p>
-        </div>
-
-        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
-          <div className="flex items-center justify-between text-neutral-500 mb-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider">
               Threads Joined
             </span>
             <BookOpen className="size-3.5 text-neutral-400" />
@@ -366,7 +300,7 @@ export default function UserMyRepliesPage() {
         </div>
       </div>
 
-      {/* Search & Media Filter Bar */}
+      {/* Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-4 backdrop-blur-sm">
         <div className="relative flex-1 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
@@ -377,28 +311,6 @@ export default function UserMyRepliesPage() {
             placeholder="Search your replies or blog post title..."
             className="w-full rounded-md border border-neutral-200 dark:border-white/10 bg-white dark:bg-black/40 pl-8 pr-3 py-1.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:border-neutral-400 dark:focus:border-white/25 focus:outline-none transition"
           />
-        </div>
-
-        <div className="flex items-center bg-neutral-100 dark:bg-white/5 rounded-md p-0.5 border border-neutral-200 dark:border-white/10 self-start sm:self-auto">
-          {[
-            { id: "all", label: "All" },
-            { id: "video", label: "With Video" },
-            { id: "text", label: "Text Only" },
-          ].map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setMediaFilter(opt.id)}
-              className={cn(
-                "rounded px-2.5 py-1 text-xs transition cursor-pointer",
-                mediaFilter === opt.id
-                  ? "bg-white dark:bg-neutral-800 text-neutral-900 dark:text-white shadow-2xs font-medium"
-                  : "text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200"
-              )}
-            >
-              {opt.label}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -420,8 +332,8 @@ export default function UserMyRepliesPage() {
           </h3>
           <p className="mx-auto mt-1 max-w-md text-xs text-neutral-500 dark:text-neutral-400">
             {replies.length === 0
-              ? "Head to the homepage CoE Blog section to share technical feedback or attach a short demo clip."
-              : "Try clearing your search text or switching back to All replies."}
+              ? "Head to the iValue CoE Blog to share technical insights, questions, or lab feedback."
+              : "Try clearing your search text to view all replies."}
           </p>
           {replies.length === 0 && (
             <Link
@@ -450,12 +362,6 @@ export default function UserMyRepliesPage() {
                       <Calendar className="size-3" />
                       {formatBlogTimestamp(reply.createdAt)}
                     </span>
-                    {reply.videoUrl && (
-                      <span className="inline-flex items-center gap-1 rounded border border-sky-200 dark:border-sky-400/30 bg-sky-50 dark:bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] text-sky-700 dark:text-sky-300">
-                        <Film className="size-2.5" />
-                        Video Attached
-                      </span>
-                    )}
                   </div>
 
                   <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -492,18 +398,6 @@ export default function UserMyRepliesPage() {
               <p className="mt-3 whitespace-pre-line font-sans text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
                 {reply.body}
               </p>
-
-              {reply.videoUrl && (
-                <div className="mt-3.5 max-w-lg overflow-hidden rounded-lg border border-neutral-200 dark:border-white/10 bg-black">
-                  <video
-                    controls
-                    playsInline
-                    preload="metadata"
-                    src={reply.videoUrl}
-                    className="max-h-64 w-full object-contain"
-                  />
-                </div>
-              )}
             </article>
           ))}
         </div>
@@ -545,80 +439,6 @@ export default function UserMyRepliesPage() {
                 />
               </div>
 
-              {/* Optional Video Replacement / Removal */}
-              <div className="rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.02] p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-medium text-neutral-900 dark:text-white">
-                      Optional Video Clip
-                    </p>
-                    <p className="text-[10px] font-mono text-neutral-500">
-                      .mp4 or .webm up to {MAX_BLOG_VIDEO_MB}MB
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept={VIDEO_ACCEPT_ATTR}
-                      onChange={handleVideoFileSelected}
-                      className="hidden"
-                      disabled={uploadingVideo || savingEdit}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={uploadingVideo || savingEdit}
-                      className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer disabled:opacity-50"
-                    >
-                      {uploadingVideo ? (
-                        <>
-                          <Loader2 className="size-3.5 animate-spin" />
-                          <span>Uploading...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="size-3.5" />
-                          <span>{videoUrlDraft ? "Replace Video" : "Attach Video"}</span>
-                        </>
-                      )}
-                    </button>
-
-                    {videoUrlDraft && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setVideoUrlDraft("");
-                          setVideoNameDraft("");
-                        }}
-                        disabled={savingEdit}
-                        className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-600 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {videoUrlDraft && (
-                  <div className="space-y-2">
-                    <p className="text-[10px] font-mono text-indigo-600 dark:text-sky-200 truncate">
-                      {videoNameDraft || videoUrlDraft}
-                    </p>
-                    <div className="overflow-hidden rounded-lg border border-neutral-200 dark:border-white/10 bg-black">
-                      <video
-                        controls
-                        playsInline
-                        preload="metadata"
-                        src={videoUrlDraft}
-                        className="max-h-52 w-full object-contain"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-
               {editError && (
                 <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
                   <AlertCircle className="size-4 shrink-0" />
@@ -637,7 +457,7 @@ export default function UserMyRepliesPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={savingEdit || uploadingVideo}
+                  disabled={savingEdit || !bodyDraft.trim()}
                   className="inline-flex items-center gap-1.5 rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 px-4 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {savingEdit && <Loader2 className="size-3.5 animate-spin" />}

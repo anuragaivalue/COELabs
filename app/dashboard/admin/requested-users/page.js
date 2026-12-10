@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { oemPartners } from "@/data/oems";
+import { SuperAdminRequestsSection } from "@/components/admin/requested-users/super-admin-requests-section";
 
 /**
  * Helper to resolve OEM Logo URL with strict aspect ratio containment
@@ -652,6 +653,9 @@ export default function RequestedUsersPage() {
           </button>
         </div>
       )}
+
+      {/* Super-Admin Access Requests (strictly super-admin review, mounted above Laboratory Access Requests) */}
+      <SuperAdminRequestsSection onToast={showToast} />
 
       {/* Header Banner (ChaiUI Restrained Corporate Card) */}
       <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">

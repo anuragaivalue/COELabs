@@ -4,7 +4,6 @@ import {
   BLOG_AUTHOR_SELECT,
   getCurrentBlogUser,
   parsePositiveInt,
-  sanitizeBlogVideoUrl,
 } from "@/lib/blog-auth";
 
 export const dynamic = "force-dynamic";
@@ -51,41 +50,19 @@ export async function PATCH(request, { params }) {
       );
     }
 
+    // Discussion & Replies is strictly text-only: require non-empty text body
     const payload = await request.json();
-    const updateData = {};
-
-    if (payload?.body !== undefined) {
-      const body = String(payload.body || "").trim();
-      if (!body) {
-        return NextResponse.json(
-          { success: false, message: "Reply body cannot be empty." },
-          { status: 400 }
-        );
-      }
-      updateData.body = body;
-    }
-
-    const videoCheck = sanitizeBlogVideoUrl(payload?.videoUrl);
-    if (videoCheck.error) {
+    const body = String(payload?.body || "").trim();
+    if (!body) {
       return NextResponse.json(
-        { success: false, message: videoCheck.error },
-        { status: 400 }
-      );
-    }
-    if (videoCheck.provided) {
-      updateData.videoUrl = videoCheck.value;
-    }
-
-    if (Object.keys(updateData).length === 0) {
-      return NextResponse.json(
-        { success: false, message: "No valid fields provided to update." },
+        { success: false, message: "Reply body cannot be empty." },
         { status: 400 }
       );
     }
 
     const reply = await prisma.blogReply.update({
       where: { id: replyId },
-      data: updateData,
+      data: { body },
       include: {
         author: { select: BLOG_AUTHOR_SELECT },
       },

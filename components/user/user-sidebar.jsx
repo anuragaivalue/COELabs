@@ -19,6 +19,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import {
   ADMIN_PAGE_KEYS,
   PAGE_BY_KEY,
@@ -36,6 +38,9 @@ export function UserSidebar({
   const { data: session, status } = useSession();
   const [collapsed, setCollapsed] = useState(false);
   const [switchingToAdmin, setSwitchingToAdmin] = useState(false);
+  // Sign-out confirmation modal state (prevents accidental immediate sign-out)
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [rbacState, setRbacState] = useState({
     rbac: initialRbac,
     canBootstrapSuperAdmin: Boolean(canBootstrapSuperAdmin),
@@ -71,7 +76,6 @@ export function UserSidebar({
   const liveRbac = rbacState.rbac;
   const userName = liveRbac?.name || currentUser.name || "Authenticated User";
   const userImage = liveRbac?.profileImage || currentUser.image || "";
-  const userInitial = userName.charAt(0).toUpperCase();
 
   const isSuperAdmin = Boolean(liveRbac?.isSuperAdmin ?? currentUser.isSuperAdmin);
   const allowedPageKeys = Array.isArray(liveRbac?.allowedPageKeys)
@@ -161,12 +165,25 @@ export function UserSidebar({
     },
   ];
 
-  const handleSignOut = async () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("ivalue_auth_token");
-      localStorage.removeItem("ivalue_auth_user");
+  // Opens confirmation dialog instead of signing out immediately
+  const openSignOutConfirm = () => {
+    setMobileOpen(false);
+    setSignOutModalOpen(true);
+  };
+
+  // Executes NextAuth sign-out only after explicit confirmation in SignOutConfirmModal
+  const handleConfirmSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ivalue_auth_token");
+        localStorage.removeItem("ivalue_auth_user");
+      }
+      await signOut({ callbackUrl: "/login" });
+    } catch {
+      setSigningOut(false);
     }
-    await signOut({ callbackUrl: "/login" });
   };
 
   const sidebarContent = (
@@ -401,18 +418,12 @@ export function UserSidebar({
             className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-80 transition-opacity group"
             title="View User Profile & Identity"
           >
-            <div className="size-8 rounded-full bg-neutral-800 dark:bg-neutral-700 text-white border border-white/10 flex items-center justify-center font-medium text-xs shrink-0 overflow-hidden shadow-2xs">
-              {userImage ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={userImage}
-                  alt={userName}
-                  className="size-full object-cover"
-                />
-              ) : (
-                userInitial
-              )}
-            </div>
+            <UserAvatar
+              src={userImage}
+              name={userName}
+              className="size-8 bg-neutral-800 dark:bg-neutral-700 text-white border border-white/10 shadow-2xs"
+              textClassName="text-xs font-medium"
+            />
 
             {!collapsed && (
               <div className="min-w-0 flex-1">
@@ -430,8 +441,9 @@ export function UserSidebar({
           {!collapsed && (
             <button
               type="button"
-              onClick={handleSignOut}
-              title="Sign out of account"
+              onClick={openSignOutConfirm}
+              title="Sign Out"
+              aria-label="Sign Out"
               className="size-7 rounded flex items-center justify-center text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-neutral-200/60 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
             >
               <LogOut className="size-3.5" />
@@ -479,6 +491,14 @@ export function UserSidebar({
           </div>
         </div>
       )}
+
+      {/* Sign Out Confirmation Modal */}
+      <SignOutConfirmModal
+        open={signOutModalOpen}
+        signingOut={signingOut}
+        onCancel={() => setSignOutModalOpen(false)}
+        onConfirm={handleConfirmSignOut}
+      />
     </>
   );
 }

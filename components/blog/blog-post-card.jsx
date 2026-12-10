@@ -412,21 +412,6 @@ export function BlogPostCard({
                         {reply.body}
                       </p>
                     )}
-
-                    {/* Reply Attached GCP Video Clip */}
-                    {reply?.videoUrl && (
-                      <div className="mt-2.5 overflow-hidden rounded-[12px] border border-slate-200/80 bg-slate-950 dark:border-slate-700/60">
-                        <video
-                          controls
-                          playsInline
-                          preload="metadata"
-                          src={reply.videoUrl}
-                          className="max-h-[220px] w-full bg-black object-contain"
-                        >
-                          Your browser does not support embedded HTML5 video playback.
-                        </video>
-                      </div>
-                    )}
                   </div>
                 );
               })}

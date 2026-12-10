@@ -20,6 +20,10 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
+  resolveBlogMediaDisplayUrl,
+  rewriteBlogHtmlMediaUrls,
+} from "@/components/blog/blog-utils";
+import {
   IMAGE_ACCEPT_ATTR,
   MAX_BLOG_IMAGE_MB,
   sanitizePreviewHtml,
@@ -79,8 +83,9 @@ export function BlogRichEditor({ value = "", onChange, disabled = false }) {
   // Sync external value changes (e.g., opening a different post for editing) into contentEditable
   useEffect(() => {
     if (mode !== "visual" || !editorRef.current) return;
-    if (editorRef.current.innerHTML !== value) {
-      editorRef.current.innerHTML = value || "";
+    const displayHtml = rewriteBlogHtmlMediaUrls(value || "");
+    if (editorRef.current.innerHTML !== displayHtml) {
+      editorRef.current.innerHTML = displayHtml;
     }
   }, [value, mode]);
 
@@ -175,7 +180,7 @@ export function BlogRichEditor({ value = "", onChange, disabled = false }) {
         onProgress: setUploadProgress,
       });
 
-      const imageUrl = result.imageUrl || result.url;
+      const imageUrl = result.proxyUrl || resolveBlogMediaDisplayUrl(result.imageUrl || result.url);
       if (!imageUrl) {
         throw new Error("Upload completed without an image URL.");
       }

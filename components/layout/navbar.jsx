@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { IValueLogo } from "@/components/ui/ivalue-logo";
+import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { navigationConfig } from "@/data/navigation";
 import {
   Menu,
@@ -37,15 +39,37 @@ export function Navbar() {
   const [mobileSubmenu, setMobileSubmenu] = useState(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  // Sign-out confirmation modal state for desktop profile menu & mobile drawer
+  const [signOutModalOpen, setSignOutModalOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const timeoutRef = useRef(null);
   const profileDropdownRef = useRef(null);
+
+  const openSignOutConfirm = () => {
+    setProfileDropdownOpen(false);
+    setMobileMenuOpen(false);
+    setSignOutModalOpen(true);
+  };
+
+  const handleConfirmSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("ivalue_auth_token");
+        localStorage.removeItem("ivalue_auth_user");
+      }
+      await signOut({ callbackUrl: "/login" });
+    } catch {
+      setSigningOut(false);
+    }
+  };
 
   const isAuthenticated = status === "authenticated" && !!session?.user;
   const currentUser = session?.user;
   const userType = currentUser?.userType || currentUser?.role || "user";
   const userImage = currentUser?.image;
   const userName = currentUser?.name || currentUser?.email || "User";
-  const userInitial = (userName.charAt(0) || "U").toUpperCase();
   const dashboardLink = userType === "admin" ? "/dashboard/admin" : "/dashboard/user";
 
   // Close profile dropdown when clicking outside
@@ -501,35 +525,29 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                className="relative flex items-center justify-center size-8 sm:size-8.5 rounded-full ring-2 ring-indigo-500/70 hover:ring-indigo-500 dark:ring-indigo-400/80 transition-all shadow-xs cursor-pointer overflow-hidden bg-gradient-to-tr from-indigo-500 to-sky-500 text-white font-bold text-xs focus:outline-none"
+                className="relative flex items-center justify-center size-8 sm:size-8.5 rounded-full ring-2 ring-indigo-500/70 hover:ring-indigo-500 dark:ring-sky-400/80 transition-all shadow-xs cursor-pointer focus:outline-none"
                 title={`${userName} (${userType}) - Click for options`}
                 aria-label="User Profile Menu"
               >
-                {userImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={userImage}
-                    alt={userName}
-                    className="size-full object-cover rounded-full"
-                  />
-                ) : (
-                  <span>{userInitial}</span>
-                )}
-                <span className="absolute bottom-0 right-0 block size-2 rounded-full ring-1 ring-white dark:ring-neutral-900 bg-emerald-500" />
+                <UserAvatar
+                  src={userImage}
+                  name={userName}
+                  className="size-full bg-gradient-to-tr from-indigo-600 to-sky-500 text-white"
+                  textClassName="text-[11px] font-bold"
+                />
+                <span className="absolute -bottom-0.5 -right-0.5 block size-2.5 rounded-full ring-2 ring-white dark:ring-neutral-900 bg-emerald-500" />
               </button>
 
               {/* Minimal Profile Dropdown Menu */}
               {profileDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-[#141416]/95 backdrop-blur-xl p-3 shadow-xl z-50 animate-in fade-in zoom-in-95 duration-150">
                   <div className="flex items-center gap-2.5 pb-2.5 mb-2 border-b border-neutral-200/80 dark:border-white/10">
-                    <div className="size-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-white font-bold text-xs shrink-0 overflow-hidden">
-                      {userImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={userImage} alt={userName} className="size-full object-cover" />
-                      ) : (
-                        <span>{userInitial}</span>
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={userImage}
+                      name={userName}
+                      className="size-8 bg-gradient-to-tr from-indigo-600 to-sky-500 text-white"
+                      textClassName="text-xs font-bold"
+                    />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-neutral-900 dark:text-white truncate">
                         {userName}
@@ -561,14 +579,7 @@ export function Navbar() {
 
                     <button
                       type="button"
-                      onClick={async () => {
-                        setProfileDropdownOpen(false);
-                        if (typeof window !== "undefined") {
-                          localStorage.removeItem("ivalue_auth_token");
-                          localStorage.removeItem("ivalue_auth_user");
-                        }
-                        await signOut({ callbackUrl: "/login" });
-                      }}
+                      onClick={openSignOutConfirm}
                       className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition cursor-pointer text-left w-full"
                     >
                       <LogOut className="size-3.5" />
@@ -816,14 +827,12 @@ export function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-3 rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-2.5 text-xs font-semibold text-neutral-900 dark:text-white"
                   >
-                    <div className="size-8 rounded-full bg-gradient-to-tr from-indigo-500 to-sky-500 flex items-center justify-center text-white font-bold text-xs overflow-hidden shrink-0">
-                      {userImage ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={userImage} alt={userName} className="size-full object-cover" />
-                      ) : (
-                        <span>{userInitial}</span>
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={userImage}
+                      name={userName}
+                      className="size-8 bg-gradient-to-tr from-indigo-600 to-sky-500 text-white"
+                      textClassName="text-xs font-bold"
+                    />
                     <div className="flex-1 min-w-0 text-left">
                       <p className="truncate font-bold text-neutral-900 dark:text-white">{userName}</p>
                       <p className="text-[10px] text-indigo-700 dark:text-indigo-400 capitalize">{userType} Dashboard</p>
@@ -833,14 +842,7 @@ export function Navbar() {
 
                   <button
                     type="button"
-                    onClick={async () => {
-                      setMobileMenuOpen(false);
-                      if (typeof window !== "undefined") {
-                        localStorage.removeItem("ivalue_auth_token");
-                        localStorage.removeItem("ivalue_auth_user");
-                      }
-                      await signOut({ callbackUrl: "/login" });
-                    }}
+                    onClick={openSignOutConfirm}
                     className="flex items-center justify-center gap-2 rounded-xl border border-red-500/30 bg-red-50/60 dark:bg-red-500/10 py-2.5 text-center text-xs font-semibold text-red-600 dark:text-red-400 cursor-pointer"
                   >
                     <LogOut className="size-3.5" />
@@ -866,6 +868,13 @@ export function Navbar() {
           </nav>
         </div>
       )}
+      {/* Sign Out Confirmation Modal */}
+      <SignOutConfirmModal
+        open={signOutModalOpen}
+        signingOut={signingOut}
+        onCancel={() => setSignOutModalOpen(false)}
+        onConfirm={handleConfirmSignOut}
+      />
     </header>
   );
 }
