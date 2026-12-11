@@ -23,7 +23,7 @@ export const oemPartners = [
     category: "Quantum & Network Security",
     logo: "https://cdn.ivaluetv.com/oem/Check_Point_logo_2022.svg",
     // Verified counterpart URL from coe.ivaluegroup.com homepage OEM's section
-    url: "https://ivalue-apac.cyberint.io/argos/account/users",
+    url: "https://checkpoint.ivaluegroup.com",
     description: "Comprehensive cybersecurity architecture preventing zero-day cyber threats across perimeter and cloud."
   },
   {

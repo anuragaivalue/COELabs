@@ -192,7 +192,7 @@ export const oemPageContent = {
     ],
     cta: {
       label: "Start OEM Onboarding",
-      href: "/contact?type=oem-onboarding"
+      href: "/oem/onboarding"
     }
   },
 

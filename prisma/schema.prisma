@@ -610,3 +610,43 @@ model SuperAdminAccessRequest {
   @@index([requestedAt], map: "idx_sa_req_requestedAt")
   @@map("super_admin_access_requests")
 }
+
+// ==========================================
+// OEM ONBOARDING INTAKE & REVIEW WORKFLOW
+// Additive table — does NOT touch `oem` or `partners`
+// ==========================================
+
+enum OemOnboardingStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model OemOnboarding {
+  id             Int                 @id @default(autoincrement())
+  oemName        String              @db.VarChar(191)
+  contactEmail   String?             @db.VarChar(191)
+  logoUrl        String?             @db.VarChar(1000)
+  logoFilename   String?             @db.VarChar(255)
+  logoGcsPath    String?             @db.VarChar(500)
+  details        String              @db.Text
+  documentation  Json?
+  demoLinks      Json?
+  comments       String?             @db.Text
+  requests       String?             @db.Text
+  status         OemOnboardingStatus @default(PENDING)
+  adminNote      String?             @db.Text
+  submittedById  Int?
+  submittedBy    String?             @db.VarChar(191)
+  reviewedById   Int?
+  reviewedByName String?             @db.VarChar(191)
+  reviewedAt     DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([status], map: "idx_oem_onboarding_status")
+  @@index([createdAt], map: "idx_oem_onboarding_createdAt")
+  @@index([submittedById], map: "idx_oem_onboarding_submittedById")
+  @@map("oem_onboardings")
+}

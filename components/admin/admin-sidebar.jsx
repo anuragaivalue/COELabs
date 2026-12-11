@@ -22,6 +22,7 @@ import {
   BookOpen,
   User,
   KeyRound,
+  Rocket,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
@@ -204,9 +205,19 @@ export function AdminSidebar({
       href: "/dashboard/admin/oems",
       icon: Building2,
       active:
+        pathname === "/dashboard/admin/oem" ||
         pathname.startsWith("/dashboard/admin/oems") ||
-        pathname.startsWith("/dashboard/admin/oem"),
+        pathname.startsWith("/dashboard/admin/oem/"),
       badge: "Brands",
+    },
+    // RBAC-registered OEM Onboarding review panel (paired with public /oem/onboarding intake form)
+    {
+      pageKey: "admin.oem_onboarding",
+      label: "OEM Onboarding",
+      href: "/dashboard/admin/oem-onboarding",
+      icon: Rocket,
+      active: pathname.startsWith("/dashboard/admin/oem-onboarding"),
+      badge: "Intake",
     },
     {
       pageKey: "admin.new_content",
