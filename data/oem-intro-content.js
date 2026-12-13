@@ -20,9 +20,10 @@ export const oemPageContent = {
     title: "Your Technology. Proven. Positioned. Sold.",
     description:
       "The iValue Center of Excellence operationalizes OEM technology by embedding it into real enterprise stacks — creating repeatable demos that accelerate customer conviction and drive larger, faster deals.",
+    // Hero primary CTA links directly to the public OEM Onboarding form (/oem/onboarding)
     primaryCta: {
-      label: "Partner with iValue CoE",
-      href: "/contact?type=oem"
+      label: "OEM Onboarding",
+      href: "/oem/onboarding"
     },
     secondaryCta: {
       label: "View OEM Benefits",

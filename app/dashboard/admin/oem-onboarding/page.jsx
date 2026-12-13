@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -736,14 +737,17 @@ export default function AdminOemOnboardingPage() {
         )}
       </section>
 
-      {/* Detail Review Modal */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-          onClick={() => {
-            if (!savingReview) setSelectedItem(null);
-          }}
-        >
+      {/* Detail Review Modal (portaled to document.body at z-index 60) */}
+      {selectedItem &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            style={{ zIndex: 60 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+            onClick={() => {
+              if (!savingReview) setSelectedItem(null);
+            }}
+          >
           <div
             role="dialog"
             aria-modal="true"
@@ -1101,68 +1105,73 @@ export default function AdminOemOnboardingPage() {
               </form>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
-          onClick={() => {
-            if (!deleting) setDeleteTarget(null);
-          }}
-        >
+      {/* Delete Confirmation Modal (portaled sibling above the review popup at z-index 100) */}
+      {deleteTarget &&
+        typeof document !== "undefined" &&
+        createPortal(
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-oem-onboarding-title"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0d111a]"
+            style={{ zIndex: 100 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+            onClick={() => {
+              if (!deleting) setDeleteTarget(null);
+            }}
           >
-            <div className="flex items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
-                <Trash2 className="size-5" />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-oem-onboarding-title"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0d111a]"
+            >
+              <div className="flex items-start gap-3">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">
+                  <Trash2 className="size-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    id="delete-oem-onboarding-title"
+                    className="text-base font-bold text-neutral-900 dark:text-white"
+                  >
+                    Delete OEM Onboarding Submission?
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    This permanently removes{" "}
+                    <span className="font-semibold text-neutral-900 dark:text-white">
+                      {deleteTarget.oemName}
+                    </span>{" "}
+                    (#{deleteTarget.id}) from MySQL and deletes all associated uploaded GCP logo
+                    and documentation media files.
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3
-                  id="delete-oem-onboarding-title"
-                  className="text-base font-bold text-neutral-900 dark:text-white"
-                >
-                  Delete OEM Onboarding Submission?
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                  This permanently removes{" "}
-                  <span className="font-semibold text-neutral-900 dark:text-white">
-                    {deleteTarget.oemName}
-                  </span>{" "}
-                  (#{deleteTarget.id}) from MySQL and deletes all associated uploaded GCP logo
-                  and documentation media files.
-                </p>
-              </div>
-            </div>
 
-            <div className="mt-6 flex items-center justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(null)}
-                disabled={deleting}
-                className="cursor-pointer rounded-[12px] border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmDelete}
-                disabled={deleting}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {deleting && <Loader2 className="size-3.5 animate-spin" />}
-                <span>{deleting ? "Deleting..." : "Delete Permanently"}</span>
-              </button>
+              <div className="mt-6 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(null)}
+                  disabled={deleting}
+                  className="cursor-pointer rounded-[12px] border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmDelete}
+                  disabled={deleting}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {deleting && <Loader2 className="size-3.5 animate-spin" />}
+                  <span>{deleting ? "Deleting..." : "Delete Permanently"}</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

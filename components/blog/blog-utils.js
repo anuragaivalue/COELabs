@@ -43,7 +43,8 @@ export const BLOG_STATUS_OPTIONS = [
   { value: "DRAFT", label: "Draft" },
   { value: "PENDING_REVIEW", label: "Pending Review" },
   { value: "PUBLISHED", label: "Published" },
-  { value: "SCHEDULED", label: "Scheduled" },
+  // TODO / FUTURE USE: Blog post scheduling (fixed & commented out for future enablement)
+  // { value: "SCHEDULED", label: "Scheduled" },
   { value: "ARCHIVED", label: "Archived" },
 ];
 

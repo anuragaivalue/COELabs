@@ -10,7 +10,8 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
+  // TODO / FUTURE USE: Blog post scheduling
+  // Clock,
   Database,
   Edit3,
   ExternalLink,
@@ -215,6 +216,14 @@ export default function AdminBlogManagementPage() {
     (async () => {
       try {
         await loadSupportingData(controller.signal);
+        if (!controller.signal.aborted && typeof window !== "undefined") {
+          const urlParams = new URLSearchParams(window.location.search);
+          const createdTitle = urlParams.get("created");
+          if (createdTitle) {
+            showToast("success", `Saved "${createdTitle}".`);
+            window.history.replaceState({}, "", "/dashboard/admin/blog");
+          }
+        }
       } catch (err) {
         if (!controller.signal.aborted && err?.name !== "AbortError") {
           showToast("error", "Could not load blog taxonomy metadata.");
@@ -289,20 +298,22 @@ export default function AdminBlogManagementPage() {
     return Array.from(map.entries()).map(([id, name]) => ({ id, name }));
   }, [allPostsSnapshot]);
 
-  // Summary KPIs across all statuses
+  // Summary KPIs across active workflow states
   const kpis = useMemo(() => {
     const counts = {
       total: allPostsSnapshot.length,
       published: 0,
       draftsAndReview: 0,
-      scheduled: 0,
+      // TODO / FUTURE USE: Blog post scheduling
+      // scheduled: 0,
       archived: 0,
       replies: allReplies.length,
     };
     for (const p of allPostsSnapshot) {
       if (p.status === "PUBLISHED") counts.published += 1;
       else if (p.status === "DRAFT" || p.status === "PENDING_REVIEW") counts.draftsAndReview += 1;
-      else if (p.status === "SCHEDULED") counts.scheduled += 1;
+      // TODO / FUTURE USE: Blog post scheduling
+      // else if (p.status === "SCHEDULED") counts.scheduled += 1;
       else if (p.status === "ARCHIVED") counts.archived += 1;
     }
     return counts;
@@ -563,7 +574,7 @@ export default function AdminBlogManagementPage() {
             </h1>
 
             <p className="max-w-xl font-sans text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Author rich-text engineering articles with SEO metadata, manage publishing workflows and scheduled releases, organize categories &amp; tags, and moderate community replies.
+              Author rich-text engineering articles with SEO metadata, manage publishing workflows, organize categories &amp; tags, and moderate community replies.
             </p>
           </div>
 
@@ -592,29 +603,30 @@ export default function AdminBlogManagementPage() {
               <span>Refresh</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setEditorModalState({ open: true, post: null })}
+            {/* Navigates to dedicated full-page composer (/dashboard/admin/blog/new) instead of popup modal */}
+            <Link
+              href="/dashboard/admin/blog/new"
               className={cn(
                 "inline-flex items-center gap-1.5 px-4 py-1.5 font-sans text-xs font-semibold cursor-pointer",
                 CMS_PRIMARY_BTN_CLASS
               )}
             >
               <Plus className="size-3.5" />
-              <span>New Article</span>
+              <span>New Post</span>
               <ArrowUpRight className="size-3" />
-            </button>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* KPI Strip — OEM Reference hairline cards & medium tabular typography */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: "Total Posts", value: kpis.total, sub: "All workflow states", icon: BookOpen },
           { label: "Published", value: kpis.published, sub: "Live publicly", icon: CheckCircle2 },
           { label: "Draft / Review", value: kpis.draftsAndReview, sub: "In editorial pipeline", icon: Edit3 },
-          { label: "Scheduled", value: kpis.scheduled, sub: "Queued releases", icon: Clock },
+          // TODO / FUTURE USE: Blog post scheduling
+          // { label: "Scheduled", value: kpis.scheduled, sub: "Queued releases", icon: Clock },
           { label: "Replies", value: kpis.replies, sub: "Community comments", icon: MessageSquare },
         ].map((card) => (
           <div
@@ -920,11 +932,13 @@ export default function AdminBlogManagementPage() {
                                 <span className={cn("size-1.5 rounded-full", statusMeta.dot)} />
                                 {statusMeta.label}
                               </span>
+                              {/* TODO / FUTURE USE: Blog post scheduling
                               {post.status === "SCHEDULED" && post.scheduledFor && (
                                 <p className="mt-1 font-mono text-[10px] text-sky-600 dark:text-sky-300">
                                   {formatBlogTimestamp(post.scheduledFor)}
                                 </p>
                               )}
+                              */}
                             </td>
 
                             {/* Category & Tags */}
@@ -1383,7 +1397,7 @@ export default function AdminBlogManagementPage() {
         </div>
       )}
 
-      {/* ======================== CREATE / EDIT POST CMS MODAL ======================== */}
+      {/* ======================== EDIT POST CMS MODAL ======================== */}
       {editorModalState.open && (
         <BlogPostEditorModal
           editingPost={editorModalState.post}
