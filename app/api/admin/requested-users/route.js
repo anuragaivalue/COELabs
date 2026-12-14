@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
 
 /**
  * Verify caller holds live RBAC permission for `admin.requested_users`.
@@ -133,7 +134,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("Admin Requested Users GET Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database query error: " + error.message },
+      { success: false, message: "Failed to fetch access requests." },
       { status: 500 }
     );
   }
@@ -202,13 +203,15 @@ export async function PATCH(request) {
       const startToUse = newStart || current.startDate;
       const endToUse = newEnd || current.endDate;
 
+      const auditActor = resolveAuditActor(authCheck.rbac);
       await prisma.$executeRaw`
         UPDATE requesteduserlist
         SET status = ${newStatus},
             adminComment = ${commentToUse},
             startDate = ${startToUse},
             endDate = ${endToUse},
-            userAccessKeys = ${keysToUse}
+            userAccessKeys = ${keysToUse},
+            updatedBy = ${auditActor}
         WHERE id = ${tid}
       `;
       updatedCount++;
@@ -222,7 +225,7 @@ export async function PATCH(request) {
   } catch (error) {
     console.error("Admin Requested Users PATCH Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to update requested user(s): " + error.message },
+      { success: false, message: "Failed to update access request(s)." },
       { status: 500 }
     );
   }
@@ -329,7 +332,7 @@ export async function DELETE(request) {
   } catch (error) {
     console.error("Admin Requested Users DELETE Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to archive request(s): " + error.message },
+      { success: false, message: "Failed to archive access request(s)." },
       { status: 500 }
     );
   }

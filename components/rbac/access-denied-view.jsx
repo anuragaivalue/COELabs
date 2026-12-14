@@ -13,6 +13,8 @@ export function AccessDeniedView({
   roleName = "User",
   roleSlug = "user",
   landingPath = "/dashboard/user",
+  isAccessExpired = false,
+  accessTillDate = "",
 }) {
   return (
     <div className="min-h-[60vh] flex items-center justify-center py-10 px-4">
@@ -24,15 +26,35 @@ export function AccessDeniedView({
           <div className="min-w-0 flex-1">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/20 bg-rose-500/5 px-2.5 py-0.5 text-[11px] font-mono text-rose-600 dark:text-rose-400 mb-2">
               <Lock className="size-3" />
-              403 ACCESS RESTRICTED
+              {isAccessExpired ? "403 ACCOUNT ACCESS EXPIRED" : "403 ACCESS RESTRICTED"}
             </div>
             <h1 className="text-xl font-medium tracking-tight text-neutral-900 dark:text-white">
-              You do not have permission to open this page
+              {isAccessExpired
+                ? "Your portal access window has expired"
+                : "You do not have permission to open this page"}
             </h1>
             <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Your active role (<span className="font-medium text-neutral-900 dark:text-neutral-200">{roleName}</span>) does not include access to{" "}
-              <span className="font-medium text-neutral-900 dark:text-neutral-200">{requiredPageLabel}</span>. Contact a{" "}
-              <span className="font-mono text-indigo-600 dark:text-sky-300">super-admin</span> if you need this page enabled.
+              {isAccessExpired ? (
+                <>
+                  Your timed access period
+                  {accessTillDate ? (
+                    <>
+                      {" "}
+                      (<span className="font-mono text-neutral-900 dark:text-neutral-200">{accessTillDate}</span>)
+                    </>
+                  ) : null}{" "}
+                  has ended. Please contact an{" "}
+                  <span className="font-mono text-indigo-600 dark:text-sky-300">admin</span> or{" "}
+                  <span className="font-mono text-indigo-600 dark:text-sky-300">super-admin</span>{" "}
+                  to renew your 30-day Timed Access or grant Unlimited access.
+                </>
+              ) : (
+                <>
+                  Your active role (<span className="font-medium text-neutral-900 dark:text-neutral-200">{roleName}</span>) does not include access to{" "}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-200">{requiredPageLabel}</span>. Contact a{" "}
+                  <span className="font-mono text-indigo-600 dark:text-sky-300">super-admin</span> if you need this page enabled.
+                </>
+              )}
             </p>
           </div>
         </div>

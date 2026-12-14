@@ -1,7 +1,19 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { verifyProductMutationAccess } from "@/lib/product-access";
 import { normalizeYoutubeInput, updateResourceSchema } from "@/lib/product-videos";
+
+async function assertScopedResourceAccess(rbac, existing) {
+  const accessCheck = await verifyProductMutationAccess(rbac, Number(existing?.contentID));
+  if (!accessCheck.allowed) {
+    return NextResponse.json(
+      { success: false, message: accessCheck.message },
+      { status: accessCheck.status }
+    );
+  }
+  return null;
+}
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +61,8 @@ export async function PATCH(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
       const ytNorm = normalizeYoutubeInput(input.ytCode, input.ytType);
       if (!ytNorm.valid) {
         return NextResponse.json(
@@ -78,6 +92,8 @@ export async function PATCH(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
 
       const updated = await prisma.cdnvideos.update({
         where: { id: itemId },
@@ -104,6 +120,8 @@ export async function PATCH(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
 
       const updated = await prisma.contentresources.update({
         where: { id: itemId },
@@ -125,6 +143,8 @@ export async function PATCH(request, { params }) {
         { status: 404 }
       );
     }
+    const denied = await assertScopedResourceAccess(guard.rbac, existing);
+    if (denied) return denied;
 
     const updated = await prisma.contentplaybooks.update({
       where: { id: itemId },
@@ -193,6 +213,8 @@ export async function DELETE(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
 
       await prisma.ytvideos.delete({ where: { id: itemId } });
       return NextResponse.json({
@@ -211,6 +233,8 @@ export async function DELETE(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
 
       await prisma.cdnvideos.delete({ where: { id: itemId } });
       return NextResponse.json({
@@ -229,6 +253,8 @@ export async function DELETE(request, { params }) {
           { status: 404 }
         );
       }
+      const denied = await assertScopedResourceAccess(guard.rbac, existing);
+      if (denied) return denied;
 
       await prisma.contentresources.delete({ where: { id: itemId } });
       return NextResponse.json({
@@ -246,6 +272,8 @@ export async function DELETE(request, { params }) {
         { status: 404 }
       );
     }
+    const denied = await assertScopedResourceAccess(guard.rbac, existing);
+    if (denied) return denied;
 
     await prisma.contentplaybooks.delete({ where: { id: itemId } });
     return NextResponse.json({

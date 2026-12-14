@@ -144,7 +144,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("Admin Archived Users GET Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database query error: " + error.message },
+      { success: false, message: "Failed to fetch archived users." },
       { status: 500 }
     );
   }
@@ -229,7 +229,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("Admin Archived Users POST (Restore) Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to restore application(s): " + error.message },
+      { success: false, message: "Failed to restore archived user application(s)." },
       { status: 500 }
     );
   }
@@ -299,7 +299,7 @@ export async function DELETE(request) {
   } catch (error) {
     console.error("Admin Archived Users DELETE (Purge) Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to permanently purge record(s): " + error.message },
+      { success: false, message: "Failed to permanently delete archived record(s)." },
       { status: 500 }
     );
   }

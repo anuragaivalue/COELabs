@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
+import {
+  getActiveAssignedContentIds,
+  isFullProductAdmin,
+  verifyBulkProductMutationAccess,
+  verifyProductMutationAccess,
+} from "@/lib/product-access";
 
 /**
  * Generate a cryptographically robust idKey matching existing format
@@ -46,6 +53,19 @@ export async function GET(request) {
       );
     }
 
+    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
+    // Content Reviewers manage existing assigned products via `user_content_access`.
+    if (!isFullProductAdmin(authCheck.rbac)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
+        },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const idParam = searchParams.get("id");
 
@@ -62,6 +82,15 @@ export async function GET(request) {
 
       if (!item) {
         return NextResponse.json({ success: false, message: "Content not found." }, { status: 404 });
+      }
+
+      // Enforce per-product access for scoped roles (e.g. `content reviewer`)
+      const accessCheck = await verifyProductMutationAccess(authCheck.rbac, targetId);
+      if (!accessCheck.allowed) {
+        return NextResponse.json(
+          { success: false, message: accessCheck.message },
+          { status: accessCheck.status }
+        );
       }
 
       const strId = String(item.id);
@@ -97,10 +126,15 @@ export async function GET(request) {
     const statusFilter = (searchParams.get("status") || "all").trim().toLowerCase();
     const oemFilter = (searchParams.get("oem") || "all").trim().toLowerCase();
 
-    // Fetch all content items
-    const allContents = await prisma.content.findMany({
+    // Fetch all content items (scoped roles see only their actively assigned products)
+    let allContents = await prisma.content.findMany({
       orderBy: { id: "desc" },
     });
+
+    if (!isFullProductAdmin(authCheck.rbac)) {
+      const assignedIds = await getActiveAssignedContentIds(authCheck.rbac.id);
+      allContents = allContents.filter((c) => assignedIds.has(Number(c.id)));
+    }
 
     // Also fetch available OEMs and Categories for the form dropdowns
     const [availableOems, availableCategories] = await Promise.all([
@@ -170,7 +204,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("Admin Content GET API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database query error: " + error.message },
+      { success: false, message: "Failed to fetch content from database." },
       { status: 500 }
     );
   }
@@ -187,6 +221,19 @@ export async function POST(request) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
         { status: authCheck.status }
+      );
+    }
+
+    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
+    // Content Reviewers manage existing assigned products via `user_content_access`.
+    if (!isFullProductAdmin(authCheck.rbac)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
+        },
+        { status: 403 }
       );
     }
 
@@ -256,7 +303,8 @@ export async function POST(request) {
       ? accessCredentials
       : null;
 
-    // Create primary content record
+    // Create primary content record with server-assigned audit actor
+    const auditActor = resolveAuditActor(authCheck.rbac);
     const created = await prisma.content.create({
       data: {
         idKey: newIdKey,
@@ -271,6 +319,8 @@ export async function POST(request) {
         accessCredentials: serializedCredentials,
         comingSoon: validComingSoon,
         contentStatus: validStatus,
+        createdBy: auditActor,
+        updatedBy: auditActor,
       },
     });
 
@@ -394,7 +444,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("Admin Content POST API Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to create content." },
+      { success: false, message: "Failed to create content." },
       { status: 500 }
     );
   }
@@ -411,6 +461,19 @@ export async function PUT(request) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
         { status: authCheck.status }
+      );
+    }
+
+    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
+    // Content Reviewers manage existing assigned products via `user_content_access`.
+    if (!isFullProductAdmin(authCheck.rbac)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
+        },
+        { status: 403 }
       );
     }
 
@@ -448,11 +511,22 @@ export async function PUT(request) {
       return NextResponse.json({ success: false, message: `Content #${targetId} not found.` }, { status: 404 });
     }
 
+    // Server-side `user_content_access` check (blocks unassigned or expired Content Reviewers with 403)
+    const accessCheck = await verifyProductMutationAccess(authCheck.rbac, targetId);
+    if (!accessCheck.allowed) {
+      return NextResponse.json(
+        { success: false, message: accessCheck.message },
+        { status: accessCheck.status }
+      );
+    }
+
     const contentID = String(existing.id);
     const contentIdKey = existing.idKey;
 
-    // Prepare update data
-    const updateData = {};
+    // Prepare update data (server-assigned `updatedBy`; ignores any client-supplied audit fields)
+    const updateData = {
+      updatedBy: resolveAuditActor(authCheck.rbac),
+    };
     if (head !== undefined) updateData.head = head.trim();
     if (headDetails !== undefined) updateData.headDetails = headDetails.trim();
     if (oem !== undefined) updateData.oem = oem.trim();
@@ -585,7 +659,7 @@ export async function PUT(request) {
   } catch (error) {
     console.error("Admin Content PUT API Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to update content." },
+      { success: false, message: "Failed to update content." },
       { status: 500 }
     );
   }
@@ -602,6 +676,19 @@ export async function DELETE(request) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
         { status: authCheck.status }
+      );
+    }
+
+    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
+    // Content Reviewers manage existing assigned products via `user_content_access`.
+    if (!isFullProductAdmin(authCheck.rbac)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
+        },
+        { status: 403 }
       );
     }
 
@@ -640,6 +727,15 @@ export async function DELETE(request) {
       );
     }
 
+    // Server-side `user_content_access` check across all target IDs before deleting
+    const accessCheck = await verifyBulkProductMutationAccess(authCheck.rbac, targetIds);
+    if (!accessCheck.allowed) {
+      return NextResponse.json(
+        { success: false, message: accessCheck.message },
+        { status: accessCheck.status }
+      );
+    }
+
     const strIds = targetIds.map(String);
 
     // Clean up all related sub-tables
@@ -664,7 +760,7 @@ export async function DELETE(request) {
   } catch (error) {
     console.error("Admin Content DELETE API Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to delete content." },
+      { success: false, message: "Failed to delete content." },
       { status: 500 }
     );
   }

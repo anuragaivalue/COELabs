@@ -26,7 +26,9 @@ export default async function UserRouteTemplate({ children }) {
         requiredPageKey={check.requiredPage?.key || ""}
         roleName={check.rbac.roleName}
         roleSlug={check.rbac.roleSlug}
-        landingPath={check.rbac.landingPath}
+        landingPath={check.rbac.isAccessExpired ? "/" : check.rbac.landingPath}
+        isAccessExpired={Boolean(check.rbac.isAccessExpired)}
+        accessTillDate={check.rbac.accessTillDate || ""}
       />
     );
   }

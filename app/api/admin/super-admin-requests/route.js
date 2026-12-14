@@ -12,6 +12,7 @@ import {
   handleSubmitSuperAdminRequest,
   serializeSuperAdminRequest,
 } from "@/lib/super-admin-requests";
+import { resolveAuditActor } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
@@ -202,11 +203,12 @@ export async function PATCH(request) {
         );
       }
 
-      // Atomically promote requester to `super-admin` and mark request Approved
+      // Atomically promote requester to `super-admin` (with Unlimited accessTillDate = '') and mark request Approved
+      const auditActor = resolveAuditActor(guard.rbac);
       await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`
           UPDATE userlist
-          SET userType = 'super-admin', roleId = ${superRoleId}
+          SET userType = 'super-admin', roleId = ${superRoleId}, accessTillDate = '', updatedBy = ${auditActor}
           WHERE id = ${target.requesterUserId}
         `;
         await tx.$executeRaw`
@@ -216,7 +218,8 @@ export async function PATCH(request) {
               reviewedByName = ${reviewerName},
               reviewedByEmail = ${reviewerEmail},
               reviewNote = ${reviewNote || null},
-              reviewedAt = NOW(3)
+              reviewedAt = NOW(3),
+              updatedBy = ${auditActor}
           WHERE id = ${requestId}
         `;
       });
@@ -233,6 +236,7 @@ export async function PATCH(request) {
     }
 
     // Reject flow: marks request `Rejected` without changing requester's role in `userlist`
+    const auditActor = resolveAuditActor(guard.rbac);
     await prisma.$executeRaw`
       UPDATE super_admin_access_requests
       SET status = 'Rejected',
@@ -240,7 +244,8 @@ export async function PATCH(request) {
           reviewedByName = ${reviewerName},
           reviewedByEmail = ${reviewerEmail},
           reviewNote = ${reviewNote || null},
-          reviewedAt = NOW(3)
+          reviewedAt = NOW(3),
+          updatedBy = ${auditActor}
       WHERE id = ${requestId}
     `;
 

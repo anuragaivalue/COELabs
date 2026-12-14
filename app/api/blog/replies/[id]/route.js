@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   BLOG_AUTHOR_SELECT,
   getCurrentBlogUser,
@@ -62,7 +63,7 @@ export async function PATCH(request, { params }) {
 
     const reply = await prisma.blogReply.update({
       where: { id: replyId },
-      data: { body },
+      data: { body, updatedBy: resolveAuditActor(currentUser) },
       include: {
         author: { select: BLOG_AUTHOR_SELECT },
       },

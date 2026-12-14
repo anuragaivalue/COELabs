@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { uploadOemLogoToGCS, resolveOemLogoUrl, validateOemLogoUpload } from "@/lib/gcs";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
 
 /**
  * Verify caller holds live RBAC permission for `admin.oems`.
@@ -165,11 +166,14 @@ export async function POST(request) {
       logoFilename = `${oemName.toLowerCase().replace(/[^a-z0-9]/g, "_")}.png`;
     }
 
-    // Insert into MySQL oem table
+    // Insert into MySQL oem table with server-assigned audit actor
+    const auditActor = resolveAuditActor(authCheck.rbac);
     const createdOem = await prisma.oem.create({
       data: {
         oemName,
         logo: logoFilename,
+        createdBy: auditActor,
+        updatedBy: auditActor,
       },
     });
 
@@ -274,8 +278,10 @@ export async function PUT(request) {
       );
     }
 
+    const auditActor = resolveAuditActor(authCheck.rbac);
     const updateData = {
       oemName: oemName || existing.oemName,
+      updatedBy: auditActor,
     };
 
     if (hasNewFile || logoFilename) {

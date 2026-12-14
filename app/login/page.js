@@ -42,15 +42,38 @@ function LoginForm() {
       ? `Signed in as ${session.user.name || session.user.email}. Redirecting...`
       : "");
 
-  // Helper to determine destination based on userType/role
-  const getDestinationByRole = (roleOrType, targetReturnUrl) => {
-    const isAdmin = roleOrType === "admin";
+  // Helper to determine role-aware landing destination (honors RBAC `landingPath`,
+  // routing `content reviewer` -> `/dashboard/admin/product-access`, `admin`/`super-admin` -> `/dashboard/admin`).
+  const getDestinationByRole = (sessionUser, targetReturnUrl) => {
+    const roleSlug = String(
+      sessionUser?.roleSlug || sessionUser?.role || sessionUser?.userType || "user"
+    )
+      .trim()
+      .toLowerCase();
+    const isSuperAdmin = Boolean(sessionUser?.isSuperAdmin || roleSlug === "super-admin");
+    const allowedPageKeys = Array.isArray(sessionUser?.allowedPageKeys)
+      ? sessionUser.allowedPageKeys
+      : [];
+    const hasAdminAccess =
+      isSuperAdmin ||
+      roleSlug === "admin" ||
+      roleSlug === "content reviewer" ||
+      allowedPageKeys.some((k) => String(k).startsWith("admin."));
+
+    const defaultLanding =
+      sessionUser?.landingPath ||
+      (roleSlug === "content reviewer"
+        ? "/dashboard/admin/product-access"
+        : isSuperAdmin || roleSlug === "admin"
+          ? "/dashboard/admin"
+          : "/dashboard/user");
+
     if (!targetReturnUrl || targetReturnUrl === "/" || targetReturnUrl === "/login") {
-      return isAdmin ? "/dashboard/admin" : "/dashboard/user";
+      return defaultLanding;
     }
-    // Security check: non-admin attempting to access admin route is diverted to user dashboard
-    if (targetReturnUrl.startsWith("/dashboard/admin") && !isAdmin) {
-      return "/dashboard/user";
+    // Security check: non-admin attempting to access admin route is diverted to their landing path
+    if (targetReturnUrl.startsWith("/dashboard/admin") && !hasAdminAccess) {
+      return defaultLanding;
     }
     return targetReturnUrl;
   };
@@ -67,8 +90,7 @@ function LoginForm() {
         // Ignore localStorage restrictions
       }
 
-      const userType = session.user.userType || session.user.role || "user";
-      const targetDestination = getDestinationByRole(userType, returnUrl);
+      const targetDestination = getDestinationByRole(session.user, returnUrl);
 
       const timer = setTimeout(() => {
         router.push(targetDestination);

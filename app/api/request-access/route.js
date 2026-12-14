@@ -39,8 +39,16 @@ export async function POST(request) {
           ? String(body.contentKey)
           : "";
 
+    // Strip legacy URL alias keys (`c`, `contentKey`) before `.strict()` Zod validation
+    // so legitimate alias callers keep working while spoofed/unexpected fields return 400.
+    const {
+      c: _legacyContentId,
+      contentKey: _legacyContentKey,
+      ...restBody
+    } = body && typeof body === "object" && !Array.isArray(body) ? body : {};
+
     const parsed = requestAccessSchema.safeParse({
-      ...body,
+      ...restBody,
       contentID: rawContentID,
       contentIdKey: rawContentIdKey
     });
@@ -95,7 +103,10 @@ export async function POST(request) {
           startDate,
           endDate,
           privacyPolicyAcceptedAt,
-          privacyPolicyVersion
+          privacyPolicyVersion,
+          // Server-assigned audit actor (public submission; never trust client-supplied audit fields)
+          createdBy: userEmail.toLowerCase() || "public",
+          updatedBy: null
         },
         select: {
           id: true

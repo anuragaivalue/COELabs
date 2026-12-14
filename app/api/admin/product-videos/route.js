@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import {
+  getActiveAssignedContentIds,
+  isFullProductAdmin,
+  verifyProductMutationAccess,
+} from "@/lib/product-access";
 import { resolveOemLogoUrl } from "@/lib/gcs";
 import {
   addProductVideoSchema,
@@ -118,7 +123,7 @@ export async function GET(request) {
     const tagFilter = (searchParams.get("tag") || "").trim().toLowerCase();
     const oemFilter = (searchParams.get("oem") || "").trim().toLowerCase();
 
-    const [contentRows, oemRows, ytRows, cdnRows, docRows, playbookRows, catRows] = await Promise.all([
+    const [rawContentRows, oemRows, ytRows, cdnRows, docRows, playbookRows, catRows] = await Promise.all([
       prisma.content.findMany({
         select: {
           id: true,
@@ -139,6 +144,13 @@ export async function GET(request) {
       prisma.contentplaybooks.findMany({ orderBy: { id: "asc" } }),
       prisma.contentcategory.findMany({ orderBy: { id: "asc" } }),
     ]);
+
+    // Scoped roles (`content reviewer`, etc.) only see actively assigned products
+    let contentRows = rawContentRows;
+    if (!isFullProductAdmin(guard.rbac)) {
+      const assignedIds = await getActiveAssignedContentIds(guard.rbac.id);
+      contentRows = rawContentRows.filter((c) => assignedIds.has(Number(c.id)));
+    }
 
     const oemLogoMap = new Map();
     for (const o of oemRows) {
@@ -399,6 +411,15 @@ export async function POST(request) {
       return NextResponse.json(
         { success: false, message: "Selected product was not found in content table." },
         { status: 404 }
+      );
+    }
+
+    // Server-side `user_content_access` check for scoped roles before attaching a resource
+    const accessCheck = await verifyProductMutationAccess(guard.rbac, product.id);
+    if (!accessCheck.allowed) {
+      return NextResponse.json(
+        { success: false, message: accessCheck.message },
+        { status: accessCheck.status }
       );
     }
 

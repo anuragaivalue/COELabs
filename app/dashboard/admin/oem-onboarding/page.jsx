@@ -302,23 +302,27 @@ export default function AdminOemOnboardingPage() {
 
   return (
     <div className="w-full min-w-0 space-y-6 font-sans">
-      {/* Page Header Card */}
-      <section className="w-full min-w-0 rounded-[16px] border border-neutral-200/90 bg-white/90 p-5 shadow-2xs backdrop-blur-sm dark:border-white/10 dark:bg-[#0f131c]/90 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="min-w-0 space-y-2">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              <span>Partner Intake & Review</span>
-              <span className="text-neutral-300 dark:text-neutral-600">•</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-[10px] font-medium lowercase text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300">
-                <Database className="size-3 text-[#0b63d6] dark:text-sky-400" />
+      {/* Page Header Card (Aligned with Users Reference Template) */}
+      <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[10px] font-mono tracking-wider uppercase text-neutral-500">
+                Partner Intake &amp; Review
+              </span>
+              <span className="text-neutral-300 dark:text-neutral-700">•</span>
+              <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono border border-neutral-200 dark:border-white/10 text-neutral-500">
+                <Database className="size-2.5" />
                 ivaluecoe.oem_onboardings
               </span>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white sm:text-3xl">
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-white font-sans">
               OEM{" "}
-              <span className="text-[#0b63d6] dark:text-sky-400">Onboarding</span>
+              <span className="font-montserrat font-medium tracking-tight capitalize text-indigo-600 dark:text-sky-100">
+                onboarding
+              </span>
             </h1>
-            <p className="max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+            <p className="max-w-xl text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
               Review incoming OEM partner onboarding packages, inspect GCP-hosted logos and
               PDF/video collateral, verify demo links, and manage onboarding approval status.
             </p>
@@ -329,9 +333,9 @@ export default function AdminOemOnboardingPage() {
               href="/oem/onboarding"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-[12px] border border-neutral-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-neutral-800 transition-colors hover:border-[#0b63d6]/40 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-[12px] border border-neutral-300 dark:border-white/15 bg-transparent px-3.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 transition-colors hover:bg-neutral-100 dark:hover:bg-white/5"
             >
-              <Rocket className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
+              <Rocket className="size-3.5 text-indigo-600 dark:text-sky-300" />
               <span>Public Intake Form</span>
               <ArrowUpRight className="size-3.5 text-neutral-400" />
             </Link>
@@ -340,7 +344,7 @@ export default function AdminOemOnboardingPage() {
               type="button"
               onClick={() => fetchSubmissions({ silent: true })}
               disabled={refreshing || loading}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-[#0b63d6] px-4 py-2.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-[#0953b8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-500 dark:text-neutral-950 dark:hover:bg-sky-400"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-neutral-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
             >
               <RefreshCw className={cn("size-3.5", refreshing && "animate-spin")} />
               <span>Refresh</span>
@@ -447,13 +451,13 @@ export default function AdminOemOnboardingPage() {
         {/* Search & Status Filters */}
         <div className="flex flex-col gap-3 border-b border-neutral-200/80 p-4 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative w-full lg:max-w-sm">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-neutral-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search OEM name, email, details, or #ID..."
-              className="w-full rounded-[12px] border border-neutral-200 bg-white py-2.5 pl-10 pr-9 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-[#0b63d6] focus:outline-none focus:ring-2 focus:ring-[#0b63d6]/15 dark:border-white/15 dark:bg-black/40 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-sky-400"
+              className="w-full rounded-[12px] border border-neutral-200 bg-white py-2 pl-11 pr-9 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-white/10 dark:bg-black/40 dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-white/25"
             />
             {searchQuery && (
               <button

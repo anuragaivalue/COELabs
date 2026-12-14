@@ -20,16 +20,21 @@ export async function POST(request) {
 
     const { fullName, workEmail, company, title, interestArea, message } = result.data;
 
+    const normalizedEmail = workEmail.trim().toLowerCase();
+
     // Sanitize and normalize inputs for MySQL contact_inquiries table
+    // Server-assigned audit fields (`createdBy` derived from submitted email / "public"; client audit fields ignored)
     const inquiry = await prisma.contactInquiry.create({
       data: {
         fullName: fullName.trim(),
-        workEmail: workEmail.trim().toLowerCase(),
+        workEmail: normalizedEmail,
         company: company && company.trim() ? company.trim() : null,
         title: title && title.trim() ? title.trim() : null,
         interestArea: interestArea && interestArea.trim() ? interestArea.trim() : "General",
         message: message.trim(),
-        status: "new" // Matches MySQL enum('new','in_progress','resolved','closed')
+        status: "new", // Matches MySQL enum('new','in_progress','resolved','closed')
+        createdBy: normalizedEmail || "public",
+        updatedBy: null
       }
     });
 

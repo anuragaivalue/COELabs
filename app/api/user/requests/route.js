@@ -56,7 +56,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("User Requests GET API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database query error: " + error.message },
+      { success: false, message: "Failed to fetch your requests." },
       { status: 500 }
     );
   }
@@ -203,7 +203,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("User Requests POST API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Submission failed: " + error.message },
+      { success: false, message: "Failed to submit access request." },
       { status: 500 }
     );
   }

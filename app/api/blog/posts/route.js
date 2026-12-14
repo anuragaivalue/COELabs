@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { resolveAuditActor } from "@/lib/audit";
 import { getCurrentBlogUser, parsePositiveInt } from "@/lib/blog-auth";
 import {
   BLOG_POST_INCLUDE,
@@ -325,6 +326,9 @@ export async function POST(request) {
         featuredImageAlt: featuredImageAlt.provided ? featuredImageAlt.value : null,
         authorId: currentUser.id,
         categoryId,
+        // Server-assigned audit actor (never trust client-supplied audit fields)
+        createdBy: resolveAuditActor(currentUser),
+        updatedBy: resolveAuditActor(currentUser),
         tagMappings:
           validTagIds.length > 0
             ? {

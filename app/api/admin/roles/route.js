@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   PAGE_BY_KEY,
   PAGE_REGISTRY,
@@ -65,7 +66,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("[GET /api/admin/roles] Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to load roles: " + error.message },
+      { success: false, message: "Failed to fetch roles." },
       { status: 500 }
     );
   }
@@ -129,9 +130,10 @@ export async function POST(request) {
 
     const safeLandingPath = resolveLandingPath(validPageKeys, requestedLanding, false);
 
+    const auditActor = resolveAuditActor(guard.rbac);
     const createdRole = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`
-        INSERT INTO roles (slug, name, description, isSystem, isSuperAdmin, isActive, defaultLandingPath, createdById)
+        INSERT INTO roles (slug, name, description, isSystem, isSuperAdmin, isActive, defaultLandingPath, createdById, updatedBy)
         VALUES (
           ${slug},
           ${rawName.slice(0, 120)},
@@ -140,7 +142,8 @@ export async function POST(request) {
           0,
           1,
           ${safeLandingPath},
-          ${guard.rbac.id || null}
+          ${guard.rbac.id || null},
+          ${auditActor}
         )
       `;
 
@@ -183,7 +186,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("[POST /api/admin/roles] Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to create role: " + error.message },
+      { success: false, message: "Failed to create role." },
       { status: 500 }
     );
   }

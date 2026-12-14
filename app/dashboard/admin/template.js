@@ -21,6 +21,17 @@ export default async function AdminRouteTemplate({ children }) {
   }
 
   if (!check.authorized) {
+    // Redirect scoped roles (e.g. `content reviewer`) seamlessly to their RBAC landing page
+    // when navigating directly to `/dashboard/admin` (only when account access is not expired).
+    if (
+      !check.rbac.isAccessExpired &&
+      pathname === "/dashboard/admin" &&
+      check.rbac.landingPath &&
+      check.rbac.landingPath !== "/dashboard/admin"
+    ) {
+      redirect(check.rbac.landingPath);
+    }
+
     return (
       <AccessDeniedView
         attemptedPath={pathname}
@@ -28,7 +39,9 @@ export default async function AdminRouteTemplate({ children }) {
         requiredPageKey={check.requiredPage?.key || ""}
         roleName={check.rbac.roleName}
         roleSlug={check.rbac.roleSlug}
-        landingPath={check.rbac.landingPath}
+        landingPath={check.rbac.isAccessExpired ? "/" : check.rbac.landingPath}
+        isAccessExpired={Boolean(check.rbac.isAccessExpired)}
+        accessTillDate={check.rbac.accessTillDate || ""}
       />
     );
   }

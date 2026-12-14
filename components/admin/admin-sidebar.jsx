@@ -24,6 +24,7 @@ import {
   KeyRound,
   Rocket,
   FolderOpen,
+  ShieldCheck,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
@@ -179,6 +180,14 @@ export function AdminSidebar({
         pathname.startsWith("/dashboard/admin/users") ||
         pathname.startsWith("/dashboard/admin/userlist"),
       badge: "Manage",
+    },
+    {
+      pageKey: "admin.product_access",
+      label: "Product Access",
+      href: "/dashboard/admin/product-access",
+      icon: ShieldCheck,
+      active: pathname.startsWith("/dashboard/admin/product-access"),
+      badge: "Access",
     },
     {
       pageKey: "admin.requested_users",

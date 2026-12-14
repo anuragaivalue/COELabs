@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   deleteOemOnboardingMediaFromGcp,
   extractOemOnboardingGcsPathsFromRecord,
@@ -124,6 +125,7 @@ export async function PATCH(request, { params }) {
     const nextAdminNote = adminNote !== undefined ? adminNote || null : existing.adminNote || null;
     const reviewerId = Number(guard.rbac.id);
     const reviewerName = (guard.rbac.name || guard.rbac.email || "Admin").slice(0, 191);
+    const auditActor = resolveAuditActor(guard.rbac);
 
     await prisma.$executeRaw`
       UPDATE oem_onboardings
@@ -131,7 +133,8 @@ export async function PATCH(request, { params }) {
           adminNote = ${nextAdminNote},
           reviewedById = ${reviewerId},
           reviewedByName = ${reviewerName},
-          reviewedAt = NOW(3)
+          reviewedAt = NOW(3),
+          updatedBy = ${auditActor}
       WHERE id = ${id}
     `;
 

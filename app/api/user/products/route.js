@@ -128,7 +128,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("User Products API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database error: " + error.message },
+      { success: false, message: "Failed to fetch accessible products." },
       { status: 500 }
     );
   }

@@ -2,7 +2,17 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import { getAuthenticatedRbac, requirePagePermission } from "@/lib/rbac-server";
+import {
+  getAuthenticatedRbac,
+  getSuperAdminCount,
+  requirePagePermission,
+} from "@/lib/rbac-server";
+import {
+  computeTimedAccessDateString,
+  isUnlimitedRoleSlug,
+  normalizeRoleSlug,
+} from "@/lib/rbac-registry";
+import { resolveAuditActor } from "@/lib/audit";
 
 /**
  * GET /api/user/profile
@@ -114,7 +124,7 @@ export async function GET() {
   } catch (error) {
     console.error("[Profile GET API] Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database error fetching profile: " + error.message },
+      { success: false, message: "Failed to fetch user profile." },
       { status: 500 }
     );
   }
@@ -147,6 +157,7 @@ export async function PUT(request) {
     const {
       name,
       userType,
+      accessType,
       accessTillDate,
       targetEmail,
     } = body;
@@ -169,21 +180,90 @@ export async function PUT(request) {
       );
     }
 
-    const nextUserType = canManageOthers && userType ? userType.trim() : guard.rbac.userType;
-    if (nextUserType === "super-admin" && !guard.rbac.isSuperAdmin) {
+    // Fetch existing target user + linked role to enforce strict `super-admin` isolation
+    const targetRows = await prisma.$queryRaw`
+      SELECT u.id, u.email, u.userType, u.roleId, u.accessTillDate,
+             r.isSuperAdmin AS roleIsSuperAdmin
+      FROM userlist u
+      LEFT JOIN roles r ON r.id = u.roleId
+      WHERE LOWER(u.email) = LOWER(${emailToUpdate})
+      LIMIT 1
+    `;
+    const targetRow = targetRows?.[0] || null;
+    if (!targetRow) {
+      return NextResponse.json(
+        { success: false, message: "Target user profile not found." },
+        { status: 404 }
+      );
+    }
+
+    const targetIsSuperAdmin =
+      normalizeRoleSlug(targetRow.userType || "user") === "super-admin" ||
+      Boolean(targetRow.roleIsSuperAdmin);
+    if (targetIsSuperAdmin && !guard.rbac.isSuperAdmin) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only a Super-Admin can modify a Super-Admin account." },
+        { status: 403 }
+      );
+    }
+
+    const prevRoleSlug = targetIsSuperAdmin
+      ? "super-admin"
+      : normalizeRoleSlug(targetRow.userType || "user");
+    const nextRoleSlug = normalizeRoleSlug(
+      canManageOthers && userType ? userType.trim() : prevRoleSlug
+    );
+    if (nextRoleSlug === "super-admin" && !guard.rbac.isSuperAdmin) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Only a Super-Admin can assign the super-admin role." },
         { status: 403 }
       );
     }
 
-    // Update in userlist table
+    // Prevent demoting the last remaining `super-admin` account
+    if (targetIsSuperAdmin && nextRoleSlug !== "super-admin") {
+      const saCount = await getSuperAdminCount();
+      if (saCount <= 1) {
+        return NextResponse.json(
+          { success: false, message: "Forbidden: Cannot demote the last remaining Super-Admin account." },
+          { status: 403 }
+        );
+      }
+    }
+
+    const roleRows = await prisma.$queryRaw`
+      SELECT id FROM roles WHERE slug = ${nextRoleSlug} AND isActive = 1 LIMIT 1
+    `;
+    const nextRoleId = roleRows?.[0]?.id ? Number(roleRows[0].id) : targetRow.roleId;
+
+    // Enforce Unlimited ("") for admin/super-admin and 30-day Timed Access reset on demotion
+    const mode = typeof accessType === "string" ? accessType.trim().toLowerCase() : "";
+    let resolvedAccessTill = "";
+    if (!isUnlimitedRoleSlug(nextRoleSlug)) {
+      if (isUnlimitedRoleSlug(prevRoleSlug)) {
+        resolvedAccessTill = mode === "unlimited" ? "" : computeTimedAccessDateString();
+      } else if (mode === "unlimited") {
+        resolvedAccessTill = "";
+      } else if (mode === "timed") {
+        resolvedAccessTill = computeTimedAccessDateString();
+      } else {
+        resolvedAccessTill =
+          accessTillDate !== undefined
+            ? String(accessTillDate).trim()
+            : String(targetRow.accessTillDate || "").trim();
+      }
+    }
+
+    // Update in userlist table with server-assigned `updatedBy`
+    const auditActor = resolveAuditActor(guard.rbac);
     await prisma.$executeRaw`
       UPDATE userlist
       SET name = ${name.trim()},
-          userType = ${nextUserType || "user"},
-          accessTillDate = ${accessTillDate ? accessTillDate.trim() : "2026-12-31"}
-      WHERE LOWER(email) = LOWER(${emailToUpdate})
+          userType = ${nextRoleSlug},
+          roleId = ${nextRoleId},
+          accessTillDate = ${resolvedAccessTill},
+          updatedBy = ${auditActor}
+      WHERE id = ${Number(targetRow.id)}
     `;
 
     // Also update name in NextAuth user table if row exists
@@ -192,8 +272,9 @@ export async function PUT(request) {
         where: { email: emailToUpdate },
         data: {
           name: name.trim(),
-          role: nextUserType || undefined,
+          role: nextRoleSlug || undefined,
           updatedAt: new Date(),
+          updatedBy: auditActor,
         },
       });
     } catch {}
@@ -214,7 +295,7 @@ export async function PUT(request) {
   } catch (error) {
     console.error("[Profile PUT API] Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database error updating profile: " + error.message },
+      { success: false, message: "Failed to update user profile." },
       { status: 500 }
     );
   }

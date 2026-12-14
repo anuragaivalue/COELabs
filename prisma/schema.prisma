@@ -29,6 +29,9 @@ model ContactInquiry {
   status       inquiry_status @default(new) @map("inquiry_status")
   createdAt    DateTime?      @default(now()) @map("created_at")
   updatedAt    DateTime?      @default(now()) @updatedAt @map("updated_at")
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy    String?        @map("created_by") @db.VarChar(191)
+  updatedBy    String?        @map("updated_by") @db.VarChar(191)
 
   @@index([workEmail], map: "idx_work_email")
   @@index([interestArea], map: "idx_area_of_interest")
@@ -50,6 +53,9 @@ model Partner {
   status         String    @default("pending") @db.VarChar(191)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy      String?   @map("created_by") @db.VarChar(191)
+  updatedBy      String?   @map("updated_by") @db.VarChar(191)
 
   @@map("partners")
 }
@@ -71,6 +77,11 @@ model userlist {
   // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
   privacyPolicyAcceptedAt DateTime?
   privacyPolicyVersion    String?   @db.VarChar(32)
+  // Additive server-assigned audit tracking (createdBy/updatedBy nullable for pre-existing rows)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @default(now()) @updatedAt
+  createdBy               String?   @db.VarChar(191)
+  updatedBy               String?   @db.VarChar(191)
 
   // Normalized RBAC relation (non-destructive optional FK to `roles.id`)
   assignedRole Role?  @relation("UserAssignedRole", fields: [roleId], references: [id], onDelete: SetNull)
@@ -142,8 +153,13 @@ model content {
   supportContent    String
   accessSteps       String?
   accessCredentials String?
-  comingSoon        String  @default("No")
-  contentStatus     String  @default("draft")
+  comingSoon        String   @default("No")
+  contentStatus     String   @default("draft")
+  // Additive server-assigned audit tracking (createdBy/updatedBy nullable for pre-existing rows)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+  createdBy         String?  @db.VarChar(191)
+  updatedBy         String?  @db.VarChar(191)
 }
 
 model contentcategory {
@@ -204,9 +220,14 @@ model knowledge_documents {
 }
 
 model oem {
-  id      Int    @id @default(autoincrement())
-  oemName String
-  logo    String
+  id        Int      @id @default(autoincrement())
+  oemName   String
+  logo      String
+  // Additive server-assigned audit tracking (createdBy/updatedBy nullable for pre-existing rows)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  createdBy String?  @db.VarChar(191)
+  updatedBy String?  @db.VarChar(191)
 }
 
 model orchestration {
@@ -271,6 +292,11 @@ model requesteduserlist {
   // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
   privacyPolicyAcceptedAt DateTime?
   privacyPolicyVersion    String?   @db.VarChar(32)
+  // Additive server-assigned audit tracking (createdBy/updatedBy nullable for pre-existing rows)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @default(now()) @updatedAt
+  createdBy               String?   @db.VarChar(191)
+  updatedBy               String?   @db.VarChar(191)
 }
 
 model rssfeeds {
@@ -282,14 +308,16 @@ model rssfeeds {
 }
 
 model user_content_access {
-  id          Int      @id @default(autoincrement())
+  id          Int       @id @default(autoincrement())
   userId      Int
   contentId   Int
   idKey       String
-  status      String   @default("active")
+  status      String    @default("active")
   grantedBy   Int
-  grantedDate DateTime @default(now())
-  updatedDate DateTime @default(now())
+  grantedDate DateTime  @default(now())
+  updatedDate DateTime  @default(now()) @updatedAt
+  // Additive nullable Access Till expiration date (null = Unlimited access)
+  expiryDate  DateTime?
 
   @@unique([userId, contentId], map: "user_content_access_unique_user_content")
   @@index([contentId], map: "user_content_access_idx_contentId")
@@ -336,7 +364,10 @@ model User {
   privacyPolicyAcceptedAt DateTime?
   privacyPolicyVersion    String?   @db.VarChar(32)
   createdAt               DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy               String?   @map("created_by") @db.VarChar(191)
+  updatedBy               String?   @map("updated_by") @db.VarChar(191)
 
   accounts      Account[]
   sessions      Session[]
@@ -409,6 +440,9 @@ model BlogCategory {
   description String?    @db.VarChar(500)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy   String?    @db.VarChar(191)
+  updatedBy   String?    @db.VarChar(191)
 
   posts       BlogPost[]
 
@@ -422,6 +456,9 @@ model BlogTag {
   slug         String           @unique(map: "uq_blog_tags_slug") @db.VarChar(100)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy    String?          @db.VarChar(191)
+  updatedBy    String?          @db.VarChar(191)
 
   postMappings BlogTagMapping[]
 
@@ -458,6 +495,9 @@ model BlogPost {
   categoryId       Int?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy        String?          @db.VarChar(191)
+  updatedBy        String?          @db.VarChar(191)
 
   author           userlist         @relation(fields: [authorId], references: [id], onDelete: Cascade)
   category         BlogCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
@@ -539,6 +579,9 @@ model BlogReply {
   videoUrl  String?  @db.VarChar(1000)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy String?  @db.VarChar(191)
+  updatedBy String?  @db.VarChar(191)
 
   post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
   author    userlist @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -566,6 +609,8 @@ model Role {
   createdById        Int?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
+  // Additive server-assigned last modifier (`createdBy` relation already links `createdById`)
+  updatedBy          String?          @db.VarChar(191)
 
   createdBy          userlist?        @relation("RoleCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   assignedUsers      userlist[]       @relation("UserAssignedRole")
@@ -612,7 +657,11 @@ model SuperAdminAccessRequest {
   reviewNote       String?   @db.VarChar(500)
   requestedAt      DateTime  @default(now())
   reviewedAt       DateTime?
+  // Additive server-assigned audit tracking (createdBy/updatedBy nullable for pre-existing rows)
+  createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
+  createdBy        String?   @db.VarChar(191)
+  updatedBy        String?   @db.VarChar(191)
 
   @@index([requesterUserId], map: "idx_sa_req_requesterUserId")
   @@index([status], map: "idx_sa_req_status")
@@ -655,7 +704,10 @@ model OemOnboarding {
   privacyPolicyAcceptedAt DateTime?
   privacyPolicyVersion    String?             @db.VarChar(32)
   createdAt               DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
+  updatedAt               DateTime            @updatedAt
+  // Additive server-assigned audit actor fields (nullable for pre-existing rows)
+  createdBy               String?             @db.VarChar(191)
+  updatedBy               String?             @db.VarChar(191)
 
   @@index([status], map: "idx_oem_onboarding_status")
   @@index([createdAt], map: "idx_oem_onboarding_createdAt")

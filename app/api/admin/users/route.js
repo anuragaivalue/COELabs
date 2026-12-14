@@ -1,7 +1,143 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import prisma from "@/lib/prisma";
-import { normalizeRoleSlug } from "@/lib/rbac-registry";
-import { ensureDefaultRolesSeeded, requirePagePermission } from "@/lib/rbac-server";
+import {
+  computeTimedAccessDateString,
+  isUnlimitedRoleSlug,
+  normalizeRoleSlug,
+  parseStrictAccessDateInput,
+} from "@/lib/rbac-registry";
+import {
+  ensureDefaultRolesSeeded,
+  getSuperAdminCount,
+  requirePagePermission,
+} from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
+
+/**
+ * Admin and Super-Admin accounts always have Unlimited access (`accessTillDate = ""`).
+ */
+function isUnlimitedAdminRole(roleSlug) {
+  return isUnlimitedRoleSlug(roleSlug);
+}
+
+/**
+ * Checks whether a target `userlist` row currently holds `super-admin` privileges
+ * via either `userType` slug or linked `roles.isSuperAdmin`.
+ */
+function isTargetRowSuperAdmin(row) {
+  if (!row) return false;
+  if (normalizeRoleSlug(row.userType || "user") === "super-admin") return true;
+  if (Boolean(row.roleIsSuperAdmin)) return true;
+  if (row.assignedRole?.isSuperAdmin && row.assignedRole?.isActive !== false) return true;
+  return false;
+}
+
+/**
+ * Zod schema validating custom future `Access Till` dates when `accessType === "timed"`.
+ * Rejects malformed calendar dates and past timestamps (`expiresAt <= now`) with 400.
+ */
+const futureTimedAccessDateSchema = z
+  .string()
+  .trim()
+  .refine(
+    (val) => {
+      if (!val) return true;
+      const parsed = parseStrictAccessDateInput(val);
+      return parsed !== null && parsed.expiresAt.getTime() > Date.now();
+    },
+    {
+      message: "Access Till must be a valid future date (YYYY-MM-DD).",
+    }
+  );
+
+const accessValidityPayloadSchema = z.object({
+  accessType: z.enum(["unlimited", "timed"]).optional(),
+  customDate: z.union([futureTimedAccessDateSchema, z.null()]).optional(),
+});
+
+/**
+ * Server-enforced Access Validity & Zod custom date resolver:
+ *   - `admin` and `super-admin` ALWAYS force `""` (`Unlimited` / `null`), ignoring any
+ *     `timed` flag or custom date.
+ *   - `accessType === "unlimited"` forces `""` (`Unlimited`).
+ *   - `accessType === "timed"` validates an optional custom future `Access Till` date via Zod
+ *     (`400` if invalid or in the past), falling back to `now + 30 days` if omitted.
+ *   - Demotion fix: demoting from `admin` / `super-admin` to a lower role defaults to
+ *     `timed` (`custom future date` if provided, else `now + 30 days`) unless `"unlimited"`
+ *     is explicitly passed.
+ */
+function resolveValidatedAccessValidity({
+  prevRoleSlug = null,
+  nextRoleSlug,
+  rawAccessType,
+  rawCustomDate,
+  existingAccessTillDate = "",
+  isCreate = false,
+}) {
+  // Keep `super-admin` / `admin` override: always force Unlimited ("") on the server
+  if (isUnlimitedRoleSlug(nextRoleSlug)) {
+    return { ok: true, accessTillDate: "" };
+  }
+
+  const normalizedType =
+    rawAccessType !== undefined && rawAccessType !== null && String(rawAccessType).trim() !== ""
+      ? String(rawAccessType).trim().toLowerCase()
+      : undefined;
+  const normalizedCustom =
+    rawCustomDate === undefined
+      ? undefined
+      : rawCustomDate === null
+        ? null
+        : String(rawCustomDate).trim();
+
+  // If caller explicitly chose `unlimited`, ignore any date input and clear expiry
+  if (normalizedType === "unlimited") {
+    return { ok: true, accessTillDate: "" };
+  }
+
+  const parsedPayload = accessValidityPayloadSchema.safeParse({
+    accessType: normalizedType,
+    customDate: normalizedCustom,
+  });
+  if (!parsedPayload.success) {
+    const firstIssue =
+      parsedPayload.error.issues?.[0]?.message ||
+      "Invalid access validity parameters.";
+    return { ok: false, status: 400, message: firstIssue };
+  }
+
+  const wasUnlimitedAdmin = prevRoleSlug ? isUnlimitedRoleSlug(prevRoleSlug) : false;
+
+  // Resolve custom future date if one was provided
+  const customParsed =
+    normalizedCustom && normalizedCustom.length > 0
+      ? parseStrictAccessDateInput(normalizedCustom)
+      : null;
+
+  if (normalizedType === "timed" || wasUnlimitedAdmin) {
+    return {
+      ok: true,
+      accessTillDate: customParsed
+        ? customParsed.dateString
+        : computeTimedAccessDateString(),
+    };
+  }
+
+  // Legacy / direct date update when `accessType` was omitted
+  if (normalizedCustom !== undefined) {
+    return {
+      ok: true,
+      accessTillDate: customParsed ? customParsed.dateString : "",
+    };
+  }
+
+  if (isCreate) {
+    return { ok: true, accessTillDate: computeTimedAccessDateString() };
+  }
+
+  return { ok: true, accessTillDate: String(existingAccessTillDate || "").trim() };
+}
 
 /**
  * Verify caller holds live RBAC permission for `admin.users`.
@@ -85,14 +221,19 @@ export async function GET(request) {
 
     await ensureDefaultRolesSeeded();
 
+    const callerIsSuperAdmin = Boolean(authCheck.rbac?.isSuperAdmin);
+
     // Fetch all users + active role list from MySQL (never expose stored OAuth accessToken;
-    // include nullable Privacy Policy consent fields for backward-compatible Admin display)
+    // include nullable Privacy Policy consent fields for backward-compatible Admin display,
+    // and join roles.isSuperAdmin for server-side super-admin visibility isolation)
     const [allUsers, activeRoles] = await Promise.all([
       prisma.$queryRaw`
-        SELECT id, email, name, userType, roleId, provider, profileImage, accessTillDate,
-               privacyPolicyAcceptedAt, privacyPolicyVersion
-        FROM userlist
-        ORDER BY id DESC
+        SELECT u.id, u.email, u.name, u.userType, u.roleId, u.provider, u.profileImage,
+               u.accessTillDate, u.privacyPolicyAcceptedAt, u.privacyPolicyVersion,
+               r.isSuperAdmin AS roleIsSuperAdmin
+        FROM userlist u
+        LEFT JOIN roles r ON r.id = u.roleId
+        ORDER BY u.id DESC
       `,
       prisma.$queryRaw`
         SELECT id, slug, name, isSystem, isSuperAdmin
@@ -102,19 +243,24 @@ export async function GET(request) {
       `,
     ]);
 
-    // Calculate system statistics from live database
-    const totalUsers = allUsers.length;
-    const adminCount = allUsers.filter((u) => {
+    // Server-side super-admin visibility isolation: non-super-admin callers cannot see super-admin rows or counts
+    const visibleUsers = (
+      callerIsSuperAdmin ? allUsers : allUsers.filter((u) => !isTargetRowSuperAdmin(u))
+    ).map(({ roleIsSuperAdmin, ...rest }) => rest);
+
+    // Calculate system statistics strictly from visible users
+    const totalUsers = visibleUsers.length;
+    const adminCount = visibleUsers.filter((u) => {
       const slug = normalizeRoleSlug(u.userType || "user");
       return slug === "admin" || slug === "super-admin";
     }).length;
     const regularUserCount = totalUsers - adminCount;
-    const googleCount = allUsers.filter((u) => (u.provider || "").toLowerCase() === "google").length;
-    const msCount = allUsers.filter((u) => (u.provider || "").toLowerCase() === "microsoft").length;
+    const googleCount = visibleUsers.filter((u) => (u.provider || "").toLowerCase() === "google").length;
+    const msCount = visibleUsers.filter((u) => (u.provider || "").toLowerCase() === "microsoft").length;
     const otherProviderCount = totalUsers - googleCount - msCount;
 
     // Apply in-memory search and filters
-    let filteredUsers = allUsers;
+    let filteredUsers = visibleUsers;
 
     if (search) {
       filteredUsers = filteredUsers.filter((u) => {
@@ -142,17 +288,24 @@ export async function GET(request) {
     const offset = (page - 1) * limit;
     const paginatedUsers = isAll ? filteredUsers : filteredUsers.slice(offset, offset + limit);
 
-    return NextResponse.json({
-      success: true,
-      users: paginatedUsers,
-      roles: (activeRoles || []).map((r) => ({
+    const visibleRoles = (activeRoles || [])
+      .filter((r) => callerIsSuperAdmin || !Boolean(r.isSuperAdmin))
+      .map((r) => ({
         id: Number(r.id),
         slug: r.slug,
         name: r.name,
         isSystem: Boolean(r.isSystem),
         isSuperAdmin: Boolean(r.isSuperAdmin),
-      })),
-      callerIsSuperAdmin: Boolean(authCheck.rbac?.isSuperAdmin),
+      }));
+
+    const superAdminCount = callerIsSuperAdmin ? await getSuperAdminCount() : 0;
+
+    return NextResponse.json({
+      success: true,
+      users: paginatedUsers,
+      roles: visibleRoles,
+      callerIsSuperAdmin,
+      superAdminCount,
       pagination: {
         total: totalFiltered,
         totalUnfiltered: totalUsers,
@@ -193,7 +346,17 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { name, email, userType = "user", provider = "credentials", accessTillDate = "", profileImage = "" } = body;
+    const {
+      name,
+      email,
+      userType = "user",
+      provider = "credentials",
+      accessType,
+      accessTillDate,
+      accessTill,
+      expiresAt,
+      profileImage = "",
+    } = body;
 
     if (!email || !name) {
       return NextResponse.json(
@@ -214,7 +377,27 @@ export async function POST(request) {
     const cleanRole = roleCheck.role.slug;
     const cleanRoleId = roleCheck.role.id;
     const cleanProvider = (provider || "credentials").trim().toLowerCase();
-    const cleanDate = (accessTillDate || "").trim();
+    // Enforce server-side `Unlimited` vs `Timed Access` (30-day default or Zod-validated custom future date)
+    const rawCustomDate =
+      accessTillDate !== undefined
+        ? accessTillDate
+        : accessTill !== undefined
+          ? accessTill
+          : expiresAt;
+    const validityCheck = resolveValidatedAccessValidity({
+      prevRoleSlug: null,
+      nextRoleSlug: cleanRole,
+      rawAccessType: accessType,
+      rawCustomDate,
+      isCreate: true,
+    });
+    if (!validityCheck.ok) {
+      return NextResponse.json(
+        { success: false, message: validityCheck.message },
+        { status: validityCheck.status }
+      );
+    }
+    const cleanDate = validityCheck.accessTillDate;
     const cleanImage = (profileImage || "").trim();
     const generatedToken = "tok_" + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
 
@@ -230,10 +413,11 @@ export async function POST(request) {
       );
     }
 
-    // Insert new user into userlist
+    // Insert new user into userlist with server-assigned audit actor
+    const auditActor = resolveAuditActor(authCheck.rbac);
     await prisma.$executeRaw`
-      INSERT INTO userlist (email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate)
-      VALUES (${cleanEmail}, ${cleanName}, ${cleanRole}, ${cleanRoleId}, ${cleanProvider}, ${cleanImage}, ${generatedToken}, ${cleanDate})
+      INSERT INTO userlist (email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate, createdBy, updatedBy)
+      VALUES (${cleanEmail}, ${cleanName}, ${cleanRole}, ${cleanRoleId}, ${cleanProvider}, ${cleanImage}, ${generatedToken}, ${cleanDate}, ${auditActor}, ${auditActor})
     `;
 
     // Fetch the newly inserted user (omit sensitive accessToken)
@@ -274,7 +458,19 @@ export async function PUT(request) {
     }
 
     const body = await request.json();
-    const { id, userId, name, email, userType, provider, accessTillDate, profileImage } = body;
+    const {
+      id,
+      userId,
+      name,
+      email,
+      userType,
+      provider,
+      accessType,
+      accessTillDate,
+      accessTill,
+      expiresAt,
+      profileImage,
+    } = body;
     const targetId = Number(id || userId);
 
     if (!targetId || isNaN(targetId)) {
@@ -284,9 +480,14 @@ export async function PUT(request) {
       );
     }
 
-    // Fetch existing user to ensure they exist
+    // Fetch existing user + linked role metadata to enforce strict Super-Admin isolation
     const existing = await prisma.$queryRaw`
-      SELECT id, email, name, userType, roleId FROM userlist WHERE id = ${targetId} LIMIT 1
+      SELECT u.id, u.email, u.name, u.userType, u.roleId, u.accessTillDate,
+             r.isSuperAdmin AS roleIsSuperAdmin
+      FROM userlist u
+      LEFT JOIN roles r ON r.id = u.roleId
+      WHERE u.id = ${targetId}
+      LIMIT 1
     `;
 
     if (!Array.isArray(existing) || existing.length === 0) {
@@ -296,9 +497,12 @@ export async function PUT(request) {
       );
     }
 
-    // Prevent non-super-admins from modifying an existing Super-Admin account
-    const existingSlug = normalizeRoleSlug(existing[0].userType || "user");
-    if (existingSlug === "super-admin" && !authCheck.rbac.isSuperAdmin) {
+    // Strict `super-admin` isolation: reject non-super-admins targeting a `super-admin` account with 403
+    const targetIsSuperAdmin = isTargetRowSuperAdmin(existing[0]);
+    const existingSlug = targetIsSuperAdmin
+      ? "super-admin"
+      : normalizeRoleSlug(existing[0].userType || "user");
+    if (targetIsSuperAdmin && !authCheck.rbac.isSuperAdmin) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Only a Super-Admin can modify a Super-Admin account." },
         { status: 403 }
@@ -316,11 +520,47 @@ export async function PUT(request) {
     }
     const cleanRole = roleCheck.role.slug;
     const cleanRoleId = roleCheck.role.id;
+
+    // Prevent demoting the last remaining `super-admin` account
+    if (targetIsSuperAdmin && !roleCheck.role.isSuperAdmin) {
+      const saCount = await getSuperAdminCount();
+      if (saCount <= 1) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Forbidden: Cannot demote the last remaining Super-Admin account.",
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     const cleanProvider = (provider || "google").trim().toLowerCase();
-    const cleanDate = accessTillDate !== undefined ? String(accessTillDate).trim() : "";
+    // Server-enforced `Unlimited` vs `Timed Access` (custom future date or 30-day default) + demotion reset
+    const rawCustomDate =
+      accessTillDate !== undefined
+        ? accessTillDate
+        : accessTill !== undefined
+          ? accessTill
+          : expiresAt;
+    const validityCheck = resolveValidatedAccessValidity({
+      prevRoleSlug: existingSlug,
+      nextRoleSlug: cleanRole,
+      rawAccessType: accessType,
+      rawCustomDate,
+      existingAccessTillDate: existing[0].accessTillDate,
+    });
+    if (!validityCheck.ok) {
+      return NextResponse.json(
+        { success: false, message: validityCheck.message },
+        { status: validityCheck.status }
+      );
+    }
+    const cleanDate = validityCheck.accessTillDate;
     const cleanImage = profileImage !== undefined ? String(profileImage).trim() : "";
 
-    // Execute update query
+    // Execute update query with server-assigned `updatedBy`
+    const auditActor = resolveAuditActor(authCheck.rbac);
     await prisma.$executeRaw`
       UPDATE userlist
       SET name = ${cleanName},
@@ -329,7 +569,8 @@ export async function PUT(request) {
           roleId = ${cleanRoleId},
           provider = ${cleanProvider},
           accessTillDate = ${cleanDate},
-          profileImage = ${cleanImage}
+          profileImage = ${cleanImage},
+          updatedBy = ${auditActor}
       WHERE id = ${targetId}
     `;
 
@@ -371,7 +612,13 @@ export async function PATCH(request) {
     }
 
     const body = await request.json();
-    const { userId, id, userType, accessTillDate } = body;
+    const { userId, id, userType, accessType, accessTillDate, accessTill, expiresAt } = body;
+    const rawCustomDate =
+      accessTillDate !== undefined
+        ? accessTillDate
+        : accessTill !== undefined
+          ? accessTill
+          : expiresAt;
     const targetId = Number(userId || id);
 
     if (!targetId) {
@@ -381,9 +628,14 @@ export async function PATCH(request) {
       );
     }
 
-    // Security fix: Enforce Super-Admin protection uniformly before role or accessTillDate updates
+    // Strict `super-admin` isolation before role or accessTillDate updates
     const existingTarget = await prisma.$queryRaw`
-      SELECT id, userType FROM userlist WHERE id = ${targetId} LIMIT 1
+      SELECT u.id, u.userType, u.roleId, u.accessTillDate,
+             r.isSuperAdmin AS roleIsSuperAdmin
+      FROM userlist u
+      LEFT JOIN roles r ON r.id = u.roleId
+      WHERE u.id = ${targetId}
+      LIMIT 1
     `;
     if (!existingTarget || existingTarget.length === 0) {
       return NextResponse.json(
@@ -391,10 +643,12 @@ export async function PATCH(request) {
         { status: 404 }
       );
     }
-    if (
-      normalizeRoleSlug(existingTarget[0].userType || "user") === "super-admin" &&
-      !authCheck.rbac.isSuperAdmin
-    ) {
+    const targetIsSuperAdmin = isTargetRowSuperAdmin(existingTarget[0]);
+    const prevRoleSlug = targetIsSuperAdmin
+      ? "super-admin"
+      : normalizeRoleSlug(existingTarget[0].userType || "user");
+
+    if (targetIsSuperAdmin && !authCheck.rbac.isSuperAdmin) {
       return NextResponse.json(
         { success: false, message: "Forbidden: Only a Super-Admin can modify a Super-Admin account." },
         { status: 403 }
@@ -410,26 +664,78 @@ export async function PATCH(request) {
         );
       }
 
+      // Prevent demoting the last remaining `super-admin` account
+      if (targetIsSuperAdmin && !roleCheck.role.isSuperAdmin) {
+        const saCount = await getSuperAdminCount();
+        if (saCount <= 1) {
+          return NextResponse.json(
+            {
+              success: false,
+              message: "Forbidden: Cannot demote the last remaining Super-Admin account.",
+            },
+            { status: 403 }
+          );
+        }
+      }
+
+      // Enforce Unlimited override for admin/super-admin, custom future date or 30-day default for Timed Access, and demotion reset
+      const validityCheck = resolveValidatedAccessValidity({
+        prevRoleSlug,
+        nextRoleSlug: roleCheck.role.slug,
+        rawAccessType: accessType,
+        rawCustomDate,
+        existingAccessTillDate: existingTarget[0].accessTillDate,
+      });
+      if (!validityCheck.ok) {
+        return NextResponse.json(
+          { success: false, message: validityCheck.message },
+          { status: validityCheck.status }
+        );
+      }
+      const nextAccessDate = validityCheck.accessTillDate;
+
+      const auditActor = resolveAuditActor(authCheck.rbac);
       await prisma.$executeRaw`
         UPDATE userlist
-        SET userType = ${roleCheck.role.slug}, roleId = ${roleCheck.role.id}
+        SET userType = ${roleCheck.role.slug},
+            roleId = ${roleCheck.role.id},
+            accessTillDate = ${nextAccessDate},
+            updatedBy = ${auditActor}
         WHERE id = ${targetId}
       `;
       return NextResponse.json({
         success: true,
+        accessTillDate: nextAccessDate,
         message: `User #${targetId} role updated to "${roleCheck.role.slug}".`,
       });
     }
 
-    if (accessTillDate !== undefined) {
+    if (accessType !== undefined || rawCustomDate !== undefined) {
+      const validityCheck = resolveValidatedAccessValidity({
+        prevRoleSlug,
+        nextRoleSlug: prevRoleSlug,
+        rawAccessType: accessType,
+        rawCustomDate,
+        existingAccessTillDate: existingTarget[0].accessTillDate,
+      });
+      if (!validityCheck.ok) {
+        return NextResponse.json(
+          { success: false, message: validityCheck.message },
+          { status: validityCheck.status }
+        );
+      }
+      const resolvedDate = validityCheck.accessTillDate;
+
+      const auditActor = resolveAuditActor(authCheck.rbac);
       await prisma.$executeRaw`
         UPDATE userlist
-        SET accessTillDate = ${String(accessTillDate).trim()}
+        SET accessTillDate = ${resolvedDate}, updatedBy = ${auditActor}
         WHERE id = ${targetId}
       `;
       return NextResponse.json({
         success: true,
-        message: `User #${targetId} access date updated.`,
+        accessTillDate: resolvedDate,
+        message: `User #${targetId} access validity updated.`,
       });
     }
 
@@ -499,9 +805,14 @@ export async function DELETE(request) {
     // Safety check: Prevent admin from deleting their own active logged-in account
     const currentAdminEmail = authCheck.session?.user?.email?.toLowerCase();
 
-    // Fetch existing records from userlist
+    // Fetch existing records from userlist (with linked role metadata for strict Super-Admin checks)
     const usersToDelete = await prisma.userlist.findMany({
       where: { id: { in: targetIds } },
+      include: {
+        assignedRole: {
+          select: { isSuperAdmin: true, isActive: true },
+        },
+      },
     });
 
     if (usersToDelete.length === 0) {
@@ -511,12 +822,21 @@ export async function DELETE(request) {
       );
     }
 
-    // Filter out active caller AND protect Super-Admin rows from non-super-admins
+    // Strict `super-admin` isolation: reject with 403 if a non-super-admin targets ANY `super-admin`
+    const targetsSuperAdmin = usersToDelete.some(isTargetRowSuperAdmin);
+    if (targetsSuperAdmin && !authCheck.rbac.isSuperAdmin) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: Only a Super-Admin can delete a Super-Admin account.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Filter out active caller to prevent self-deletion
     const safeUsers = usersToDelete.filter((u) => {
       if (currentAdminEmail && (u.email || "").toLowerCase() === currentAdminEmail) {
-        return false;
-      }
-      if (normalizeRoleSlug(u.userType || "user") === "super-admin" && !authCheck.rbac.isSuperAdmin) {
         return false;
       }
       return true;
@@ -526,11 +846,25 @@ export async function DELETE(request) {
       return NextResponse.json(
         {
           success: false,
-          message:
-            "Action Blocked: You cannot delete your own active account or a protected Super-Admin account.",
+          message: "Action Blocked: You cannot delete your own active account.",
         },
         { status: 400 }
       );
+    }
+
+    // Prevent deleting the last remaining `super-admin` account
+    const superAdminsInDelete = safeUsers.filter(isTargetRowSuperAdmin).length;
+    if (superAdminsInDelete > 0) {
+      const totalSuperAdmins = await getSuperAdminCount();
+      if (totalSuperAdmins - superAdminsInDelete < 1) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: "Forbidden: Cannot delete the last remaining Super-Admin account.",
+          },
+          { status: 403 }
+        );
+      }
     }
 
     const safeIds = safeUsers.map((u) => u.id);
@@ -545,9 +879,8 @@ export async function DELETE(request) {
     return NextResponse.json({
       success: true,
       count,
-      message: `${count} user(s) permanently deleted.${
-        wasAdminSkipped ? " (Your active account was protected and excluded)." : ""
-      }`,
+      message: `${count} user(s) permanently deleted.${wasAdminSkipped ? " (Your active account was protected and excluded)." : ""
+        }`,
     });
   } catch (error) {
     console.error("Admin Users DELETE API Error:", error);

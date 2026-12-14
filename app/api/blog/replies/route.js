@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   BLOG_AUTHOR_SELECT,
   getCurrentBlogUser,
@@ -149,12 +150,15 @@ export async function POST(request) {
       );
     }
 
+    const auditActor = resolveAuditActor(currentUser);
     const reply = await prisma.blogReply.create({
       data: {
         postId,
         authorId: currentUser.id,
         body,
         videoUrl: null,
+        createdBy: auditActor,
+        updatedBy: auditActor,
       },
       include: {
         author: { select: BLOG_AUTHOR_SELECT },

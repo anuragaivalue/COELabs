@@ -48,6 +48,7 @@ export async function POST(request) {
     }
 
     // Insert record into live MySQL partners table
+    // Server-assigned audit fields (`createdBy` derived from submitted email / "public"; client audit fields ignored)
     const partner = await prisma.partner.create({
       data: {
         companyName,
@@ -58,7 +59,9 @@ export async function POST(request) {
         businessDomain,
         tierInterest,
         message,
-        status: "pending"
+        status: "pending",
+        createdBy: email || "public",
+        updatedBy: null
       }
     });
 

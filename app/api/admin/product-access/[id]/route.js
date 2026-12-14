@@ -1,0 +1,164 @@
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { requirePagePermission } from "@/lib/rbac-server";
+import {
+  isFullProductAdmin,
+  parseAccessExpiryDate,
+  updateProductAccessSchema,
+} from "@/lib/product-access";
+
+export const dynamic = "force-dynamic";
+
+function parseGrantId(raw) {
+  const num = Number.parseInt(String(raw || ""), 10);
+  return Number.isInteger(num) && num > 0 ? num : null;
+}
+
+/**
+ * PATCH / PUT /api/admin/product-access/[id]
+ * Updates mandatory `expiryDate` (valid future date) and/or `status` (`active` | `revoked`)
+ * on an existing `user_content_access` grant. Restricted strictly to `super-admin` and `admin`.
+ */
+export async function PATCH(request, { params }) {
+  try {
+    const guard = await requirePagePermission(request, "admin.product_access");
+    if (!guard.ok) return guard.response;
+
+    if (!isFullProductAdmin(guard.rbac)) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only Admin or Super-Admin can modify grants." },
+        { status: 403 }
+      );
+    }
+
+    const { id: rawId } = await params;
+    const grantId = parseGrantId(rawId);
+    if (!grantId) {
+      return NextResponse.json(
+        { success: false, message: "Invalid Product Access grant ID." },
+        { status: 400 }
+      );
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    const normalizedPayload =
+      rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
+        ? {
+            expiryDate:
+              rawBody.expiryDate ?? rawBody.expiresAt ?? rawBody.accessTill ?? "",
+            ...(rawBody.status !== undefined ? { status: rawBody.status } : {}),
+          }
+        : null;
+
+    const parsed = updateProductAccessSchema.safeParse(normalizedPayload);
+    if (!parsed.success) {
+      const firstMsg = parsed.error.issues?.[0]?.message || "Invalid update payload.";
+      return NextResponse.json(
+        { success: false, message: firstMsg, errors: parsed.error.flatten().fieldErrors },
+        { status: 400 }
+      );
+    }
+
+    const existingRows = await prisma.$queryRaw`
+      SELECT id, status, expiryDate FROM user_content_access WHERE id = ${grantId} LIMIT 1
+    `;
+    if (!existingRows || existingRows.length === 0) {
+      return NextResponse.json(
+        { success: false, message: `Grant #${grantId} not found.` },
+        { status: 404 }
+      );
+    }
+
+    const { expiryDate, status } = parsed.data;
+    const nextExpiry = parseAccessExpiryDate(expiryDate);
+    if (!nextExpiry || nextExpiry.getTime() <= Date.now()) {
+      return NextResponse.json(
+        { success: false, message: "Access Till is required and must be a valid future date." },
+        { status: 400 }
+      );
+    }
+
+    const nextStatus = status ?? existingRows[0].status ?? "active";
+    const now = new Date();
+
+    await prisma.$executeRaw`
+      UPDATE user_content_access
+      SET expiryDate = ${nextExpiry},
+          status = ${nextStatus},
+          updatedDate = ${now}
+      WHERE id = ${grantId}
+    `;
+
+    return NextResponse.json({
+      success: true,
+      grant: {
+        id: grantId,
+        expiryDate: nextExpiry.toISOString(),
+        status: nextStatus,
+      },
+      message: `Grant #${grantId} updated successfully.`,
+    });
+  } catch (error) {
+    console.error("[PATCH /api/admin/product-access/[id]] Error:", error?.message || error);
+    return NextResponse.json(
+      { success: false, message: "Failed to update Product Access grant." },
+      { status: 500 }
+    );
+  }
+}
+
+export const PUT = PATCH;
+
+/**
+ * DELETE /api/admin/product-access/[id]
+ * Revokes and deletes a `user_content_access` row.
+ * Restricted strictly to `super-admin` and `admin`.
+ */
+export async function DELETE(request, { params }) {
+  try {
+    const guard = await requirePagePermission(request, "admin.product_access");
+    if (!guard.ok) return guard.response;
+
+    if (!isFullProductAdmin(guard.rbac)) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only Admin or Super-Admin can revoke grants." },
+        { status: 403 }
+      );
+    }
+
+    const { id: rawId } = await params;
+    const grantId = parseGrantId(rawId);
+    if (!grantId) {
+      return NextResponse.json(
+        { success: false, message: "Invalid Product Access grant ID." },
+        { status: 400 }
+      );
+    }
+
+    const existingRows = await prisma.$queryRaw`
+      SELECT id FROM user_content_access WHERE id = ${grantId} LIMIT 1
+    `;
+    if (!existingRows || existingRows.length === 0) {
+      return NextResponse.json(
+        { success: false, message: `Grant #${grantId} not found.` },
+        { status: 404 }
+      );
+    }
+
+    await prisma.$executeRaw`
+      DELETE FROM user_content_access WHERE id = ${grantId}
+    `;
+
+    return NextResponse.json({
+      success: true,
+      deletedId: grantId,
+      message: `Product Access grant #${grantId} revoked.`,
+    });
+  } catch (error) {
+    console.error("[DELETE /api/admin/product-access/[id]] Error:", error?.message || error);
+    return NextResponse.json(
+      { success: false, message: "Failed to revoke Product Access grant." },
+      { status: 500 }
+    );
+  }
+}

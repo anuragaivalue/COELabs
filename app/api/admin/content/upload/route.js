@@ -1,23 +1,33 @@
 import { NextResponse } from "next/server";
 import { sanitizeGcsFolder, uploadFileToGCS, validateContentUpload } from "@/lib/gcs";
-import { requirePagePermission } from "@/lib/rbac-server";
+import { hasPageKeyAccess } from "@/lib/rbac-registry";
+import { getAuthenticatedRbac } from "@/lib/rbac-server";
 
 /**
- * Verify caller holds live RBAC permission for `admin.new_content`.
+ * Security fix: Verify caller holds live RBAC permission for either `admin.new_content`
+ * or `admin.product_videos` (Resources), or is `super-admin`.
  */
 async function verifyAdminSession(request = null) {
-  const guard = await requirePagePermission(request, "admin.new_content");
-  if (!guard.ok) {
+  const rbac = await getAuthenticatedRbac(request);
+  if (!rbac) {
     return {
       authorized: false,
-      status: guard.response.status,
-      message:
-        guard.response.status === 401
-          ? "Unauthorized: Please sign in."
-          : "Forbidden: Content upload permission required.",
+      status: 401,
+      message: "Unauthorized: Please sign in.",
     };
   }
-  return { authorized: true, rbac: guard.rbac, session: { user: guard.rbac } };
+  const canUpload =
+    Boolean(rbac.isSuperAdmin) ||
+    hasPageKeyAccess(rbac.allowedPageKeys, "admin.new_content") ||
+    hasPageKeyAccess(rbac.allowedPageKeys, "admin.product_videos");
+  if (!canUpload) {
+    return {
+      authorized: false,
+      status: 403,
+      message: "Forbidden: Content or Resources upload permission required.",
+    };
+  }
+  return { authorized: true, rbac, session: { user: rbac } };
 }
 
 export const dynamic = "force-dynamic";

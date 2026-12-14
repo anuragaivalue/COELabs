@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { resolveAuditActor } from "@/lib/audit";
 import prisma from "@/lib/prisma";
 import { getCurrentBlogUser, parsePositiveInt } from "@/lib/blog-auth";
 import {
@@ -332,7 +333,12 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    // Persist post + optional tag mapping sync atomically
+    // Persist post + optional tag mapping sync atomically with server-assigned `updatedBy`
+    const auditActor = resolveAuditActor(currentUser);
+    if (Object.keys(updateData).length > 0 || syncTags) {
+      updateData.updatedBy = auditActor;
+    }
+
     await prisma.$transaction(async (tx) => {
       if (Object.keys(updateData).length > 0) {
         await tx.blogPost.update({

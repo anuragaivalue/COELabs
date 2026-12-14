@@ -193,10 +193,13 @@ function buildInlineViewerInfo(fileUrl, fileName) {
   if (["MP4", "WEBM"].includes(ext)) {
     return { kind: "video", src: fileUrl };
   }
+  // Security fix: Never pass internal/GCS URLs to external third-party previewers (e.g. Google Docs Viewer);
+  // render a local in-tab download card for Office documents instead.
   if (["DOC", "DOCX", "PPT", "PPTX", "XLS", "XLSX"].includes(ext)) {
     return {
-      kind: "iframe",
-      src: `https://docs.google.com/gview?url=${encodeURIComponent(fileUrl)}&embedded=true`,
+      kind: "download-only",
+      src: fileUrl,
+      ext,
     };
   }
   return { kind: "iframe", src: fileUrl };
@@ -2496,6 +2499,55 @@ export default function AdminResourcesPage() {
                     return (
                       <div className="flex size-full items-center justify-center bg-black p-4">
                         <video src={info.src} controls className="max-h-full max-w-full" />
+                      </div>
+                    );
+                  }
+                  if (info.kind === "download-only") {
+                    return (
+                      <div className="flex size-full items-center justify-center p-6">
+                        <div
+                          className={cn(
+                            "w-full max-w-md p-6 text-center shadow-lg",
+                            PV_CARD_CLASS
+                          )}
+                        >
+                          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-[12px] border border-amber-500/20 bg-amber-500/10 text-amber-600 dark:text-amber-300">
+                            <DocumentIcon fileName={viewerTarget.title} className="size-7" />
+                          </div>
+                          <h3 className="truncate font-sans text-base font-bold text-neutral-900 dark:text-white">
+                            {viewerTarget.title}
+                          </h3>
+                          <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                            {info.ext} Document • Direct Download
+                          </p>
+                          <p className="mt-3 font-sans text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                            Office files open via direct download rather than external third-party
+                            previewers to keep internal storage URLs private.
+                          </p>
+                          <div className="mt-5 flex items-center justify-center gap-2.5">
+                            <a
+                              href={info.src}
+                              download={viewerTarget.title}
+                              className={cn(
+                                "inline-flex cursor-pointer items-center gap-2 px-4 py-2 text-xs font-semibold",
+                                PV_PRIMARY_BTN_CLASS
+                              )}
+                            >
+                              <Download className="size-3.5" />
+                              <span>Download {info.ext}</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => setViewerTarget(null)}
+                              className={cn(
+                                "cursor-pointer px-4 py-2 text-xs font-semibold",
+                                PV_SECONDARY_BTN_CLASS
+                              )}
+                            >
+                              Close
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     );
                   }

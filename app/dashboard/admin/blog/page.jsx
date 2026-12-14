@@ -696,18 +696,18 @@ export default function AdminBlogManagementPage() {
           {/* Search, Filters & Sorting Bar: uses flex/min-w-0 so search never squishes and `pl-10` clears the icon */}
           <div className={cn("p-4 space-y-3", CMS_CARD_CLASS)}>
             <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
-              {/* Search input with `pl-10` left clearance so the icon never touches placeholder or typed text */}
+              {/* Search input with `pl-11` left clearance so the icon never touches placeholder or typed text */}
               <div className="relative w-full lg:flex-1 min-w-0">
                 <Search
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-400"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-400"
                 />
                 <input
                   type="text"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Search title, slug, content, meta tags..."
-                  className={cn("w-full pl-10 pr-3.5 py-2 dark:text-white", CMS_FIELD_CLASS)}
+                  className={cn("w-full pl-11 pr-3.5 py-2 dark:text-white", CMS_FIELD_CLASS)}
                 />
               </div>
 
@@ -1289,14 +1289,14 @@ export default function AdminBlogManagementPage() {
             <div className="relative max-w-md">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400"
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400"
               />
               <input
                 type="text"
                 value={repliesSearch}
                 onChange={(e) => setRepliesSearch(e.target.value)}
                 placeholder="Search replies, author, or post title..."
-                className={cn("w-full pl-10 pr-3.5 py-1.5 dark:text-white", CMS_FIELD_CLASS)}
+                className={cn("w-full pl-11 pr-3.5 py-1.5 dark:text-white", CMS_FIELD_CLASS)}
               />
             </div>
           </div>

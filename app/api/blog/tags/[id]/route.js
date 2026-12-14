@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentBlogUser, parsePositiveInt } from "@/lib/blog-auth";
+import { resolveAuditActor } from "@/lib/audit";
 import { ensureUniqueTagSlug } from "@/lib/blog-cms";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +71,8 @@ export async function PATCH(request, { params }) {
         { status: 400 }
       );
     }
+
+    updateData.updatedBy = resolveAuditActor(currentUser);
 
     const tag = await prisma.blogTag.update({
       where: { id: tagId },

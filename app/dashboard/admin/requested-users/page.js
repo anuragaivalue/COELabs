@@ -810,7 +810,7 @@ export default function RequestedUsersPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             {/* Input */}
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
               <input
                 type="text"
                 placeholder="Search by user, email, organization, OEM, or country..."
@@ -819,7 +819,7 @@ export default function RequestedUsersPage() {
                   setSearchQuery(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-md border border-neutral-200 dark:border-white/10 bg-white dark:bg-black/40 pl-8 pr-8 py-1.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
+                className="w-full rounded-[12px] border border-neutral-200 dark:border-white/10 bg-white dark:bg-black/40 pl-11 pr-8 py-1.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
               />
               {searchQuery && (
                 <button

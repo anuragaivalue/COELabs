@@ -27,10 +27,18 @@ import {
   Shield,
   Mail,
   User as UserIcon,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Clock,
+  Infinity as InfinityIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { normalizeRoleSlug } from "@/lib/rbac-registry";
+import {
+  computeTimedAccessDateString,
+  getMinFutureDateString,
+  isUnlimitedRoleSlug,
+  isUserAccessExpired,
+  normalizeRoleSlug,
+} from "@/lib/rbac-registry";
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
@@ -45,6 +53,7 @@ export default function AdminUsersPage() {
     { slug: "admin", name: "Admin", isSuperAdmin: false },
   ]);
   const [callerIsSuperAdmin, setCallerIsSuperAdmin] = useState(false);
+  const [superAdminCount, setSuperAdminCount] = useState(1);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -63,6 +72,7 @@ export default function AdminUsersPage() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [demotionModal, setDemotionModal] = useState(null);
   const [selectedUser, setSelectedUser] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
@@ -72,12 +82,13 @@ export default function AdminUsersPage() {
   const [batchDeleteModalOpen, setBatchDeleteModalOpen] = useState(false);
   const [batchLoading, setBatchLoading] = useState(false);
 
-  // Form State
+  // Form State (`accessType`: "unlimited" | "timed" | "" when demotion requires explicit selection)
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     userType: "user",
     provider: "google",
+    accessType: "timed",
     accessTillDate: "",
     profileImage: "",
   });
@@ -102,6 +113,9 @@ export default function AdminUsersPage() {
         }
         if (typeof data.callerIsSuperAdmin === "boolean") {
           setCallerIsSuperAdmin(data.callerIsSuperAdmin);
+        }
+        if (typeof data.superAdminCount === "number") {
+          setSuperAdminCount(data.superAdminCount);
         }
         if (data.stats) setStats(data.stats);
       } else {
@@ -177,12 +191,26 @@ export default function AdminUsersPage() {
     return filteredUsers.slice(start, start + limit);
   }, [filteredUsers, safePage, limit]);
 
-  // Selectable users on current page (excluding current active admin to prevent self-deletion)
+  const effectiveSuperAdminCount = useMemo(() => {
+    const counted = users.filter(
+      (u) => normalizeRoleSlug(u.userType || "user") === "super-admin"
+    ).length;
+    return Math.max(superAdminCount, counted);
+  }, [users, superAdminCount]);
+
+  // Selectable users on current page (excludes active caller, protected super-admin rows for non-super-admins, and last remaining super-admin)
   const selectablePaginatedUsers = useMemo(() => {
-    return paginatedUsers.filter(
-      (u) => !currentAdminEmail || (u.email || "").toLowerCase() !== currentAdminEmail
-    );
-  }, [paginatedUsers, currentAdminEmail]);
+    return paginatedUsers.filter((u) => {
+      if (currentAdminEmail && (u.email || "").toLowerCase() === currentAdminEmail) {
+        return false;
+      }
+      const slug = normalizeRoleSlug(u.userType || "user");
+      if (slug === "super-admin" && (!callerIsSuperAdmin || effectiveSuperAdminCount <= 1)) {
+        return false;
+      }
+      return true;
+    });
+  }, [paginatedUsers, currentAdminEmail, callerIsSuperAdmin, effectiveSuperAdminCount]);
 
   const isAllSelected =
     selectablePaginatedUsers.length > 0 &&
@@ -233,50 +261,152 @@ export default function AdminUsersPage() {
     }
   };
 
-  // Assignable roles (only super-admin callers can assign the super-admin role)
+  // Assignable roles (strict super-admin isolation: hide `super-admin` option for non-super-admin actors)
   const assignableRoles = useMemo(
     () =>
-      availableRoles.filter((r) => !r.isSuperAdmin || callerIsSuperAdmin),
+      availableRoles.filter(
+        (r) =>
+          (!r.isSuperAdmin && normalizeRoleSlug(r.slug) !== "super-admin") ||
+          callerIsSuperAdmin
+      ),
     [availableRoles, callerIsSuperAdmin]
   );
 
-  // Handle Direct Role Change
-  const handleRoleChange = async (user, nextRole) => {
-    const newRole = normalizeRoleSlug(nextRole);
+  // Execute inline role update API request
+  const executeRolePatch = async (
+    user,
+    newRole,
+    accessTypeOverride = undefined,
+    customAccessTillDate = undefined
+  ) => {
+    setSubmitting(true);
     try {
+      const payload = { userId: user.id, userType: newRole };
+      if (accessTypeOverride) payload.accessType = accessTypeOverride;
+      if (accessTypeOverride === "timed" && customAccessTillDate) {
+        payload.accessTillDate = customAccessTillDate;
+      }
+
       const res = await fetch("/api/admin/users", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: user.id, userType: newRole }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
 
       if (data.success) {
-        setUsers((prev) =>
-          prev.map((u) => (u.id === user.id ? { ...u, userType: newRole } : u))
-        );
         showToast("success", `User "${user.name}" role updated to ${newRole}.`);
+        setDemotionModal(null);
         fetchUsers();
       } else {
         showToast("error", data.message || "Failed to update role.");
       }
     } catch {
       showToast("error", "Network error updating role.");
+    } finally {
+      setSubmitting(false);
     }
+  };
+
+  // Handle Direct Role Change (intercepts admin/super-admin -> lower role demotion to force explicit validity choice)
+  const handleRoleChange = async (user, nextRole) => {
+    const prevSlug = normalizeRoleSlug(user.userType || "user");
+    const newRole = normalizeRoleSlug(nextRole);
+    if (prevSlug === newRole) return;
+
+    if (prevSlug === "super-admin" && !callerIsSuperAdmin) {
+      showToast("error", "Forbidden: Only a Super-Admin can modify a Super-Admin account.");
+      return;
+    }
+    if (prevSlug === "super-admin" && effectiveSuperAdminCount <= 1) {
+      showToast("error", "Action Blocked: Cannot demote the last remaining Super-Admin account.");
+      return;
+    }
+
+    // Demotion fix: never silently carry over Unlimited access when demoting from admin/super-admin
+    if (isUnlimitedRoleSlug(prevSlug) && !isUnlimitedRoleSlug(newRole)) {
+      setDemotionModal({
+        user,
+        prevRole: prevSlug,
+        nextRole: newRole,
+        accessType: "timed",
+        accessTillDate: computeTimedAccessDateString(),
+      });
+      return;
+    }
+
+    await executeRolePatch(user, newRole, isUnlimitedRoleSlug(newRole) ? "unlimited" : undefined);
+  };
+
+  // Resolves the default future date for Timed Access (preserves existing valid future date on non-demoted user, else +30 days)
+  const resolveDefaultTimedDateForEdit = (user) => {
+    const default30d = computeTimedAccessDateString();
+    if (!user) return default30d;
+    const origSlug = normalizeRoleSlug(user.userType || "user");
+    if (isUnlimitedRoleSlug(origSlug)) return default30d;
+    const existingRaw = String(user.accessTillDate || "").trim();
+    if (existingRaw && !isUserAccessExpired(existingRaw, origSlug)) {
+      return existingRaw.slice(0, 10);
+    }
+    return default30d;
+  };
+
+  // Role change helper inside Add / Edit modal forms
+  const handleModalRoleSelect = (nextRole, isEditing = false) => {
+    const normNext = normalizeRoleSlug(nextRole);
+    const origSlug =
+      isEditing && selectedUser
+        ? normalizeRoleSlug(selectedUser.userType || "user")
+        : null;
+
+    if (isUnlimitedRoleSlug(normNext)) {
+      setFormData((prev) => ({
+        ...prev,
+        userType: normNext,
+        accessType: "unlimited",
+        accessTillDate: "",
+      }));
+      return;
+    }
+
+    // Demotion inside Edit Modal: force explicit selection between Timed Access and Unlimited
+    if (isEditing && origSlug && isUnlimitedRoleSlug(origSlug)) {
+      setFormData((prev) => ({
+        ...prev,
+        userType: normNext,
+        accessType: "",
+        accessTillDate: computeTimedAccessDateString(),
+      }));
+      return;
+    }
+
+    setFormData((prev) => {
+      const nextMode =
+        prev.accessType === "unlimited" || prev.accessType === "timed"
+          ? prev.accessType
+          : "timed";
+      return {
+        ...prev,
+        userType: normNext,
+        accessType: nextMode,
+        accessTillDate:
+          nextMode === "timed"
+            ? prev.accessTillDate ||
+              (isEditing ? resolveDefaultTimedDateForEdit(selectedUser) : computeTimedAccessDateString())
+            : "",
+      };
+    });
   };
 
   // Open Add Modal
   const openAddModal = () => {
-    const nextYear = new Date();
-    nextYear.setFullYear(nextYear.getFullYear() + 1);
-    const defaultDate = nextYear.toISOString().split("T")[0];
-
     setFormData({
       name: "",
       email: "",
       userType: "user",
       provider: "google",
-      accessTillDate: defaultDate,
+      accessType: "timed",
+      accessTillDate: computeTimedAccessDateString(),
       profileImage: "",
     });
     setIsAddModalOpen(true);
@@ -289,13 +419,27 @@ export default function AdminUsersPage() {
       showToast("error", "Name and email are required.");
       return;
     }
+    const effectiveMode = isUnlimitedRoleSlug(formData.userType)
+      ? "unlimited"
+      : formData.accessType;
+    if (effectiveMode !== "unlimited" && effectiveMode !== "timed") {
+      showToast("error", "Please select Unlimited or Timed Access.");
+      return;
+    }
 
     setSubmitting(true);
     try {
       const res = await fetch("/api/admin/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          accessType: effectiveMode,
+          accessTillDate:
+            effectiveMode === "timed"
+              ? formData.accessTillDate || computeTimedAccessDateString()
+              : null,
+        }),
       });
       const data = await res.json();
 
@@ -313,15 +457,23 @@ export default function AdminUsersPage() {
     }
   };
 
-  // Open Edit Modal
+  // Open Edit Modal (blocked for non-super-admins targeting a super-admin row)
   const openEditModal = (user) => {
+    const targetSlug = normalizeRoleSlug(user.userType || "user");
+    if (targetSlug === "super-admin" && !callerIsSuperAdmin) {
+      showToast("error", "Forbidden: Only a Super-Admin can edit a Super-Admin account.");
+      return;
+    }
+    const hasUnlimited =
+      isUnlimitedRoleSlug(targetSlug) || !String(user.accessTillDate || "").trim();
     setSelectedUser(user);
     setFormData({
       name: user.name || "",
       email: user.email || "",
-      userType: normalizeRoleSlug(user.userType || "user"),
+      userType: targetSlug,
       provider: user.provider || "google",
-      accessTillDate: user.accessTillDate || "",
+      accessType: hasUnlimited ? "unlimited" : "timed",
+      accessTillDate: hasUnlimited ? "" : resolveDefaultTimedDateForEdit(user),
       profileImage: user.profileImage || "",
     });
     setIsEditModalOpen(true);
@@ -332,6 +484,17 @@ export default function AdminUsersPage() {
     e.preventDefault();
     if (!selectedUser) return;
 
+    const effectiveMode = isUnlimitedRoleSlug(formData.userType)
+      ? "unlimited"
+      : formData.accessType;
+    if (effectiveMode !== "unlimited" && effectiveMode !== "timed") {
+      showToast(
+        "error",
+        "Role demotion requires choosing either Timed Access or Unlimited."
+      );
+      return;
+    }
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/admin/users", {
@@ -340,6 +503,11 @@ export default function AdminUsersPage() {
         body: JSON.stringify({
           id: selectedUser.id,
           ...formData,
+          accessType: effectiveMode,
+          accessTillDate:
+            effectiveMode === "timed"
+              ? formData.accessTillDate || computeTimedAccessDateString()
+              : null,
         }),
       });
       const data = await res.json();
@@ -358,8 +526,17 @@ export default function AdminUsersPage() {
     }
   };
 
-  // Open Delete Modal
+  // Open Delete Modal (blocked for non-super-admins targeting a super-admin row or last super-admin)
   const openDeleteModal = (user) => {
+    const targetSlug = normalizeRoleSlug(user.userType || "user");
+    if (targetSlug === "super-admin" && !callerIsSuperAdmin) {
+      showToast("error", "Forbidden: Only a Super-Admin can delete a Super-Admin account.");
+      return;
+    }
+    if (targetSlug === "super-admin" && effectiveSuperAdminCount <= 1) {
+      showToast("error", "Action Blocked: Cannot delete the last remaining Super-Admin account.");
+      return;
+    }
     setSelectedUser(user);
     setIsDeleteModalOpen(true);
   };
@@ -453,7 +630,7 @@ export default function AdminUsersPage() {
       )}
 
       {/* Header Banner (ChaiUI Restrained Hairline) */}
-      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
+      <div className="rounded-[16px] border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
@@ -561,12 +738,12 @@ export default function AdminUsersPage() {
       </div>
 
       {/* Table Container (ChaiUI Restrained Hairline) */}
-      <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm overflow-hidden">
+      <div className="rounded-[16px] border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm overflow-hidden">
         {/* Controls Toolbar */}
         <div className="p-4 border-b border-neutral-200/80 dark:border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Search Bar */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
+            <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400" />
             <input
               type="text"
               placeholder="Filter by name, email, or ID..."
@@ -575,7 +752,7 @@ export default function AdminUsersPage() {
                 setSearchQuery(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-md border border-neutral-200 dark:border-white/10 bg-white dark:bg-black/40 pl-8 pr-8 py-1.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
+              className="w-full rounded-[12px] border border-neutral-200 dark:border-white/10 bg-white dark:bg-black/40 pl-11 pr-8 py-1.5 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
             />
             {searchQuery && (
               <button
@@ -691,7 +868,12 @@ export default function AdminUsersPage() {
                   const isElevated = isSuperAdminTarget || userSlug === "admin" || userSlug === "content reviewer";
                   const isCurrentAdmin = currentAdminEmail && user.email.toLowerCase() === currentAdminEmail;
                   const initial = (user.name || user.email || "U").charAt(0).toUpperCase();
-                  const rowRoleLocked = isSuperAdminTarget && !callerIsSuperAdmin;
+                  const isProtectedSuperAdmin = isSuperAdminTarget && !callerIsSuperAdmin;
+                  const isLastSuperAdmin = isSuperAdminTarget && effectiveSuperAdminCount <= 1;
+                  const rowRoleLocked = isProtectedSuperAdmin || isLastSuperAdmin;
+                  const rowDeleteLocked = Boolean(isCurrentAdmin || isProtectedSuperAdmin || isLastSuperAdmin);
+                  const rowExpired = isUserAccessExpired(user.accessTillDate, userSlug);
+                  const rowUnlimited = isUnlimitedRoleSlug(userSlug) || !String(user.accessTillDate || "").trim();
 
                   return (
                     <tr
@@ -706,10 +888,18 @@ export default function AdminUsersPage() {
                         <input
                           type="checkbox"
                           checked={selectedIds.includes(user.id)}
-                          disabled={isCurrentAdmin}
+                          disabled={rowDeleteLocked}
                           onChange={() => toggleSelectOne(user.id)}
                           className="size-3.5 rounded border-neutral-300 dark:border-white/20 text-neutral-900 focus:ring-0 cursor-pointer accent-neutral-900 dark:accent-white disabled:opacity-30 disabled:cursor-not-allowed"
-                          title={isCurrentAdmin ? "Cannot select own account" : `Select User #${user.id}`}
+                          title={
+                            isProtectedSuperAdmin
+                              ? "Protected Super-Admin account"
+                              : isLastSuperAdmin
+                                ? "Cannot delete last remaining Super-Admin"
+                                : isCurrentAdmin
+                                  ? "Cannot select own account"
+                                  : `Select User #${user.id}`
+                          }
                         />
                       </td>
 
@@ -789,16 +979,31 @@ export default function AdminUsersPage() {
                       {/* Access Till Date */}
                       <td className="py-3 px-4 text-neutral-600 dark:text-neutral-300">
                         <div className="flex items-center gap-1.5 text-xs font-mono text-[11px]">
-                          <Calendar className="size-3 text-neutral-400 shrink-0" />
-                          <span>{user.accessTillDate || "Unlimited"}</span>
+                          {rowUnlimited ? (
+                            <span className="inline-flex items-center gap-1 rounded-[12px] border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                              <InfinityIcon className="size-3 shrink-0" />
+                              Unlimited
+                            </span>
+                          ) : rowExpired ? (
+                            <span className="inline-flex items-center gap-1 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 text-[10px] font-semibold text-rose-700 dark:text-rose-300">
+                              <Clock className="size-3 shrink-0" />
+                              Expired ({user.accessTillDate})
+                            </span>
+                          ) : (
+                            <>
+                              <Calendar className="size-3 text-neutral-400 shrink-0" />
+                              <span>{user.accessTillDate}</span>
+                            </>
+                          )}
                         </div>
                       </td>
 
-                      {/* Read-only Privacy Policy Consent (null = Legacy / N/A) */}
+                      {/* Read-only Privacy Policy Consent (null = Pending acceptance) */}
                       <td className="py-3 px-4">
                         <PrivacyPolicyBadge
                           acceptedAt={user.privacyPolicyAcceptedAt}
                           version={user.privacyPolicyVersion}
+                          pendingLabel="Pending"
                         />
                       </td>
 
@@ -808,8 +1013,18 @@ export default function AdminUsersPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(user)}
-                            title="Edit details"
-                            className="p-1.5 rounded border border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
+                            disabled={isProtectedSuperAdmin}
+                            title={
+                              isProtectedSuperAdmin
+                                ? "Protected Super-Admin account"
+                                : "Edit details"
+                            }
+                            className={cn(
+                              "p-1.5 rounded border transition",
+                              isProtectedSuperAdmin
+                                ? "opacity-30 cursor-not-allowed border-neutral-200 dark:border-white/10 text-neutral-400"
+                                : "cursor-pointer border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-neutral-900 dark:hover:text-white"
+                            )}
                           >
                             <Edit3 className="size-3" />
                           </button>
@@ -817,13 +1032,21 @@ export default function AdminUsersPage() {
                           <button
                             type="button"
                             onClick={() => openDeleteModal(user)}
-                            disabled={isCurrentAdmin}
-                            title={isCurrentAdmin ? "Cannot delete yourself" : "Delete User"}
+                            disabled={rowDeleteLocked}
+                            title={
+                              isProtectedSuperAdmin
+                                ? "Protected Super-Admin account"
+                                : isLastSuperAdmin
+                                  ? "Cannot delete last remaining Super-Admin"
+                                  : isCurrentAdmin
+                                    ? "Cannot delete yourself"
+                                    : "Delete User"
+                            }
                             className={cn(
-                              "p-1.5 rounded border transition cursor-pointer",
-                              isCurrentAdmin
+                              "p-1.5 rounded border transition",
+                              rowDeleteLocked
                                 ? "opacity-30 cursor-not-allowed border-neutral-200 dark:border-white/10 text-neutral-400"
-                                : "border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-red-600 dark:hover:text-red-400"
+                                : "cursor-pointer border-neutral-200 dark:border-white/10 text-neutral-500 hover:text-red-600 dark:hover:text-red-400"
                             )}
                           >
                             <Trash2 className="size-3" />
@@ -941,8 +1164,8 @@ export default function AdminUsersPage() {
                   </label>
                   <select
                     value={formData.userType}
-                    onChange={(e) => setFormData({ ...formData, userType: e.target.value })}
-                    className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
+                    onChange={(e) => handleModalRoleSelect(e.target.value, false)}
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     {assignableRoles.map((r) => (
                       <option key={r.slug} value={r.slug}>
@@ -959,7 +1182,7 @@ export default function AdminUsersPage() {
                   <select
                     value={formData.provider}
                     onChange={(e) => setFormData({ ...formData, provider: e.target.value })}
-                    className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="google">Google</option>
                     <option value="microsoft">Microsoft</option>
@@ -970,14 +1193,69 @@ export default function AdminUsersPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Access till date
+                  Access validity
                 </label>
-                <input
-                  type="date"
-                  value={formData.accessTillDate}
-                  onChange={(e) => setFormData({ ...formData, accessTillDate: e.target.value })}
-                  className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none"
-                />
+                <div className="flex flex-col gap-2">
+                  <select
+                    value={isUnlimitedRoleSlug(formData.userType) ? "unlimited" : formData.accessType}
+                    disabled={isUnlimitedRoleSlug(formData.userType)}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        accessType: e.target.value,
+                        accessTillDate:
+                          e.target.value === "timed"
+                            ? formData.accessTillDate || computeTimedAccessDateString()
+                            : "",
+                      })
+                    }
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <option value="unlimited">Unlimited</option>
+                    <option value="timed">Timed Access</option>
+                  </select>
+
+                  {!isUnlimitedRoleSlug(formData.userType) && formData.accessType === "timed" ? (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+                          Access Till (Default +30 days, customizable)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              accessTillDate: computeTimedAccessDateString(),
+                            }))
+                          }
+                          className="font-mono text-[10px] text-indigo-600 dark:text-sky-300 hover:underline cursor-pointer"
+                        >
+                          Reset +30d
+                        </button>
+                      </div>
+                      <input
+                        type="date"
+                        required
+                        min={getMinFutureDateString()}
+                        value={formData.accessTillDate || computeTimedAccessDateString()}
+                        onChange={(e) =>
+                          setFormData({ ...formData, accessTillDate: e.target.value })
+                        }
+                        className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-mono text-neutral-900 dark:text-white focus:outline-none focus:border-neutral-400 dark:focus:border-white/30"
+                      />
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5 rounded-[12px] border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                      <InfinityIcon className="size-3.5 shrink-0" />
+                      <span>
+                        {isUnlimitedRoleSlug(formData.userType)
+                          ? "Unlimited (Locked for Admin & Super-Admin)"
+                          : "Unlimited — Never expires"}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div>
@@ -1066,8 +1344,12 @@ export default function AdminUsersPage() {
                   </label>
                   <select
                     value={formData.userType}
-                    onChange={(e) => setFormData({ ...formData, userType: e.target.value })}
-                    className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
+                    disabled={
+                      normalizeRoleSlug(selectedUser?.userType || "user") === "super-admin" &&
+                      effectiveSuperAdminCount <= 1
+                    }
+                    onChange={(e) => handleModalRoleSelect(e.target.value, true)}
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {assignableRoles.map((r) => (
                       <option key={r.slug} value={r.slug}>
@@ -1084,7 +1366,7 @@ export default function AdminUsersPage() {
                   <select
                     value={formData.provider}
                     onChange={(e) => setFormData({ ...formData, provider: e.target.value })}
-                    className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-2.5 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
                   >
                     <option value="google">Google</option>
                     <option value="microsoft">Microsoft</option>
@@ -1095,14 +1377,79 @@ export default function AdminUsersPage() {
 
               <div>
                 <label className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300 mb-1">
-                  Access till date
+                  Access validity
                 </label>
-                <input
-                  type="date"
-                  value={formData.accessTillDate}
-                  onChange={(e) => setFormData({ ...formData, accessTillDate: e.target.value })}
-                  className="w-full rounded-md border border-neutral-300 dark:border-white/15 bg-transparent px-3 py-1.5 text-xs text-neutral-900 dark:text-white focus:outline-none"
-                />
+                <div className="flex flex-col gap-2">
+                  <select
+                    value={isUnlimitedRoleSlug(formData.userType) ? "unlimited" : formData.accessType}
+                    disabled={isUnlimitedRoleSlug(formData.userType)}
+                    onChange={(e) => {
+                      const nextMode = e.target.value;
+                      setFormData({
+                        ...formData,
+                        accessType: nextMode,
+                        accessTillDate:
+                          nextMode === "timed"
+                            ? resolveDefaultTimedDateForEdit(selectedUser)
+                            : "",
+                      });
+                    }}
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    {formData.accessType === "" && (
+                      <option value="" disabled>
+                        Select access validity (required on demotion)...
+                      </option>
+                    )}
+                    <option value="unlimited">Unlimited</option>
+                    <option value="timed">Timed Access</option>
+                  </select>
+
+                  {isUnlimitedRoleSlug(formData.userType) || formData.accessType === "unlimited" ? (
+                    <div className="inline-flex items-center gap-1.5 rounded-[12px] border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                      <InfinityIcon className="size-3.5 shrink-0" />
+                      <span>
+                        {isUnlimitedRoleSlug(formData.userType)
+                          ? "Unlimited (Locked for Admin & Super-Admin)"
+                          : "Unlimited — Never expires"}
+                      </span>
+                    </div>
+                  ) : formData.accessType === "" ? (
+                    <span className="font-mono text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      Demoting from Admin/Super-Admin: choose Timed Access or Unlimited.
+                    </span>
+                  ) : (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+                          Access Till (Default +30 days, customizable)
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              accessTillDate: computeTimedAccessDateString(),
+                            }))
+                          }
+                          className="font-mono text-[10px] text-indigo-600 dark:text-sky-300 hover:underline cursor-pointer"
+                        >
+                          Reset +30d
+                        </button>
+                      </div>
+                      <input
+                        type="date"
+                        required
+                        min={getMinFutureDateString()}
+                        value={formData.accessTillDate || computeTimedAccessDateString()}
+                        onChange={(e) =>
+                          setFormData({ ...formData, accessTillDate: e.target.value })
+                        }
+                        className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-mono text-neutral-900 dark:text-white focus:outline-none focus:border-neutral-400 dark:focus:border-white/30"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="pt-3 flex items-center justify-end gap-2 border-t border-neutral-200/80 dark:border-white/10">
@@ -1123,6 +1470,128 @@ export default function AdminUsersPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Inline Role Demotion Access Validity Modal (`Unlimited` vs `Timed Access` 30-Day Rule) */}
+      {demotionModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
+          <div className="relative w-full max-w-md rounded-[16px] border border-neutral-200 dark:border-white/15 bg-white dark:bg-[#121212] p-6 shadow-xl space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-200/80 dark:border-white/10">
+              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
+                Confirm Role Demotion &amp; Access Validity
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDemotionModal(null)}
+                className="rounded-[12px] p-1 text-neutral-400 hover:text-neutral-700 dark:hover:text-white cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+              Demoting{" "}
+              <span className="font-semibold text-neutral-900 dark:text-white">
+                {demotionModal.user?.name || demotionModal.user?.email}
+              </span>{" "}
+              from <span className="font-mono font-semibold">{demotionModal.prevRole}</span> to{" "}
+              <span className="font-mono font-semibold">{demotionModal.nextRole}</span>. Choose how
+              long their portal access should remain valid:
+            </p>
+
+            <div className="space-y-2">
+              <label className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+                Access validity *
+              </label>
+              <select
+                value={demotionModal.accessType}
+                onChange={(e) =>
+                  setDemotionModal((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          accessType: e.target.value,
+                          accessTillDate:
+                            e.target.value === "timed"
+                              ? prev.accessTillDate || computeTimedAccessDateString()
+                              : "",
+                        }
+                      : null
+                  )
+                }
+                className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs text-neutral-900 dark:text-white focus:outline-none cursor-pointer"
+              >
+                <option value="timed">Timed Access</option>
+                <option value="unlimited">Unlimited</option>
+              </select>
+
+              {demotionModal.accessType === "timed" ? (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+                      Access Till (Default +30 days, customizable)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDemotionModal((prev) =>
+                          prev ? { ...prev, accessTillDate: computeTimedAccessDateString() } : null
+                        )
+                      }
+                      className="font-mono text-[10px] text-indigo-600 dark:text-sky-300 hover:underline cursor-pointer"
+                    >
+                      Reset +30d
+                    </button>
+                  </div>
+                  <input
+                    type="date"
+                    required
+                    min={getMinFutureDateString()}
+                    value={demotionModal.accessTillDate || computeTimedAccessDateString()}
+                    onChange={(e) =>
+                      setDemotionModal((prev) =>
+                        prev ? { ...prev, accessTillDate: e.target.value } : null
+                      )
+                    }
+                    className="w-full rounded-[12px] border border-neutral-300 dark:border-white/15 bg-white dark:bg-[#161616] px-3 py-2 text-xs font-mono text-neutral-900 dark:text-white focus:outline-none"
+                  />
+                </div>
+              ) : (
+                <div className="inline-flex items-center gap-1.5 rounded-[12px] border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                  <InfinityIcon className="size-3.5 shrink-0" />
+                  <span>Unlimited — Never expires</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-200/80 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setDemotionModal(null)}
+                disabled={submitting}
+                className="rounded-[12px] border border-neutral-300 dark:border-white/15 px-3.5 py-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/5 transition cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() =>
+                  executeRolePatch(
+                    demotionModal.user,
+                    demotionModal.nextRole,
+                    demotionModal.accessType,
+                    demotionModal.accessTillDate
+                  )
+                }
+                className="rounded-[12px] bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                {submitting && <Loader2 className="size-3 animate-spin" />}
+                <span>Confirm Demotion</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

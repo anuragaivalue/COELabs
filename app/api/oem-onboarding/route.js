@@ -11,6 +11,7 @@ import {
   serializeOemOnboardingRow,
 } from "@/lib/oem-onboarding-db";
 import { PRIVACY_POLICY_VERSION } from "@/lib/privacy-policy";
+import { resolveAuditActor } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
@@ -75,9 +76,12 @@ export async function POST(request) {
 
     await ensureOemOnboardingsTable();
 
-    // Server-assigned Privacy Policy consent timestamp & version (never trust client-supplied values)
+    // Server-assigned Privacy Policy consent & audit actor (never trust client-supplied values)
     const privacyPolicyAcceptedAt = new Date();
     const privacyPolicyVersion = PRIVACY_POLICY_VERSION;
+    const auditCreatedBy = currentUser
+      ? resolveAuditActor(currentUser, "public")
+      : (data.contactEmail ? data.contactEmail.trim().toLowerCase().slice(0, 191) : "public");
 
     await prisma.$executeRaw`
       INSERT INTO oem_onboardings (
@@ -95,7 +99,9 @@ export async function POST(request) {
         submittedById,
         submittedBy,
         privacyPolicyAcceptedAt,
-        privacyPolicyVersion
+        privacyPolicyVersion,
+        createdBy,
+        updatedBy
       )
       VALUES (
         ${data.oemName},
@@ -112,7 +118,9 @@ export async function POST(request) {
         ${currentUser?.id ? Number(currentUser.id) : null},
         ${submittedByLabel},
         ${privacyPolicyAcceptedAt},
-        ${privacyPolicyVersion}
+        ${privacyPolicyVersion},
+        ${auditCreatedBy},
+        ${null}
       )
     `;
 

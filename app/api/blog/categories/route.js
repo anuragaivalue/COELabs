@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentBlogUser } from "@/lib/blog-auth";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   ensureUniqueCategorySlug,
   getPublicPostVisibilityWhere,
@@ -122,11 +123,14 @@ export async function POST(request) {
     const slug = await ensureUniqueCategorySlug(payload?.slug || name);
     const description = sanitizeOptionalText(payload?.description, 500);
 
+    const auditActor = resolveAuditActor(currentUser);
     const category = await prisma.blogCategory.create({
       data: {
         name,
         slug,
         description: description.provided ? description.value : null,
+        createdBy: auditActor,
+        updatedBy: auditActor,
       },
     });
 

@@ -2162,13 +2162,13 @@ export default function AdminNewContentPage() {
                 <div className="flex-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                   {/* Search Bar */}
                   <div className="relative flex-1 max-w-md">
-                    <Search className="size-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+                    <Search className="pointer-events-none size-3.5 absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" />
                     <input
                       type="text"
                       placeholder="Search content by title, OEM, ID, or keywords..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-8 pr-8 py-1.5 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
+                      className="w-full pl-11 pr-8 py-1.5 rounded-[12px] bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs text-neutral-900 dark:text-white placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 transition"
                     />
                     {searchQuery && (
                       <button

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getCurrentBlogUser } from "@/lib/blog-auth";
+import { resolveAuditActor } from "@/lib/audit";
 import { ensureUniqueTagSlug, getPublicPostVisibilityWhere } from "@/lib/blog-cms";
 
 export const dynamic = "force-dynamic";
@@ -117,8 +118,9 @@ export async function POST(request) {
     }
 
     const slug = await ensureUniqueTagSlug(payload?.slug || name);
+    const auditActor = resolveAuditActor(currentUser);
     const tag = await prisma.blogTag.create({
-      data: { name, slug },
+      data: { name, slug, createdBy: auditActor, updatedBy: auditActor },
     });
 
     return NextResponse.json({ success: true, tag }, { status: 201 });
