@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveOemLogoUrl } from "@/lib/gcs";
 import {
   addProductVideoSchema,
   buildYoutubeEmbedUrl,
@@ -9,6 +10,7 @@ import {
   getCdnVideoDisplayName,
   normalizeYoutubeInput,
   resolvePlayableCdnUrl,
+  resolveResourceFileUrl,
 } from "@/lib/product-videos";
 
 export const dynamic = "force-dynamic";
@@ -43,12 +45,63 @@ function serializeCdnRow(row) {
   };
 }
 
+function serializeDocumentRow(row) {
+  const fileName = String(row.fileName || "").trim();
+  return {
+    id: row.id,
+    contentID: row.contentID,
+    contentIdKey: row.contentIdKey,
+    fileName,
+    fileUrl: resolveResourceFileUrl(fileName, "resources"),
+  };
+}
+
+function serializePlaybookRow(row) {
+  const fileName = String(row.fileName || "").trim();
+  return {
+    id: row.id,
+    contentID: row.contentID,
+    contentIdKey: row.contentIdKey,
+    fileName,
+    fileUrl: resolveResourceFileUrl(fileName, "playbooks"),
+    createdAt: row.createdAt ? new Date(row.createdAt).toISOString() : null,
+  };
+}
+
+function indexRowsByContent(rows, serializeFn) {
+  const byKey = new Map();
+  const byId = new Map();
+  for (const row of rows) {
+    const serialized = serializeFn(row);
+    const idStr = String(row.contentID || "").trim();
+    const keyStr = String(row.contentIdKey || "").trim();
+    if (keyStr) {
+      if (!byKey.has(keyStr)) byKey.set(keyStr, []);
+      byKey.get(keyStr).push(serialized);
+    }
+    if (idStr) {
+      if (!byId.has(idStr)) byId.set(idStr, []);
+      byId.get(idStr).push(serialized);
+    }
+  }
+  return { byKey, byId };
+}
+
+function collectProductItems(indexMap, idStr, keyStr) {
+  const deduped = new Map();
+  for (const item of indexMap.byId.get(idStr) || []) deduped.set(item.id, item);
+  if (keyStr) {
+    for (const item of indexMap.byKey.get(keyStr) || []) deduped.set(item.id, item);
+  }
+  return Array.from(deduped.values());
+}
+
 /**
  * GET /api/admin/product-videos
- * RBAC-protected (`admin.product_videos`).
- * Extracts all `content`, `ytvideos`, and `cdnvideos` rows directly from existing
- * MySQL columns, sorts products alphabetically (`A -> Z`), and separates
- * `cdnVideos` and `ytVideos` per product.
+ * RBAC-protected (`admin.product_videos` — Resources console).
+ * Extracts existing `content`, `ytvideos`, `cdnvideos`, `contentresources` (Documents),
+ * `contentplaybooks` (Playbooks), and `contentcategory` (Tags) rows from MySQL
+ * with zero schema alterations.
  */
 export async function GET(request) {
   try {
@@ -63,8 +116,9 @@ export async function GET(request) {
       .toLowerCase();
     const filter = (searchParams.get("filter") || "all").trim().toLowerCase();
     const tagFilter = (searchParams.get("tag") || "").trim().toLowerCase();
+    const oemFilter = (searchParams.get("oem") || "").trim().toLowerCase();
 
-    const [contentRows, ytRows, cdnRows, catRows] = await Promise.all([
+    const [contentRows, oemRows, ytRows, cdnRows, docRows, playbookRows, catRows] = await Promise.all([
       prisma.content.findMany({
         select: {
           id: true,
@@ -76,43 +130,28 @@ export async function GET(request) {
           comingSoon: true,
         },
       }),
+      prisma.oem.findMany({
+        select: { oemName: true, logo: true },
+      }),
       prisma.ytvideos.findMany({ orderBy: { id: "asc" } }),
       prisma.cdnvideos.findMany({ orderBy: { id: "asc" } }),
+      prisma.contentresources.findMany({ orderBy: { id: "asc" } }),
+      prisma.contentplaybooks.findMany({ orderBy: { id: "asc" } }),
       prisma.contentcategory.findMany({ orderBy: { id: "asc" } }),
     ]);
 
-    // Index existing ytvideos & cdnvideos by both numeric contentID and string contentIdKey
-    const ytByContentKey = new Map();
-    const ytByContentId = new Map();
-    for (const row of ytRows) {
-      const serialized = serializeYoutubeRow(row);
-      const idStr = String(row.contentID || "").trim();
-      const keyStr = String(row.contentIdKey || "").trim();
-      if (keyStr) {
-        if (!ytByContentKey.has(keyStr)) ytByContentKey.set(keyStr, []);
-        ytByContentKey.get(keyStr).push(serialized);
-      }
-      if (idStr) {
-        if (!ytByContentId.has(idStr)) ytByContentId.set(idStr, []);
-        ytByContentId.get(idStr).push(serialized);
+    const oemLogoMap = new Map();
+    for (const o of oemRows) {
+      const key = String(o.oemName || "").trim().toLowerCase();
+      if (key && o.logo) {
+        oemLogoMap.set(key, o.logo);
       }
     }
 
-    const cdnByContentKey = new Map();
-    const cdnByContentId = new Map();
-    for (const row of cdnRows) {
-      const serialized = serializeCdnRow(row);
-      const idStr = String(row.contentID || "").trim();
-      const keyStr = String(row.contentIdKey || "").trim();
-      if (keyStr) {
-        if (!cdnByContentKey.has(keyStr)) cdnByContentKey.set(keyStr, []);
-        cdnByContentKey.get(keyStr).push(serialized);
-      }
-      if (idStr) {
-        if (!cdnByContentId.has(idStr)) cdnByContentId.set(idStr, []);
-        cdnByContentId.get(idStr).push(serialized);
-      }
-    }
+    const ytIndex = indexRowsByContent(ytRows, serializeYoutubeRow);
+    const cdnIndex = indexRowsByContent(cdnRows, serializeCdnRow);
+    const docIndex = indexRowsByContent(docRows, serializeDocumentRow);
+    const playbookIndex = indexRowsByContent(playbookRows, serializePlaybookRow);
 
     const catByContentKey = new Map();
     const catByContentId = new Map();
@@ -140,6 +179,7 @@ export async function GET(request) {
     }
 
     const availableTagsSet = new Set();
+    const oemCountsMap = new Map();
 
     // Group products and sort strictly alphabetically (`A -> Z`) by resolved display title
     const products = contentRows
@@ -147,18 +187,16 @@ export async function GET(request) {
         const idStr = String(item.id);
         const keyStr = String(item.idKey || "").trim();
 
-        // Deduplicate by row `id` when combining key + numeric matches
-        const ytMap = new Map();
-        for (const v of ytByContentId.get(idStr) || []) ytMap.set(v.id, v);
-        if (keyStr) {
-          for (const v of ytByContentKey.get(keyStr) || []) ytMap.set(v.id, v);
-        }
-
-        const cdnMap = new Map();
-        for (const v of cdnByContentId.get(idStr) || []) cdnMap.set(v.id, v);
-        if (keyStr) {
-          for (const v of cdnByContentKey.get(keyStr) || []) cdnMap.set(v.id, v);
-        }
+        const ytVideos = collectProductItems(ytIndex, idStr, keyStr);
+        const cdnVideos = collectProductItems(cdnIndex, idStr, keyStr).sort((a, b) =>
+          a.videoName.localeCompare(b.videoName, undefined, { sensitivity: "base" })
+        );
+        const documents = collectProductItems(docIndex, idStr, keyStr).sort((a, b) =>
+          a.fileName.localeCompare(b.fileName, undefined, { sensitivity: "base" })
+        );
+        const playbooks = collectProductItems(playbookIndex, idStr, keyStr).sort((a, b) =>
+          a.fileName.localeCompare(b.fileName, undefined, { sensitivity: "base" })
+        );
 
         const tagMap = new Map();
         for (const t of catByContentId.get(idStr) || []) {
@@ -174,21 +212,26 @@ export async function GET(request) {
         );
         for (const t of tags) availableTagsSet.add(t.label);
 
-        const ytVideos = Array.from(ytMap.values());
-        const cdnVideos = Array.from(cdnMap.values()).sort((a, b) =>
-          a.videoName.localeCompare(b.videoName, undefined, { sensitivity: "base" })
-        );
+        const oemName = (item.oem || "").trim();
+        if (oemName) {
+          oemCountsMap.set(oemName, (oemCountsMap.get(oemName) || 0) + 1);
+        }
+        const rawLogo = (item.oemImage || "").trim() || oemLogoMap.get(oemName.toLowerCase()) || "";
+        const oemLogoUrl = resolveOemLogoUrl(rawLogo);
 
         return {
           id: item.id,
           idKey: item.idKey,
           title: (item.head || "").trim() || `Product #${item.id}`,
-          oem: (item.oem || "").trim(),
+          oem: oemName,
+          oemLogoUrl,
           contentStatus: item.contentStatus || "draft",
           comingSoon: item.comingSoon || "No",
           tags,
           cdnVideos,
           ytVideos,
+          documents,
+          playbooks,
         };
       })
       .sort((a, b) =>
@@ -201,25 +244,59 @@ export async function GET(request) {
     const availableTags = Array.from(availableTagsSet).sort((a, b) =>
       a.localeCompare(b, undefined, { sensitivity: "base" })
     );
+    const availableOems = Array.from(oemCountsMap.entries())
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
 
     const stats = {
       totalProducts: products.length,
       productsWithVideos: products.filter(
         (p) => p.cdnVideos.length > 0 || p.ytVideos.length > 0
       ).length,
+      productsWithResources: products.filter(
+        (p) =>
+          p.cdnVideos.length > 0 ||
+          p.ytVideos.length > 0 ||
+          p.documents.length > 0 ||
+          p.playbooks.length > 0
+      ).length,
       totalCdnVideos: cdnRows.length,
       totalYoutubeVideos: ytRows.length,
+      totalDocuments: docRows.length,
+      totalPlaybooks: playbookRows.length,
     };
 
     let filtered = products;
     if (filter === "with-videos") {
       filtered = filtered.filter((p) => p.cdnVideos.length > 0 || p.ytVideos.length > 0);
-    } else if (filter === "missing-videos") {
-      filtered = filtered.filter((p) => p.cdnVideos.length === 0 && p.ytVideos.length === 0);
+    } else if (filter === "with-documents") {
+      filtered = filtered.filter((p) => p.documents.length > 0);
+    } else if (filter === "with-playbooks") {
+      filtered = filtered.filter((p) => p.playbooks.length > 0);
+    } else if (filter === "with-resources") {
+      filtered = filtered.filter(
+        (p) =>
+          p.cdnVideos.length > 0 ||
+          p.ytVideos.length > 0 ||
+          p.documents.length > 0 ||
+          p.playbooks.length > 0
+      );
+    } else if (filter === "missing-videos" || filter === "missing-resources") {
+      filtered = filtered.filter(
+        (p) =>
+          p.cdnVideos.length === 0 &&
+          p.ytVideos.length === 0 &&
+          p.documents.length === 0 &&
+          p.playbooks.length === 0
+      );
     } else if (filter === "cdn-only") {
       filtered = filtered.filter((p) => p.cdnVideos.length > 0);
     } else if (filter === "yt-only") {
       filtered = filtered.filter((p) => p.ytVideos.length > 0);
+    }
+
+    if (oemFilter && oemFilter !== "all") {
+      filtered = filtered.filter((p) => p.oem.toLowerCase() === oemFilter);
     }
 
     if (tagFilter && tagFilter !== "all") {
@@ -258,7 +335,13 @@ export async function GET(request) {
         ) {
           return true;
         }
-        return p.ytVideos.some((v) => v.ytCode.toLowerCase().includes(search));
+        if (p.ytVideos.some((v) => v.ytCode.toLowerCase().includes(search))) {
+          return true;
+        }
+        if (p.documents.some((d) => d.fileName.toLowerCase().includes(search))) {
+          return true;
+        }
+        return p.playbooks.some((pb) => pb.fileName.toLowerCase().includes(search));
       });
     }
 
@@ -266,12 +349,13 @@ export async function GET(request) {
       success: true,
       products: filtered,
       availableTags,
+      availableOems,
       stats,
     });
   } catch (error) {
     console.error("[GET /api/admin/product-videos] Error:", error?.message || error);
     return NextResponse.json(
-      { success: false, message: "Failed to load product videos." },
+      { success: false, message: "Failed to load catalog resources." },
       { status: 500 }
     );
   }
@@ -280,8 +364,8 @@ export async function GET(request) {
 /**
  * POST /api/admin/product-videos
  * RBAC-protected (`admin.product_videos`).
- * Inserts a new YouTube (`ytvideos`) or CDN (`cdnvideos`) video row linked to an
- * existing `content` product using exact `contentID` + `contentIdKey` values.
+ * Inserts a new YouTube (`ytvideos`), CDN (`cdnvideos`), Document (`contentresources`),
+ * or Playbook (`contentplaybooks`) row linked to an existing `content` product.
  */
 export async function POST(request) {
   try {
@@ -293,7 +377,7 @@ export async function POST(request) {
     const body = await request.json().catch(() => null);
     const parsed = addProductVideoSchema.safeParse(body);
     if (!parsed.success) {
-      const firstMsg = parsed.error.issues?.[0]?.message || "Invalid video details.";
+      const firstMsg = parsed.error.issues?.[0]?.message || "Invalid resource details.";
       const errors = {};
       for (const issue of parsed.error.issues || []) {
         const key = issue.path.join(".") || "form";
@@ -355,30 +439,72 @@ export async function POST(request) {
       );
     }
 
-    const created = await prisma.cdnvideos.create({
+    if (input.source === "cdn") {
+      const created = await prisma.cdnvideos.create({
+        data: {
+          contentID,
+          contentIdKey,
+          cdnUrl: input.cdnUrl.trim(),
+          videoName: input.videoName.trim(),
+          videoDescription: (input.videoDescription || "").trim(),
+        },
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          source: "cdn",
+          productTitle: product.head,
+          video: serializeCdnRow(created),
+          message: `Added CDN video "${created.videoName}" to "${product.head}".`,
+        },
+        { status: 201 }
+      );
+    }
+
+    if (input.source === "document") {
+      const created = await prisma.contentresources.create({
+        data: {
+          contentID,
+          contentIdKey,
+          fileName: input.fileName.trim(),
+        },
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          source: "document",
+          productTitle: product.head,
+          document: serializeDocumentRow(created),
+          message: `Added document "${created.fileName}" to "${product.head}".`,
+        },
+        { status: 201 }
+      );
+    }
+
+    const created = await prisma.contentplaybooks.create({
       data: {
         contentID,
         contentIdKey,
-        cdnUrl: input.cdnUrl.trim(),
-        videoName: input.videoName.trim(),
-        videoDescription: (input.videoDescription || "").trim(),
+        fileName: input.fileName.trim(),
       },
     });
 
     return NextResponse.json(
       {
         success: true,
-        source: "cdn",
+        source: "playbook",
         productTitle: product.head,
-        video: serializeCdnRow(created),
-        message: `Added CDN video "${created.videoName}" to "${product.head}".`,
+        playbook: serializePlaybookRow(created),
+        message: `Added playbook "${created.fileName}" to "${product.head}".`,
       },
       { status: 201 }
     );
   } catch (error) {
     console.error("[POST /api/admin/product-videos] Error:", error?.message || error);
     return NextResponse.json(
-      { success: false, message: "Failed to add product video." },
+      { success: false, message: "Failed to add resource." },
       { status: 500 }
     );
   }

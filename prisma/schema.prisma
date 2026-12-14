@@ -65,9 +65,12 @@ model userlist {
   userType       String
   provider       String @default("google")
   profileImage   String
-  accessToken    String
-  accessTillDate String
-  roleId         Int?
+  accessToken             String
+  accessTillDate          String
+  roleId                  Int?
+  // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
+  privacyPolicyAcceptedAt DateTime?
+  privacyPolicyVersion    String?   @db.VarChar(32)
 
   // Normalized RBAC relation (non-destructive optional FK to `roles.id`)
   assignedRole Role?  @relation("UserAssignedRole", fields: [roleId], references: [id], onDelete: SetNull)
@@ -263,8 +266,11 @@ model requesteduserlist {
   userAccessKeys   String @default("")
   otp              String @default("")
   otpTime          String @default("")
-  status           String @default("Requested")
-  adminComment     String @default("")
+  status                  String    @default("Requested")
+  adminComment            String    @default("")
+  // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
+  privacyPolicyAcceptedAt DateTime?
+  privacyPolicyVersion    String?   @db.VarChar(32)
 }
 
 model rssfeeds {
@@ -324,9 +330,12 @@ model User {
   email         String?   @unique
   emailVerified DateTime? @map("email_verified")
   image         String?
-  role          String?   @default("user")
-  provider      String?   @default("google")
-  createdAt     DateTime  @default(now()) @map("created_at")
+  role                    String?   @default("user")
+  provider                String?   @default("google")
+  // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
+  privacyPolicyAcceptedAt DateTime?
+  privacyPolicyVersion    String?   @db.VarChar(32)
+  createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
   accounts      Account[]
@@ -639,10 +648,13 @@ model OemOnboarding {
   adminNote      String?             @db.Text
   submittedById  Int?
   submittedBy    String?             @db.VarChar(191)
-  reviewedById   Int?
-  reviewedByName String?             @db.VarChar(191)
-  reviewedAt     DateTime?
-  createdAt      DateTime            @default(now())
+  reviewedById            Int?
+  reviewedByName          String?             @db.VarChar(191)
+  reviewedAt              DateTime?
+  // Additive nullable Privacy Policy consent tracking (server-assigned; null for legacy rows)
+  privacyPolicyAcceptedAt DateTime?
+  privacyPolicyVersion    String?             @db.VarChar(32)
+  createdAt               DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
   @@index([status], map: "idx_oem_onboarding_status")

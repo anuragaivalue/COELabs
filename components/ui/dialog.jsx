@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
   X,
@@ -15,12 +15,14 @@ import { OemImage } from "@/components/ui/oem-image";
 import { IValueEmblem } from "@/components/ui/ivalue-logo";
 import { stackControlsData } from "@/data/stack-controls";
 
-export function Dialog({ open, onClose, stack }) {
-  const [mounted, setMounted] = useState(false);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export function Dialog({ open, onClose, stack }) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Handle ESC key and scroll locking
   useEffect(() => {

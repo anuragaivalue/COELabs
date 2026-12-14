@@ -60,10 +60,22 @@ export function OemPartnersSection({
   const initialPartnerParam = searchParams.get("partner") || "";
   const [localSearchQuery, setLocalSearchQuery] = useState(initialPartnerParam);
   const [selectedOem, setSelectedOem] = useState("All");
-  const [visibleCount, setVisibleCount] = useState(12);
 
   const isControlledSearch = typeof unifiedSearchQuery === "string";
   const searchQuery = isControlledSearch ? unifiedSearchQuery : localSearchQuery;
+
+  const [visibleState, setVisibleState] = useState({ query: searchQuery, count: 12 });
+  const visibleCount = visibleState.query === searchQuery ? visibleState.count : 12;
+  const setVisibleCount = useCallback(
+    (updater) => {
+      setVisibleState((prev) => {
+        const current = prev.query === searchQuery ? prev.count : 12;
+        const nextCount = typeof updater === "function" ? updater(current) : updater;
+        return { query: searchQuery, count: nextCount };
+      });
+    },
+    [searchQuery]
+  );
 
   const setSearchQuery = useCallback(
     (nextVal, options) => {
@@ -75,11 +87,6 @@ export function OemPartnersSection({
     },
     [isControlledSearch, onUnifiedSearchChange]
   );
-
-  // Reset pagination whenever unified search changes
-  useEffect(() => {
-    setVisibleCount(12);
-  }, [searchQuery]);
 
   // Live DB-backed content rows (NO local/static fallback)
   const [solutions, setSolutions] = useState([]);
@@ -117,7 +124,11 @@ export function OemPartnersSection({
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchLiveSolutions(controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        fetchLiveSolutions(controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [fetchLiveSolutions]);
 
@@ -138,7 +149,7 @@ export function OemPartnersSection({
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [searchParams, setSearchQuery]);
+  }, [searchParams, setSearchQuery, setVisibleCount]);
 
   const clearPartnerUrlParam = () => {
     if (typeof onClearUnifiedSearch === "function") {

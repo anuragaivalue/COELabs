@@ -9,18 +9,12 @@ import {
   CheckCircle2,
   Clock,
   Database,
-  Download,
-  ExternalLink,
   Eye,
   FileText,
-  Film,
-  Image as ImageIcon,
   Link2,
   Loader2,
-  MessageSquare,
   RefreshCw,
   Rocket,
-  Save,
   Search,
   ShieldCheck,
   Sparkles,
@@ -28,10 +22,6 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  OEM_ONBOARDING_STATUSES,
-  oemOnboardingAdminUpdateSchema,
-} from "@/lib/validations/oem-onboarding";
 
 /**
  * ============================================================================
@@ -98,22 +88,8 @@ function formatDateTime(iso) {
   }
 }
 
-function formatFileSize(bytes) {
-  const value = Number(bytes || 0);
-  if (!value) return "—";
-  if (value < 1024) return `${value} B`;
-  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
-  return `${(value / (1024 * 1024)).toFixed(2)} MB`;
-}
-
 function getStatusMeta(status) {
   return STATUS_META[status] || STATUS_META.PENDING;
-}
-
-function buildDownloadHref(proxyUrl) {
-  if (!proxyUrl) return "#";
-  if (!proxyUrl.startsWith("/api/oem-onboarding/media")) return proxyUrl;
-  return proxyUrl.includes("?") ? `${proxyUrl}&download=1` : `${proxyUrl}?download=1`;
 }
 
 /**
@@ -176,14 +152,7 @@ export default function AdminOemOnboardingPage() {
   // Feedback banner
   const [toast, setToast] = useState(null); // { type: "success" | "error", text: string }
 
-  // Detail modal state
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [reviewStatus, setReviewStatus] = useState("PENDING");
-  const [reviewNote, setReviewNote] = useState("");
-  const [reviewError, setReviewError] = useState("");
-  const [savingReview, setSavingReview] = useState(false);
-
-  // Delete confirmation modal state
+  // Delete confirmation modal state (Inspect now navigates to `/dashboard/admin/oem-onboarding/[id]`)
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -269,19 +238,17 @@ export default function AdminOemOnboardingPage() {
     };
   }, []);
 
-  // Close open modals on Escape key
+  // Close delete modal on Escape key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key !== "Escape") return;
       if (deleteTarget && !deleting) {
         setDeleteTarget(null);
-      } else if (selectedItem && !savingReview) {
-        setSelectedItem(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [deleteTarget, deleting, selectedItem, savingReview]);
+  }, [deleteTarget, deleting]);
 
   const filteredSubmissions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -302,56 +269,6 @@ export default function AdminOemOnboardingPage() {
     });
   }, [submissions, searchQuery, statusFilter]);
 
-  const openDetailModal = (item) => {
-    setSelectedItem(item);
-    setReviewStatus(item.status || "PENDING");
-    setReviewNote(item.adminNote || "");
-    setReviewError("");
-  };
-
-  const handleSaveReview = async (e) => {
-    e.preventDefault();
-    if (!selectedItem || savingReview) return;
-    setReviewError("");
-
-    // Client-side Zod validation matching PATCH /api/admin/oem-onboarding/[id]
-    const parsed = oemOnboardingAdminUpdateSchema.safeParse({
-      status: reviewStatus,
-      adminNote: reviewNote,
-    });
-
-    if (!parsed.success) {
-      const firstIssue = parsed.error.issues?.[0]?.message || "Invalid review update.";
-      setReviewError(firstIssue);
-      return;
-    }
-
-    setSavingReview(true);
-    try {
-      const res = await fetch(`/api/admin/oem-onboarding/${selectedItem.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsed.data),
-      });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
-        throw new Error(data?.message || "Failed to update submission review.");
-      }
-
-      const updated = data.submission;
-      setSelectedItem(updated);
-      await fetchSubmissions({ silent: true });
-      showToast(
-        "success",
-        `Updated ${updated.oemName} (#${updated.id}) to ${getStatusMeta(updated.status).label}.`
-      );
-    } catch (err) {
-      setReviewError(err?.message || "Could not save review changes.");
-    } finally {
-      setSavingReview(false);
-    }
-  };
-
   const handleConfirmDelete = async () => {
     if (!deleteTarget || deleting) return;
     setDeleting(true);
@@ -368,9 +285,6 @@ export default function AdminOemOnboardingPage() {
       const deletedId = deleteTarget.id;
       const gcpDeleted = data?.gcpCleanup?.deletedCount ?? 0;
 
-      if (selectedItem?.id === deletedId) {
-        setSelectedItem(null);
-      }
       setDeleteTarget(null);
       await fetchSubmissions({ silent: true });
       showToast(
@@ -709,14 +623,14 @@ export default function AdminOemOnboardingPage() {
 
                       <td className="px-4 py-3.5 text-right align-middle whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => openDetailModal(item)}
+                          {/* Dedicated full-page Inspect route (replaces legacy modal popup) */}
+                          <Link
+                            href={`/dashboard/admin/oem-onboarding/${item.id}`}
                             className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] border border-neutral-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-neutral-800 transition-colors hover:border-[#0b63d6]/40 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10"
                           >
                             <Eye className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
                             <span>Inspect</span>
-                          </button>
+                          </Link>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(item)}
@@ -737,379 +651,7 @@ export default function AdminOemOnboardingPage() {
         )}
       </section>
 
-      {/* Detail Review Modal (portaled to document.body at z-index 60) */}
-      {selectedItem &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div
-            style={{ zIndex: 60 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-            onClick={() => {
-              if (!savingReview) setSelectedItem(null);
-            }}
-          >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="oem-onboarding-detail-title"
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-[16px] border border-neutral-200 bg-white shadow-2xl dark:border-white/15 dark:bg-[#0d111a]"
-          >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b border-neutral-200/80 px-5 py-4 dark:border-white/10 sm:px-6">
-              <div className="flex items-center gap-4 min-w-0">
-                <OnboardingLogoBadge
-                  src={selectedItem.logoProxyUrl}
-                  name={selectedItem.oemName}
-                  size="lg"
-                />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2
-                      id="oem-onboarding-detail-title"
-                      className="truncate text-lg font-bold text-neutral-900 dark:text-white sm:text-xl"
-                    >
-                      {selectedItem.oemName}
-                    </h2>
-                    <span className="font-mono text-xs text-neutral-400">
-                      #{selectedItem.id}
-                    </span>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
-                        getStatusMeta(selectedItem.status).chipClass
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          getStatusMeta(selectedItem.status).dotClass
-                        )}
-                      />
-                      {getStatusMeta(selectedItem.status).label}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                    <span>{selectedItem.contactEmail || "No contact email provided"}</span>
-                    <span>•</span>
-                    <span>Submitted {formatDateTime(selectedItem.createdAt)}</span>
-                    {selectedItem.submittedBy && (
-                      <>
-                        <span>•</span>
-                        <span>By {selectedItem.submittedBy}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => !savingReview && setSelectedItem(null)}
-                aria-label="Close detail dialog"
-                className="cursor-pointer rounded-[12px] border border-neutral-200 p-2 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900 dark:border-white/10 dark:text-neutral-400 dark:hover:bg-white/10 dark:hover:text-white"
-              >
-                <X className="size-4" />
-              </button>
-            </div>
-
-            {/* Modal Scrollable Body */}
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-              {/* Details Summary */}
-              <div className="rounded-[16px] border border-neutral-200/90 bg-neutral-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                  OEM Solution Details
-                </h3>
-                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
-                  {selectedItem.details}
-                </p>
-                {selectedItem.logoFilename && (
-                  <p className="mt-3 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                    Logo file: <span className="text-neutral-800 dark:text-neutral-200">{selectedItem.logoFilename}</span>
-                  </p>
-                )}
-              </div>
-
-              {/* PDF / Video / Media Documentation */}
-              <div className="rounded-[16px] border border-neutral-200/90 bg-white p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    PDF / Video / Media Documentation
-                  </h3>
-                  <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {selectedItem.documentation?.length || 0} uploaded
-                  </span>
-                </div>
-
-                {!selectedItem.documentation || selectedItem.documentation.length === 0 ? (
-                  <p className="mt-2.5 text-xs text-neutral-500 dark:text-neutral-400">
-                    No documentation or media files were uploaded with this submission.
-                  </p>
-                ) : (
-                  <div className="mt-3 space-y-3">
-                    {selectedItem.documentation.map((doc, idx) => {
-                      const kind = (doc.kind || "PDF").toUpperCase();
-                      const isVideo = kind === "VIDEO" || (doc.mimeType || "").startsWith("video/");
-                      const isImage = kind === "IMAGE" || (doc.mimeType || "").startsWith("image/");
-                      const proxyHref = doc.proxyUrl || doc.url;
-
-                      return (
-                        <div
-                          key={`${doc.gcsPath || doc.url || idx}`}
-                          className="rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3 dark:border-white/10 dark:bg-black/30"
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-[#0b63d6] dark:border-white/10 dark:bg-white/5 dark:text-sky-400">
-                                {isVideo ? (
-                                  <Film className="size-4" />
-                                ) : isImage ? (
-                                  <ImageIcon className="size-4" />
-                                ) : (
-                                  <FileText className="size-4" />
-                                )}
-                              </div>
-                              <div className="min-w-0">
-                                <p className="truncate text-xs font-semibold text-neutral-900 dark:text-white">
-                                  {doc.name}
-                                </p>
-                                <p className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
-                                  {kind} • {formatFileSize(doc.sizeBytes)}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 shrink-0">
-                              {proxyHref && (
-                                <>
-                                  <a
-                                    href={proxyHref}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 rounded-[10px] border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-                                  >
-                                    <ExternalLink className="size-3" />
-                                    <span>Open</span>
-                                  </a>
-                                  <a
-                                    href={buildDownloadHref(proxyHref)}
-                                    className="inline-flex items-center gap-1 rounded-[10px] border border-neutral-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-neutral-700 hover:bg-neutral-100 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-                                  >
-                                    <Download className="size-3" />
-                                    <span>Download</span>
-                                  </a>
-                                </>
-                              )}
-                            </div>
-                          </div>
-
-                          {isVideo && proxyHref && (
-                            <div className="mt-3 overflow-hidden rounded-[12px] border border-neutral-200 bg-black dark:border-white/10">
-                              <video
-                                controls
-                                preload="metadata"
-                                src={proxyHref}
-                                className="max-h-64 w-full"
-                              />
-                            </div>
-                          )}
-
-                          {isImage && proxyHref && (
-                            <div className="mt-3 overflow-hidden rounded-[12px] border border-neutral-200 bg-white p-2 dark:border-white/10 dark:bg-neutral-950">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={proxyHref}
-                                alt={doc.name}
-                                loading="lazy"
-                                className="max-h-56 w-auto rounded-lg object-contain"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Demo Video Flow / Media Links */}
-              <div className="rounded-[16px] border border-neutral-200/90 bg-white p-4 dark:border-white/10 dark:bg-white/[0.02]">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    Demo Video Flow / Media Links
-                  </h3>
-                  <span className="font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
-                    {selectedItem.demoLinks?.length || 0} link
-                    {(selectedItem.demoLinks?.length || 0) === 1 ? "" : "s"}
-                  </span>
-                </div>
-
-                {!selectedItem.demoLinks || selectedItem.demoLinks.length === 0 ? (
-                  <p className="mt-2.5 text-xs text-neutral-500 dark:text-neutral-400">
-                    No external demo video flow or media links were provided.
-                  </p>
-                ) : (
-                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {selectedItem.demoLinks.map((link, idx) => (
-                      <a
-                        key={`${link.url}-${idx}`}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="group flex items-start justify-between gap-3 rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3 transition-colors hover:border-[#0b63d6]/40 hover:bg-white dark:border-white/10 dark:bg-black/30 dark:hover:border-sky-400/40"
-                      >
-                        <div className="min-w-0">
-                          <span className="inline-block rounded-full border border-[#0b63d6]/20 bg-[#0b63d6]/5 px-2 py-0.5 font-mono text-[10px] font-medium text-[#0b63d6] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300">
-                            {link.type || "Demo Video"}
-                          </span>
-                          <p className="mt-1.5 truncate text-xs font-semibold text-neutral-900 group-hover:text-[#0b63d6] dark:text-white dark:group-hover:text-sky-400">
-                            {link.title}
-                          </p>
-                          <p className="mt-0.5 truncate font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
-                            {link.url}
-                          </p>
-                        </div>
-                        <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-neutral-400 group-hover:text-[#0b63d6] dark:group-hover:text-sky-400" />
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Comments & Requests */}
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="rounded-[16px] border border-neutral-200/90 bg-neutral-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    <MessageSquare className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
-                    <span>Comments</span>
-                  </div>
-                  <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-                    {selectedItem.comments || "No additional comments provided."}
-                  </p>
-                </div>
-
-                <div className="rounded-[16px] border border-neutral-200/90 bg-neutral-50/70 p-4 dark:border-white/10 dark:bg-white/[0.03]">
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                    <Sparkles className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
-                    <span>Requests</span>
-                  </div>
-                  <p className="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-                    {selectedItem.requests || "No specific lab or POC requests provided."}
-                  </p>
-                </div>
-              </div>
-
-              {/* Admin Review Workflow Form */}
-              <form
-                onSubmit={handleSaveReview}
-                className="rounded-[16px] border border-[#0b63d6]/25 bg-[#0b63d6]/[0.03] p-4 dark:border-sky-400/25 dark:bg-sky-500/[0.05]"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0b63d6] dark:text-sky-300">
-                    COE Admin Review Decision
-                  </h3>
-                  {selectedItem.reviewedAt && (
-                    <span className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
-                      Last reviewed by {selectedItem.reviewedByName || "Admin"} on{" "}
-                      {formatDateTime(selectedItem.reviewedAt)}
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div>
-                    <label
-                      htmlFor="oem-review-status"
-                      className="block text-xs font-semibold text-neutral-700 dark:text-neutral-200"
-                    >
-                      Onboarding Status
-                    </label>
-                    <select
-                      id="oem-review-status"
-                      value={reviewStatus}
-                      onChange={(e) => setReviewStatus(e.target.value)}
-                      className="mt-1.5 w-full rounded-[12px] border border-neutral-200 bg-white px-3 py-2.5 text-xs font-medium text-neutral-900 focus:border-[#0b63d6] focus:outline-none focus:ring-2 focus:ring-[#0b63d6]/15 dark:border-white/15 dark:bg-[#0d111a] dark:text-white dark:focus:border-sky-400"
-                    >
-                      {OEM_ONBOARDING_STATUSES.map((st) => (
-                        <option
-                          key={st}
-                          value={st}
-                          className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
-                        >
-                          {getStatusMeta(st).label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="sm:col-span-2">
-                    <label
-                      htmlFor="oem-review-note"
-                      className="block text-xs font-semibold text-neutral-700 dark:text-neutral-200"
-                    >
-                      Internal Review Note (Optional)
-                    </label>
-                    <textarea
-                      id="oem-review-note"
-                      rows={2}
-                      maxLength={3000}
-                      value={reviewNote}
-                      onChange={(e) => setReviewNote(e.target.value)}
-                      placeholder="Record architecture review notes, next steps, or lab provisioning requirements..."
-                      className="mt-1.5 w-full rounded-[12px] border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-[#0b63d6] focus:outline-none focus:ring-2 focus:ring-[#0b63d6]/15 dark:border-white/15 dark:bg-[#0d111a] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-sky-400"
-                    />
-                  </div>
-                </div>
-
-                {reviewError && (
-                  <p className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
-                    <AlertCircle className="size-3.5 shrink-0" />
-                    <span>{reviewError}</span>
-                  </p>
-                )}
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(selectedItem)}
-                    disabled={savingReview}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] border border-rose-200 bg-white px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
-                  >
-                    <Trash2 className="size-3.5" />
-                    <span>Delete Submission</span>
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedItem(null)}
-                      disabled={savingReview}
-                      className="cursor-pointer rounded-[12px] border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
-                    >
-                      Close
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={savingReview}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-[12px] bg-[#0b63d6] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0953b8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-500 dark:text-neutral-950 dark:hover:bg-sky-400"
-                    >
-                      {savingReview ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Save className="size-3.5" />
-                      )}
-                      <span>{savingReview ? "Saving..." : "Save Review"}</span>
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>,
-          document.body
-        )}
-
-      {/* Delete Confirmation Modal (portaled sibling above the review popup at z-index 100) */}
+      {/* Delete Confirmation Modal */}
       {deleteTarget &&
         typeof document !== "undefined" &&
         createPortal(

@@ -116,7 +116,7 @@ export function MultiplierView({ data }) {
 
   const relatedMarketplace = useMemo(
     () => (Array.isArray(data?.relatedMarketplace) ? data.relatedMarketplace : []),
-    [data?.relatedMarketplace]
+    [data]
   );
 
   const stackMarketplaceCount = useMemo(

@@ -26,7 +26,7 @@ async function verifyAdminSession(request = null) {
  */
 export async function GET(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -43,11 +43,12 @@ export async function GET(request) {
     const isAll = limitParam === "all";
     const limit = isAll ? 1000 : Math.max(1, parseInt(limitParam || "10", 10));
 
-    // Fetch all requested users joined with content
+    // Fetch all requested users joined with content (includes nullable Privacy Policy consent fields)
     const rawRequests = await prisma.$queryRaw`
       SELECT r.id, r.userName, r.userEmail, r.organizationName, r.countryName, r.timezone,
              r.comments, r.contentID, r.contentIdKey, r.requestedDate, r.startDate, r.endDate,
              r.userAccessKeys, r.otp, r.otpTime, r.status, r.adminComment,
+             r.privacyPolicyAcceptedAt, r.privacyPolicyVersion,
              c.oem as oemName, c.head as solutionTitle, c.oemImage
       FROM requesteduserlist r
       LEFT JOIN content c ON CAST(r.contentID AS CHAR) = CAST(c.id AS CHAR)
@@ -144,7 +145,7 @@ export async function GET(request) {
  */
 export async function PATCH(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -233,7 +234,7 @@ export async function PATCH(request) {
  */
 export async function DELETE(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },

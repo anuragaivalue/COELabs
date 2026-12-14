@@ -48,7 +48,10 @@ export function SiteBackground() {
   const lightImgRef = useRef(null);
   const darkImgRef = useRef(null);
   const isDarkRef = useRef(isDark);
-  isDarkRef.current = isDark;
+
+  useEffect(() => {
+    isDarkRef.current = isDark;
+  }, [isDark]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

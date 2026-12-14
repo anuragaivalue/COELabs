@@ -38,7 +38,7 @@ async function verifyAdminSession(request = null) {
  */
 export async function GET(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -182,7 +182,7 @@ export async function GET(request) {
  */
 export async function POST(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -406,7 +406,7 @@ export async function POST(request) {
  */
 export async function PUT(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -597,7 +597,7 @@ export async function PUT(request) {
  */
 export async function DELETE(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },

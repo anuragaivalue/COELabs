@@ -121,7 +121,7 @@ function buildVisitorTimeWhere(fromDate, toDate, alias = "v") {
  * ============================================================================
  */
 export async function GET(request) {
-  const authCheck = await verifyAdminSession();
+  const authCheck = await verifyAdminSession(request);
   if (!authCheck.authorized) {
     return NextResponse.json(
       { success: false, message: authCheck.message },

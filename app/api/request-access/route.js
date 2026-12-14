@@ -4,6 +4,7 @@ import {
   requestAccessSchema,
   formatMySqlDateTime
 } from "@/lib/validations/request-access";
+import { PRIVACY_POLICY_VERSION } from "@/lib/privacy-policy";
 
 /**
  * POST /api/request-access
@@ -71,6 +72,9 @@ export async function POST(request) {
     } = parsed.data;
 
     const requestedDate = formatMySqlDateTime(new Date());
+    // Server-assigned Privacy Policy consent timestamp & version (never trust client-supplied values)
+    const privacyPolicyAcceptedAt = new Date();
+    const privacyPolicyVersion = PRIVACY_POLICY_VERSION;
 
     let insertedId;
 
@@ -89,7 +93,9 @@ export async function POST(request) {
           contentIdKey,
           requestedDate,
           startDate,
-          endDate
+          endDate,
+          privacyPolicyAcceptedAt,
+          privacyPolicyVersion
         },
         select: {
           id: true
@@ -100,13 +106,14 @@ export async function POST(request) {
       // Graceful fallback if an already-running dev server holds a stale in-memory PrismaClient
       if (
         prismaError?.name === "PrismaClientValidationError" &&
-        String(prismaError?.message || "").includes("accessType")
+        (String(prismaError?.message || "").includes("accessType") ||
+          String(prismaError?.message || "").includes("privacyPolicyAcceptedAt"))
       ) {
         await prisma.$executeRaw`
           INSERT INTO requesteduserlist
-            (userName, userEmail, organizationName, countryName, timezone, accessType, comments, contentID, contentIdKey, requestedDate, startDate, endDate, userAccessKeys, otp, otpTime, status, adminComment)
+            (userName, userEmail, organizationName, countryName, timezone, accessType, comments, contentID, contentIdKey, requestedDate, startDate, endDate, userAccessKeys, otp, otpTime, status, adminComment, privacyPolicyAcceptedAt, privacyPolicyVersion)
           VALUES
-            (${userName}, ${userEmail}, ${organizationName}, ${countryName}, ${timezone}, ${accessType}, ${comments}, ${contentID}, ${contentIdKey}, ${requestedDate}, ${startDate}, ${endDate}, '', '', '', 'Requested', '')
+            (${userName}, ${userEmail}, ${organizationName}, ${countryName}, ${timezone}, ${accessType}, ${comments}, ${contentID}, ${contentIdKey}, ${requestedDate}, ${startDate}, ${endDate}, '', '', '', 'Requested', '', ${privacyPolicyAcceptedAt}, ${privacyPolicyVersion})
         `;
         const idRows = await prisma.$queryRaw`SELECT LAST_INSERT_ID() AS id`;
         insertedId = Number(idRows?.[0]?.id || 0);

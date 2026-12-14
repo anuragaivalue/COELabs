@@ -99,6 +99,13 @@ function MarketplaceContent() {
   const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
   const searchContainerRef = useRef(null);
 
+  // Live DB-backed Solution Stacks (`content` joined with `contentcategory`, NO local fallback)
+  const [dbStacks, setDbStacks] = useState([]);
+  const [dbSubCategories, setDbSubCategories] = useState([]);
+  const [stacksLoading, setStacksLoading] = useState(true);
+  const [stacksError, setStacksError] = useState("");
+  const [visibleStacksCount, setVisibleStacksCount] = useState(12);
+
   const handleOemSolutionsLoaded = useCallback((list) => {
     setOemSolutionsList(Array.isArray(list) ? list : []);
   }, []);
@@ -172,24 +179,27 @@ function MarketplaceContent() {
   useEffect(() => {
     let isActive = true;
 
-    // 1. Restore cached counts from last successful request immediately
-    try {
-      const rawCached = window.localStorage.getItem(MARKETPLACE_STATS_CACHE_KEY);
-      if (rawCached) {
-        const parsed = JSON.parse(rawCached);
-        if (
-          typeof parsed?.solutionStacksCount === "number" &&
-          typeof parsed?.globalOemsCount === "number"
-        ) {
-          setMarketplaceStats({
-            solutionStacksCount: parsed.solutionStacksCount,
-            globalOemsCount: parsed.globalOemsCount
-          });
+    // 1. Restore cached counts from last successful request immediately (async microtask avoids cascading sync render)
+    Promise.resolve().then(() => {
+      if (!isActive) return;
+      try {
+        const rawCached = window.localStorage.getItem(MARKETPLACE_STATS_CACHE_KEY);
+        if (rawCached) {
+          const parsed = JSON.parse(rawCached);
+          if (
+            typeof parsed?.solutionStacksCount === "number" &&
+            typeof parsed?.globalOemsCount === "number"
+          ) {
+            setMarketplaceStats({
+              solutionStacksCount: parsed.solutionStacksCount,
+              globalOemsCount: parsed.globalOemsCount
+            });
+          }
         }
+      } catch {
+        // Ignore storage access errors
       }
-    } catch {
-      // Ignore storage access errors
-    }
+    });
 
     // 2. Fetch live read-only counts from MySQL via /api/marketplace/stats
     const controller = new AbortController();
@@ -238,13 +248,6 @@ function MarketplaceContent() {
     };
   }, []);
 
-  // Live DB-backed Solution Stacks (`content` joined with `contentcategory`, NO local fallback)
-  const [dbStacks, setDbStacks] = useState([]);
-  const [dbSubCategories, setDbSubCategories] = useState([]);
-  const [stacksLoading, setStacksLoading] = useState(true);
-  const [stacksError, setStacksError] = useState("");
-  const [visibleStacksCount, setVisibleStacksCount] = useState(12);
-
   const fetchLiveSolutionStacks = useCallback(async (signal) => {
     setStacksLoading(true);
     setStacksError("");
@@ -272,7 +275,11 @@ function MarketplaceContent() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchLiveSolutionStacks(controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        fetchLiveSolutionStacks(controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [fetchLiveSolutionStacks]);
 
@@ -280,21 +287,32 @@ function MarketplaceContent() {
 
   // URL Query Param Listener for Tab Switching + Auto-Filter (defaults to "All Products" when no tab query param is present)
   useEffect(() => {
+    let active = true;
+    let timer = null;
     const stackParam = searchParams.get("oem") || searchParams.get("stack");
     const partnerParam = searchParams.get("partner");
     const tabParam = (searchParams.get("tab") || "").toLowerCase();
     const genericQuery = searchParams.get("q") || searchParams.get("search");
 
-    if (stackParam || tabParam === "stacks") {
-      setActiveTab("stacks");
-    } else if (partnerParam || tabParam === "oem") {
-      setActiveTab("oem");
-    } else {
-      setActiveTab("all");
-    }
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (stackParam || tabParam === "stacks") {
+        setActiveTab("stacks");
+      } else if (partnerParam || tabParam === "oem") {
+        setActiveTab("oem");
+      } else {
+        setActiveTab("all");
+      }
+
+      if (genericQuery && !stackParam) {
+        setSearchQuery(genericQuery);
+        setVisibleStacksCount(12);
+      }
+    });
 
     if (stackParam) {
-      const timer = setTimeout(() => {
+      timer = setTimeout(() => {
+        if (!active) return;
         setSearchQuery(stackParam);
         setSelectedCategory("All");
         setVisibleStacksCount(12);
@@ -305,13 +323,12 @@ function MarketplaceContent() {
           elem.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 50);
-      return () => clearTimeout(timer);
     }
 
-    if (genericQuery) {
-      setSearchQuery(genericQuery);
-      setVisibleStacksCount(12);
-    }
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+    };
   }, [searchParams]);
 
   const filteredItems = useMemo(() => {

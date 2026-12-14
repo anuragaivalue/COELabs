@@ -11,6 +11,7 @@ import {
   getMinAccessDate,
   requestAccessSchema
 } from "@/lib/validations/request-access";
+import { PRIVACY_POLICY_PATH } from "@/lib/privacy-policy";
 import {
   ArrowLeft,
   KeyRound,
@@ -43,7 +44,8 @@ const INITIAL_FORM = {
   accessType: "",
   comments: "",
   contentID: "",
-  contentIdKey: ""
+  contentIdKey: "",
+  privacyPolicyAccepted: false
 };
 
 function RequestAccessContent() {
@@ -61,90 +63,98 @@ function RequestAccessContent() {
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
   useEffect(() => {
-    setMinDate(getMinAccessDate());
+    let active = true;
+    const controller = new AbortController();
 
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      const cParam = (params.get("c") || params.get("contentID") || "").trim();
-      const contentKeyParam = (
-        params.get("contentKey") ||
-        params.get("contentIdKey") ||
-        ""
-      ).trim();
+    Promise.resolve().then(() => {
+      if (!active) return;
+      setMinDate(getMinAccessDate());
 
-      if (cParam || contentKeyParam) {
-        setUrlContentParams({
-          contentID: cParam,
-          contentIdKey: contentKeyParam
-        });
-        setFormData((prev) => ({
-          ...prev,
-          contentID: cParam,
-          contentIdKey: contentKeyParam
-        }));
-      }
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        const cParam = (params.get("c") || params.get("contentID") || "").trim();
+        const contentKeyParam = (
+          params.get("contentKey") ||
+          params.get("contentIdKey") ||
+          ""
+        ).trim();
 
-      const stackParam = params.get("stack");
-      const migrationParam = params.get("migration");
-      const blueprintParam = params.get("blueprint");
-      const oemParam = params.get("oem");
-      const solutionParam = params.get("solution");
-
-      let prefillNote = "";
-      if (oemParam && solutionParam) {
-        prefillNote = `Requesting lab access for ${oemParam} - ${solutionParam}.`;
-      } else if (stackParam) {
-        prefillNote = `Requesting lab access for ${stackParam}.`;
-      } else if (blueprintParam) {
-        prefillNote = `Requesting lab access for ${blueprintParam}.`;
-      } else if (migrationParam) {
-        const formatted = migrationParam
-          .split("-")
-          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-          .join(" ");
-        prefillNote = `Requesting lab access for migration evaluation: ${formatted}.`;
-      }
-
-      if (prefillNote) {
-        setFormData((prev) =>
-          prev.comments ? prev : { ...prev, comments: prefillNote }
-        );
-      }
-
-      // Fetch read-only solution metadata when contentKey is present to show a clean context badge
-      if (contentKeyParam) {
-        const controller = new AbortController();
-        fetch(`/api/marketplace/content/${encodeURIComponent(contentKeyParam)}`, {
-          method: "GET",
-          cache: "no-store",
-          signal: controller.signal
-        })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((data) => {
-            if (data?.success && data?.solution) {
-              setSelectedSolution({
-                id: data.solution.id,
-                idKey: data.solution.idKey,
-                oem: data.solution.oem,
-                head: data.solution.head
-              });
-              // Backfill numeric contentID from DB if URL only supplied contentKey
-              if (!cParam && data.solution.id) {
-                const resolvedId = String(data.solution.id);
-                setUrlContentParams((prev) => ({ ...prev, contentID: resolvedId }));
-                setFormData((prev) =>
-                  prev.contentID ? prev : { ...prev, contentID: resolvedId }
-                );
-              }
-            }
-          })
-          .catch(() => {
-            // Non-blocking: form still submits with URL c & contentKey params
+        if (cParam || contentKeyParam) {
+          setUrlContentParams({
+            contentID: cParam,
+            contentIdKey: contentKeyParam
           });
+          setFormData((prev) => ({
+            ...prev,
+            contentID: cParam,
+            contentIdKey: contentKeyParam
+          }));
+        }
 
-        return () => controller.abort();
+        const stackParam = params.get("stack");
+        const migrationParam = params.get("migration");
+        const blueprintParam = params.get("blueprint");
+        const oemParam = params.get("oem");
+        const solutionParam = params.get("solution");
+
+        let prefillNote = "";
+        if (oemParam && solutionParam) {
+          prefillNote = `Requesting lab access for ${oemParam} - ${solutionParam}.`;
+        } else if (stackParam) {
+          prefillNote = `Requesting lab access for ${stackParam}.`;
+        } else if (blueprintParam) {
+          prefillNote = `Requesting lab access for ${blueprintParam}.`;
+        } else if (migrationParam) {
+          const formatted = migrationParam
+            .split("-")
+            .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+            .join(" ");
+          prefillNote = `Requesting lab access for migration evaluation: ${formatted}.`;
+        }
+
+        if (prefillNote) {
+          setFormData((prev) =>
+            prev.comments ? prev : { ...prev, comments: prefillNote }
+          );
+        }
+
+        // Fetch read-only solution metadata when contentKey is present to show a clean context badge
+        if (contentKeyParam) {
+          fetch(`/api/marketplace/content/${encodeURIComponent(contentKeyParam)}`, {
+            method: "GET",
+            cache: "no-store",
+            signal: controller.signal
+          })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+              if (active && data?.success && data?.solution) {
+                setSelectedSolution({
+                  id: data.solution.id,
+                  idKey: data.solution.idKey,
+                  oem: data.solution.oem,
+                  head: data.solution.head
+                });
+                // Backfill numeric contentID from DB if URL only supplied contentKey
+                if (!cParam && data.solution.id) {
+                  const resolvedId = String(data.solution.id);
+                  setUrlContentParams((prev) => ({ ...prev, contentID: resolvedId }));
+                  setFormData((prev) =>
+                    prev.contentID ? prev : { ...prev, contentID: resolvedId }
+                  );
+                }
+              }
+            })
+            .catch(() => {
+              // Non-blocking: form still submits with URL c & contentKey params
+            });
+        }
       }
-    }
+    });
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, []);
 
   const handleFieldChange = (field, value) => {
@@ -676,6 +686,46 @@ function RequestAccessContent() {
                       {fieldErrors.comments?.[0] && (
                         <p className="mt-1 text-xs text-red-600 dark:text-red-400">
                           {fieldErrors.comments[0]}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Privacy Policy Acceptance (required; timestamp & version recorded server-side) */}
+                    <div>
+                      <label
+                        htmlFor="requestPrivacyPolicy"
+                        className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-xs leading-relaxed transition-colors cursor-pointer ${
+                          fieldErrors.privacyPolicyAccepted
+                            ? "border-red-400 bg-red-50/40 text-neutral-700 dark:border-red-500/70 dark:bg-red-500/10 dark:text-neutral-200"
+                            : "border-neutral-200 bg-neutral-50/70 text-neutral-700 hover:border-indigo-400/60 dark:border-white/10 dark:bg-neutral-800/60 dark:text-neutral-200 dark:hover:border-sky-400/40"
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          id="requestPrivacyPolicy"
+                          name="privacyPolicyAccepted"
+                          checked={Boolean(formData.privacyPolicyAccepted)}
+                          onChange={(e) =>
+                            handleFieldChange("privacyPolicyAccepted", e.target.checked)
+                          }
+                          className="mt-0.5 size-4 shrink-0 rounded border-neutral-300 text-indigo-600 focus:ring-indigo-500 dark:border-white/20 dark:bg-neutral-900 accent-indigo-600 cursor-pointer"
+                        />
+                        <span>
+                          I have read and accept the{" "}
+                          <Link
+                            href={PRIVACY_POLICY_PATH}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-indigo-700 underline underline-offset-2 hover:text-indigo-800 dark:text-sky-300 dark:hover:text-sky-200"
+                          >
+                            iValue COE Privacy Policy
+                          </Link>
+                          . <span className="text-red-500">*</span>
+                        </span>
+                      </label>
+                      {fieldErrors.privacyPolicyAccepted?.[0] && (
+                        <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                          {fieldErrors.privacyPolicyAccepted[0]}
                         </p>
                       )}
                     </div>

@@ -269,8 +269,9 @@ export async function DELETE(request) {
     });
   } catch (error) {
     console.error("User Requests DELETE API Error:", error);
+    // Internal error details logged server-side only
     return NextResponse.json(
-      { success: false, message: "Failed to cancel request: " + error.message },
+      { success: false, message: "Failed to cancel request." },
       { status: 500 }
     );
   }

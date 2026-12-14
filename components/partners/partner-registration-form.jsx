@@ -54,10 +54,6 @@ export function PartnerRegistrationForm() {
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
   const [successData, setSuccessData] = useState(null);
-
-  // Handshake verification testing state
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [handshakeResult, setHandshakeResult] = useState(null);
   const [copiedKey, setCopiedKey] = useState(false);
 
   const handleChange = (e) => {
@@ -91,7 +87,6 @@ export function PartnerRegistrationForm() {
     setErrors({});
     setSubmitError("");
     setSuccessData(null);
-    setHandshakeResult(null);
     setCopiedKey(false);
   };
 
@@ -126,35 +121,6 @@ export function PartnerRegistrationForm() {
       setSubmitError("Network connection error. Please check your network and try again.");
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleVerifyHandshake = async () => {
-    if (!successData?.id || !successData?.handshakeKey) return;
-    setIsVerifying(true);
-
-    try {
-      const response = await fetch("/api/partners/handshake", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          partnerId: successData.id,
-          handshakeKey: successData.handshakeKey
-        })
-      });
-
-      const data = await response.json();
-      setHandshakeResult(data);
-    } catch (err) {
-      console.error("Handshake verification error:", err);
-      setHandshakeResult({
-        success: false,
-        message: "Failed to connect to handshake verification service."
-      });
-    } finally {
-      setIsVerifying(false);
     }
   };
 
@@ -212,43 +178,12 @@ export function PartnerRegistrationForm() {
             </div>
           </div>
 
-          {/* Live Security Handshake Verification Action */}
+          {/* Post-registration action (Database/Security Handshake verification button removed) */}
           <div className="mt-6 w-full max-w-md pt-4 border-t border-neutral-100 dark:border-white/5 flex flex-col items-center">
-            {handshakeResult ? (
-              <div className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-left">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
-                  <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Handshake Status: Verified</span>
-                </div>
-                <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
-                  {handshakeResult.message}
-                </p>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handleVerifyHandshake}
-                disabled={isVerifying}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-2.5 text-xs font-bold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-neutral-100 transition-all disabled:opacity-50"
-              >
-                {isVerifying ? (
-                  <>
-                    <div className="size-3.5 animate-spin rounded-full border-2 border-white dark:border-black border-t-transparent" />
-                    <span>Verifying Security Handshake...</span>
-                  </>
-                ) : (
-                  <>
-                    <Zap className="size-3.5 text-indigo-400" />
-                    <span>Test Security Handshake Verification</span>
-                  </>
-                )}
-              </button>
-            )}
-
             <button
               type="button"
               onClick={handleReset}
-              className="mt-4 text-xs font-semibold text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition-colors"
+              className="rounded-xl border border-neutral-200 bg-white px-5 py-2.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               Register Another Partner Application
             </button>

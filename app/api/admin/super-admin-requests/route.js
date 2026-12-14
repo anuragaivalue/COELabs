@@ -99,8 +99,9 @@ export async function POST(request) {
     return await handleSubmitSuperAdminRequest(request);
   } catch (error) {
     console.error("[POST /api/admin/super-admin-requests] Error:", error);
+    // Internal error details logged server-side only
     return NextResponse.json(
-      { success: false, message: "Failed to submit Super-Admin access request: " + error.message },
+      { success: false, message: "Failed to submit Super-Admin access request." },
       { status: 500 }
     );
   }
@@ -254,8 +255,9 @@ export async function PATCH(request) {
     });
   } catch (error) {
     console.error("[PATCH /api/admin/super-admin-requests] Error:", error);
+    // Internal error details logged server-side only
     return NextResponse.json(
-      { success: false, message: "Failed to review Super-Admin access request: " + error.message },
+      { success: false, message: "Failed to review Super-Admin access request." },
       { status: 500 }
     );
   }

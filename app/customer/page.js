@@ -205,7 +205,7 @@ export default function CustomerPage() {
                 </div>
 
                 <h1 className="font-sans text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-neutral-900 dark:text-white leading-[1.15]">
-                  Enterprises Don't Buy Technology. They Buy{" "}
+                  Enterprises Don&apos;t Buy Technology. They Buy{" "}
                   <span className="highlight">Certainty</span>.
                 </h1>
 

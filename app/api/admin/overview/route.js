@@ -58,8 +58,9 @@ async function withTimeout(promise, timeoutMs) {
  *   6. `rejected`  -> `requesteduserlist` where status = 'Rejected' (case/trim-safe)
  * ============================================================================
  */
-export async function GET() {
-  const authCheck = await verifyAdminSession();
+export async function GET(request) {
+  // Pass request into verifyAdminSession so Bearer JWT & cookie auth work consistently
+  const authCheck = await verifyAdminSession(request);
   if (!authCheck.authorized) {
     return NextResponse.json(
       { success: false, message: authCheck.message },

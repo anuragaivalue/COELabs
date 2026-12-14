@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 
 export default function NotFound() {
   return (
@@ -7,12 +8,12 @@ export default function NotFound() {
       <p className="mt-2 text-sm text-neutral-500 font-sans">
         The requested resource could not be found.
       </p>
-      <a
+      <Link
         href="/"
         className="mt-4 inline-flex items-center rounded-lg bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black transition-colors"
       >
         Return to Homepage
-      </a>
+      </Link>
     </div>
   );
 }

@@ -48,12 +48,18 @@ export default function OemPartnerDetailPage() {
   const [backHref, setBackHref] = useState("/portal/marketplace#oem-partners");
 
   useEffect(() => {
+    let active = true;
     if (typeof window !== "undefined") {
       const from = new URLSearchParams(window.location.search).get("from");
       if (from === "stacks") {
-        setBackHref("/portal/marketplace#solutions-stack");
+        Promise.resolve().then(() => {
+          if (active) setBackHref("/portal/marketplace#solutions-stack");
+        });
       }
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   const fetchSolution = useCallback(
@@ -96,7 +102,11 @@ export default function OemPartnerDetailPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchSolution(controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        fetchSolution(controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [fetchSolution]);
 

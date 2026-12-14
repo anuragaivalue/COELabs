@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { PrivacyPolicyBadge } from "@/components/admin/privacy-policy-badge";
 import {
   Users,
   UserPlus,
@@ -664,20 +665,21 @@ export default function AdminUsersPage() {
                 <th className="py-3 px-4">userType</th>
                 <th className="py-3 px-4">Provider</th>
                 <th className="py-3 px-4">Access Till</th>
+                <th className="py-3 px-4">Privacy Policy</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200/60 dark:divide-white/5 font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <Loader2 className="size-5 animate-spin text-neutral-400 mx-auto mb-1.5" />
                     <span className="text-xs">Loading records...</span>
                   </td>
                 </tr>
               ) : paginatedUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <p className="font-medium text-neutral-800 dark:text-neutral-200 text-xs">No users found</p>
                     <p className="text-[11px] text-neutral-400 mt-0.5">Try clearing your filters.</p>
                   </td>
@@ -790,6 +792,14 @@ export default function AdminUsersPage() {
                           <Calendar className="size-3 text-neutral-400 shrink-0" />
                           <span>{user.accessTillDate || "Unlimited"}</span>
                         </div>
+                      </td>
+
+                      {/* Read-only Privacy Policy Consent (null = Legacy / N/A) */}
+                      <td className="py-3 px-4">
+                        <PrivacyPolicyBadge
+                          acceptedAt={user.privacyPolicyAcceptedAt}
+                          version={user.privacyPolicyVersion}
+                        />
                       </td>
 
                       {/* Actions */}

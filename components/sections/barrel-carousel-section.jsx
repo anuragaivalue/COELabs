@@ -208,11 +208,8 @@ function OemLogo({ oem, imgClassName = "max-h-11 sm:max-h-12 w-auto max-w-[135px
   ].filter(Boolean);
 
   const candidateKey = candidates.join("|");
-  const [srcIndex, setSrcIndex] = useState(0);
-
-  useEffect(() => {
-    setSrcIndex(0);
-  }, [candidateKey]);
+  const [srcState, setSrcState] = useState({ key: candidateKey, index: 0 });
+  const srcIndex = srcState.key === candidateKey ? srcState.index : 0;
 
   const currentSrc = candidates[srcIndex];
 
@@ -232,7 +229,12 @@ function OemLogo({ oem, imgClassName = "max-h-11 sm:max-h-12 w-auto max-w-[135px
       alt={`${oem.name} logo`}
       loading="lazy"
       draggable={false}
-      onError={() => setSrcIndex((idx) => idx + 1)}
+      onError={() =>
+        setSrcState((prev) => ({
+          key: candidateKey,
+          index: (prev.key === candidateKey ? prev.index : 0) + 1
+        }))
+      }
       className={imgClassName}
     />
   );

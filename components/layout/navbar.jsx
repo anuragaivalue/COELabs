@@ -506,7 +506,7 @@ export function Navbar() {
           <ThemeToggle />
 
           {/* Marketplace Button (iValue Brand Gradient Primary CTA) */}
-          <a
+          <Link
             href="/portal/marketplace"
             className={cn(
               "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs xl:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer",
@@ -517,7 +517,7 @@ export function Navbar() {
           >
             <ShoppingBag className={cn("size-3.5", isMarketplaceActive ? "text-white" : "text-indigo-600 dark:text-sky-300")} />
             <span>Marketplace</span>
-          </a>
+          </Link>
 
           {/* Authentication Section: Circular Profile Avatar (Logged In) or Login Button */}
           {isAuthenticated ? (
@@ -812,14 +812,14 @@ export function Navbar() {
 
             {/* Mobile Action Buttons */}
             <div className="mt-4 flex flex-col gap-2 border-t border-neutral-200/80 pt-4 dark:border-white/10">
-              <a
+              <Link
                 href="/portal/marketplace"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center gap-2 rounded-lg border border-indigo-500/40 bg-indigo-500/10 py-2.5 text-center text-xs font-semibold text-indigo-900 dark:text-indigo-300 dark:border-indigo-400/40 dark:bg-indigo-500/15 shadow-2xs"
               >
                 <ShoppingBag className="size-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Marketplace</span>
-              </a>
+              </Link>
               {isAuthenticated ? (
                 <div className="flex flex-col gap-2 pt-2 border-t border-neutral-200/80 dark:border-white/10 mt-1">
                   <Link

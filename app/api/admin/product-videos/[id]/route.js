@@ -1,14 +1,156 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { normalizeYoutubeInput, updateResourceSchema } from "@/lib/product-videos";
 
 export const dynamic = "force-dynamic";
 
+const ALLOWED_SOURCES = new Set(["youtube", "cdn", "document", "playbook"]);
+
 /**
- * DELETE /api/admin/product-videos/[id]?source=youtube|cdn
+ * PATCH /api/admin/product-videos/[id]
  * RBAC-protected (`admin.product_videos`).
- * Deletes a single video row from either `ytvideos` or `cdnvideos` without
- * modifying or deleting the parent `content` product.
+ * Renames or edits an existing YouTube (`ytvideos`), CDN (`cdnvideos`),
+ * Document (`contentresources`), or Playbook (`contentplaybooks`) row.
+ */
+export async function PATCH(request, { params }) {
+  try {
+    const guard = await requirePagePermission(request, "admin.product_videos");
+    if (!guard.ok) {
+      return guard.response;
+    }
+
+    const resolvedParams = await params;
+    const itemId = Number.parseInt(String(resolvedParams?.id || ""), 10);
+    if (!Number.isFinite(itemId) || itemId <= 0) {
+      return NextResponse.json(
+        { success: false, message: "Invalid resource ID." },
+        { status: 400 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
+    const parsed = updateResourceSchema.safeParse(body);
+    if (!parsed.success) {
+      const firstMsg = parsed.error.issues?.[0]?.message || "Invalid resource update payload.";
+      return NextResponse.json(
+        { success: false, message: firstMsg },
+        { status: 400 }
+      );
+    }
+
+    const input = parsed.data;
+
+    if (input.source === "youtube") {
+      const existing = await prisma.ytvideos.findUnique({ where: { id: itemId } });
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, message: "YouTube video record not found." },
+          { status: 404 }
+        );
+      }
+      const ytNorm = normalizeYoutubeInput(input.ytCode, input.ytType);
+      if (!ytNorm.valid) {
+        return NextResponse.json(
+          { success: false, message: ytNorm.error },
+          { status: 400 }
+        );
+      }
+
+      const updated = await prisma.ytvideos.update({
+        where: { id: itemId },
+        data: { ytCode: ytNorm.ytCode, ytType: ytNorm.ytType },
+      });
+
+      return NextResponse.json({
+        success: true,
+        source: "youtube",
+        item: updated,
+        message: "YouTube video updated successfully.",
+      });
+    }
+
+    if (input.source === "cdn") {
+      const existing = await prisma.cdnvideos.findUnique({ where: { id: itemId } });
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, message: "CDN video record not found." },
+          { status: 404 }
+        );
+      }
+
+      const updated = await prisma.cdnvideos.update({
+        where: { id: itemId },
+        data: {
+          videoName: input.videoName.trim(),
+          cdnUrl: input.cdnUrl.trim(),
+          videoDescription: (input.videoDescription || "").trim(),
+        },
+      });
+
+      return NextResponse.json({
+        success: true,
+        source: "cdn",
+        item: updated,
+        message: `CDN video renamed to "${updated.videoName}".`,
+      });
+    }
+
+    if (input.source === "document") {
+      const existing = await prisma.contentresources.findUnique({ where: { id: itemId } });
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, message: "Document record not found." },
+          { status: 404 }
+        );
+      }
+
+      const updated = await prisma.contentresources.update({
+        where: { id: itemId },
+        data: { fileName: input.fileName.trim() },
+      });
+
+      return NextResponse.json({
+        success: true,
+        source: "document",
+        item: updated,
+        message: `Document renamed to "${updated.fileName}".`,
+      });
+    }
+
+    const existing = await prisma.contentplaybooks.findUnique({ where: { id: itemId } });
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, message: "Playbook record not found." },
+        { status: 404 }
+      );
+    }
+
+    const updated = await prisma.contentplaybooks.update({
+      where: { id: itemId },
+      data: { fileName: input.fileName.trim() },
+    });
+
+    return NextResponse.json({
+      success: true,
+      source: "playbook",
+      item: updated,
+      message: `Playbook renamed to "${updated.fileName}".`,
+    });
+  } catch (error) {
+    console.error("[PATCH /api/admin/product-videos/[id]] Error:", error?.message || error);
+    return NextResponse.json(
+      { success: false, message: "Failed to update resource." },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/admin/product-videos/[id]?source=youtube|cdn|document|playbook
+ * RBAC-protected (`admin.product_videos`).
+ * Deletes a single resource row from `ytvideos`, `cdnvideos`, `contentresources`,
+ * or `contentplaybooks` without modifying or deleting the parent `content` product.
  */
 export async function DELETE(request, { params }) {
   try {
@@ -18,10 +160,10 @@ export async function DELETE(request, { params }) {
     }
 
     const resolvedParams = await params;
-    const videoId = Number.parseInt(String(resolvedParams?.id || ""), 10);
-    if (!Number.isFinite(videoId) || videoId <= 0) {
+    const itemId = Number.parseInt(String(resolvedParams?.id || ""), 10);
+    if (!Number.isFinite(itemId) || itemId <= 0) {
       return NextResponse.json(
-        { success: false, message: "Invalid video ID." },
+        { success: false, message: "Invalid resource ID." },
         { status: 400 }
       );
     }
@@ -33,15 +175,18 @@ export async function DELETE(request, { params }) {
       source = String(body?.source || "").trim().toLowerCase();
     }
 
-    if (source !== "youtube" && source !== "cdn") {
+    if (!ALLOWED_SOURCES.has(source)) {
       return NextResponse.json(
-        { success: false, message: "Query/body `source` must be `youtube` or `cdn`." },
+        {
+          success: false,
+          message: "Query/body `source` must be `youtube`, `cdn`, `document`, or `playbook`.",
+        },
         { status: 400 }
       );
     }
 
     if (source === "youtube") {
-      const existing = await prisma.ytvideos.findUnique({ where: { id: videoId } });
+      const existing = await prisma.ytvideos.findUnique({ where: { id: itemId } });
       if (!existing) {
         return NextResponse.json(
           { success: false, message: "YouTube video record not found." },
@@ -49,34 +194,70 @@ export async function DELETE(request, { params }) {
         );
       }
 
-      await prisma.ytvideos.delete({ where: { id: videoId } });
+      await prisma.ytvideos.delete({ where: { id: itemId } });
       return NextResponse.json({
         success: true,
         source: "youtube",
-        deletedId: videoId,
+        deletedId: itemId,
         message: "YouTube video removed successfully.",
       });
     }
 
-    const existing = await prisma.cdnvideos.findUnique({ where: { id: videoId } });
+    if (source === "cdn") {
+      const existing = await prisma.cdnvideos.findUnique({ where: { id: itemId } });
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, message: "CDN video record not found." },
+          { status: 404 }
+        );
+      }
+
+      await prisma.cdnvideos.delete({ where: { id: itemId } });
+      return NextResponse.json({
+        success: true,
+        source: "cdn",
+        deletedId: itemId,
+        message: `CDN video "${existing.videoName || existing.id}" removed successfully.`,
+      });
+    }
+
+    if (source === "document") {
+      const existing = await prisma.contentresources.findUnique({ where: { id: itemId } });
+      if (!existing) {
+        return NextResponse.json(
+          { success: false, message: "Document record not found." },
+          { status: 404 }
+        );
+      }
+
+      await prisma.contentresources.delete({ where: { id: itemId } });
+      return NextResponse.json({
+        success: true,
+        source: "document",
+        deletedId: itemId,
+        message: `Document "${existing.fileName || existing.id}" removed successfully.`,
+      });
+    }
+
+    const existing = await prisma.contentplaybooks.findUnique({ where: { id: itemId } });
     if (!existing) {
       return NextResponse.json(
-        { success: false, message: "CDN video record not found." },
+        { success: false, message: "Playbook record not found." },
         { status: 404 }
       );
     }
 
-    await prisma.cdnvideos.delete({ where: { id: videoId } });
+    await prisma.contentplaybooks.delete({ where: { id: itemId } });
     return NextResponse.json({
       success: true,
-      source: "cdn",
-      deletedId: videoId,
-      message: `CDN video "${existing.videoName || existing.id}" removed successfully.`,
+      source: "playbook",
+      deletedId: itemId,
+      message: `Playbook "${existing.fileName || existing.id}" removed successfully.`,
     });
   } catch (error) {
     console.error("[DELETE /api/admin/product-videos/[id]] Error:", error?.message || error);
     return NextResponse.json(
-      { success: false, message: "Failed to remove video." },
+      { success: false, message: "Failed to remove resource." },
       { status: 500 }
     );
   }

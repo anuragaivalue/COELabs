@@ -60,6 +60,8 @@ export const config = {
   matcher: [
     "/dashboard/:path*",
     "/admin/:path*",
-    "/api/admin/:path*",
+    // Exclude `/api/admin/content/upload` so large multipart video streams are not
+    // buffered/truncated by middleware (the route enforces `requirePagePermission` directly).
+    "/api/admin/((?!content/upload).*)",
   ],
 };

@@ -95,6 +95,7 @@ export default function OemOnboardingPage() {
   const [details, setDetails] = useState("");
   const [comments, setComments] = useState("");
   const [requests, setRequests] = useState("");
+  const [privacyPolicyAccepted, setPrivacyPolicyAccepted] = useState(false);
 
   // Logo upload state
   const [logoAsset, setLogoAsset] = useState(null); // { url, proxyUrl, gcsPath, filename, originalName, sizeBytes }
@@ -231,6 +232,7 @@ export default function OemOnboardingPage() {
     setDetails("");
     setComments("");
     setRequests("");
+    setPrivacyPolicyAccepted(false);
     setLogoAsset(null);
     setDocumentation([]);
     setDemoLinks([]);
@@ -271,6 +273,7 @@ export default function OemOnboardingPage() {
       demoLinks: activeDemoLinks,
       comments,
       requests,
+      privacyPolicyAccepted,
     };
 
     // 1. Strict client-side Zod validation before touching the server
@@ -945,6 +948,47 @@ export default function OemOnboardingPage() {
                   {fieldErrors.requests && (
                     <p className="mt-1 font-sans text-xs text-rose-600 dark:text-rose-400">
                       {fieldErrors.requests}
+                    </p>
+                  )}
+                </div>
+
+                {/* Privacy Policy Acceptance (required; timestamp & version assigned server-side) */}
+                <div>
+                  <label
+                    htmlFor="oem-privacy-policy"
+                    className={cn(
+                      "flex items-start gap-3 rounded-xl border px-4 py-3 font-sans text-xs leading-relaxed transition-colors cursor-pointer",
+                      fieldErrors.privacyPolicyAccepted
+                        ? "border-rose-400 bg-rose-50/50 text-slate-700 dark:border-rose-500/60 dark:bg-rose-500/10 dark:text-slate-200"
+                        : "border-slate-200 bg-slate-50/70 text-slate-700 hover:border-[#0b63d6]/50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-200 dark:hover:border-sky-400/40"
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      id="oem-privacy-policy"
+                      checked={privacyPolicyAccepted}
+                      onChange={(e) => {
+                        setPrivacyPolicyAccepted(e.target.checked);
+                        clearFieldError("privacyPolicyAccepted");
+                      }}
+                      className="mt-0.5 size-4 shrink-0 rounded border-slate-300 text-[#0b63d6] focus:ring-[#0b63d6] dark:border-white/20 dark:bg-slate-900 accent-[#0b63d6] cursor-pointer"
+                    />
+                    <span>
+                      I have read and accept the{" "}
+                      <Link
+                        href="/privacy-policy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-[#0b63d6] underline underline-offset-2 hover:text-[#071a5c] dark:text-sky-300 dark:hover:text-sky-200"
+                      >
+                        iValue COE Privacy Policy
+                      </Link>
+                      . <span className="text-rose-500">*</span>
+                    </span>
+                  </label>
+                  {fieldErrors.privacyPolicyAccepted && (
+                    <p className="mt-1 font-sans text-xs text-rose-600 dark:text-rose-400">
+                      {fieldErrors.privacyPolicyAccepted}
                     </p>
                   )}
                 </div>

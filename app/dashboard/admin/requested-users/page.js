@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PrivacyPolicyBadge } from "@/components/admin/privacy-policy-badge";
 import {
   ClipboardList,
   Search,
@@ -979,20 +980,21 @@ export default function RequestedUsersPage() {
                 <th className="py-3 px-4">OEM &amp; Solution</th>
                 <th className="py-3 px-4">Evaluation Window &amp; Timezone</th>
                 <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Privacy Policy</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200/60 dark:divide-white/5 font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <Loader2 className="size-5 animate-spin text-neutral-400 mx-auto mb-1.5" />
                     <span className="text-xs">Loading submissions...</span>
                   </td>
                 </tr>
               ) : paginatedRequests.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-neutral-500">
+                  <td colSpan={8} className="py-12 text-center text-neutral-500">
                     <p className="font-medium text-neutral-800 dark:text-neutral-200 text-xs">No records matched your search</p>
                     <p className="text-[11px] text-neutral-400 mt-0.5">Try clearing filters or search query.</p>
                   </td>
@@ -1118,6 +1120,14 @@ export default function RequestedUsersPage() {
                       {/* Realistic Enterprise Status Badge */}
                       <td className="py-3.5 px-4">
                         {renderStatusBadge(req.status)}
+                      </td>
+
+                      {/* Read-only Privacy Policy Consent (null = Legacy / N/A) */}
+                      <td className="py-3.5 px-4">
+                        <PrivacyPolicyBadge
+                          acceptedAt={req.privacyPolicyAcceptedAt}
+                          version={req.privacyPolicyVersion}
+                        />
                       </td>
 
                       {/* Actions */}

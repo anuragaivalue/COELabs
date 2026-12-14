@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { uploadOemLogoToGCS, resolveOemLogoUrl } from "@/lib/gcs";
+import { uploadOemLogoToGCS, resolveOemLogoUrl, validateOemLogoUpload } from "@/lib/gcs";
 import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
@@ -27,7 +27,7 @@ async function verifyAdminSession(request = null) {
  */
 export async function GET(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -96,7 +96,7 @@ export async function GET(request) {
   } catch (error) {
     console.error("Admin OEMs GET API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database query error: " + error.message },
+      { success: false, message: "Failed to load OEM records." },
       { status: 500 }
     );
   }
@@ -109,7 +109,7 @@ export async function GET(request) {
  */
 export async function POST(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -132,10 +132,16 @@ export async function POST(request) {
       if (logoFile && typeof logoFile === "object" && logoFile.size > 0) {
         const arrayBuffer = await logoFile.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
+        // Security fix: Validate OEM logo MIME/extension, size cap, and signature before upload
+        const validated = validateOemLogoUpload({
+          buffer,
+          filename: logoFile.name,
+          mimeType: logoFile.type,
+        });
         uploadResult = await uploadOemLogoToGCS(
           buffer,
           logoFile.name,
-          logoFile.type || "image/png"
+          validated.mimeType
         );
         logoFilename = uploadResult.filename;
       } else if (existingLogo) {
@@ -182,8 +188,14 @@ export async function POST(request) {
     );
   } catch (error) {
     console.error("Admin OEMs POST API Error:", error);
+    if (error?.isValidation) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to create OEM." },
+      { success: false, message: "Failed to create OEM." },
       { status: 500 }
     );
   }
@@ -195,7 +207,7 @@ export async function POST(request) {
  */
 export async function PUT(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -222,10 +234,16 @@ export async function PUT(request) {
         hasNewFile = true;
         const arrayBuffer = await logoFile.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
+        // Security fix: Validate OEM logo MIME/extension, size cap, and signature before upload
+        const validated = validateOemLogoUpload({
+          buffer,
+          filename: logoFile.name,
+          mimeType: logoFile.type,
+        });
         uploadResult = await uploadOemLogoToGCS(
           buffer,
           logoFile.name,
-          logoFile.type || "image/png"
+          validated.mimeType
         );
         logoFilename = uploadResult.filename;
       } else if (existingLogo) {
@@ -281,8 +299,14 @@ export async function PUT(request) {
     });
   } catch (error) {
     console.error("Admin OEMs PUT API Error:", error);
+    if (error?.isValidation) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to update OEM." },
+      { success: false, message: "Failed to update OEM." },
       { status: 500 }
     );
   }
@@ -294,7 +318,7 @@ export async function PUT(request) {
  */
 export async function DELETE(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -350,7 +374,7 @@ export async function DELETE(request) {
   } catch (error) {
     console.error("Admin OEMs DELETE API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to delete OEM(s): " + error.message },
+      { success: false, message: "Failed to delete OEM(s)." },
       { status: 500 }
     );
   }

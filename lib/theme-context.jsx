@@ -1,6 +1,8 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 const ThemeContext = createContext({
   theme: "light",
@@ -11,18 +13,28 @@ const ThemeContext = createContext({
 export function ThemeProvider({ children }) {
   // Default to light theme as specified
   const [theme, setTheme] = useState("light");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   useEffect(() => {
-    setMounted(true);
+    let active = true;
     const storedTheme = localStorage.getItem("chaiui-theme");
-    if (storedTheme === "dark") {
-      setTheme("dark");
-      document.documentElement.classList.add("dark");
-    } else {
-      setTheme("light");
-      document.documentElement.classList.remove("dark");
-    }
+    Promise.resolve().then(() => {
+      if (!active) return;
+      if (storedTheme === "dark") {
+        setTheme("dark");
+        document.documentElement.classList.add("dark");
+      } else {
+        setTheme("light");
+        document.documentElement.classList.remove("dark");
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggleTheme = () => {

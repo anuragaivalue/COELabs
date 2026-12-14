@@ -66,7 +66,7 @@ async function resolveAssignableRole(requestedRole, callerRbac) {
  */
 export async function GET(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -85,10 +85,12 @@ export async function GET(request) {
 
     await ensureDefaultRolesSeeded();
 
-    // Fetch all users + active role list from MySQL
+    // Fetch all users + active role list from MySQL (never expose stored OAuth accessToken;
+    // include nullable Privacy Policy consent fields for backward-compatible Admin display)
     const [allUsers, activeRoles] = await Promise.all([
       prisma.$queryRaw`
-        SELECT id, email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate
+        SELECT id, email, name, userType, roleId, provider, profileImage, accessTillDate,
+               privacyPolicyAcceptedAt, privacyPolicyVersion
         FROM userlist
         ORDER BY id DESC
       `,
@@ -182,7 +184,7 @@ export async function GET(request) {
  */
 export async function POST(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -234,9 +236,9 @@ export async function POST(request) {
       VALUES (${cleanEmail}, ${cleanName}, ${cleanRole}, ${cleanRoleId}, ${cleanProvider}, ${cleanImage}, ${generatedToken}, ${cleanDate})
     `;
 
-    // Fetch the newly inserted user
+    // Fetch the newly inserted user (omit sensitive accessToken)
     const created = await prisma.$queryRaw`
-      SELECT id, email, name, userType, roleId, provider, profileImage, accessToken, accessTillDate
+      SELECT id, email, name, userType, roleId, provider, profileImage, accessTillDate
       FROM userlist
       WHERE email = ${cleanEmail}
       ORDER BY id DESC
@@ -251,7 +253,7 @@ export async function POST(request) {
   } catch (error) {
     console.error("Admin Users POST API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database error creating new user: " + error.message },
+      { success: false, message: "Database error creating new user." },
       { status: 500 }
     );
   }
@@ -263,7 +265,7 @@ export async function POST(request) {
  */
 export async function PUT(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -348,7 +350,7 @@ export async function PUT(request) {
   } catch (error) {
     console.error("Admin Users PUT API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database error updating user: " + error.message },
+      { success: false, message: "Database error updating user." },
       { status: 500 }
     );
   }
@@ -360,7 +362,7 @@ export async function PUT(request) {
  */
 export async function PATCH(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -379,26 +381,27 @@ export async function PATCH(request) {
       );
     }
 
-    if (userType) {
-      const existingTarget = await prisma.$queryRaw`
-        SELECT id, userType FROM userlist WHERE id = ${targetId} LIMIT 1
-      `;
-      if (!existingTarget || existingTarget.length === 0) {
-        return NextResponse.json(
-          { success: false, message: `User #${targetId} not found.` },
-          { status: 404 }
-        );
-      }
-      if (
-        normalizeRoleSlug(existingTarget[0].userType || "user") === "super-admin" &&
-        !authCheck.rbac.isSuperAdmin
-      ) {
-        return NextResponse.json(
-          { success: false, message: "Forbidden: Only a Super-Admin can alter a Super-Admin role." },
-          { status: 403 }
-        );
-      }
+    // Security fix: Enforce Super-Admin protection uniformly before role or accessTillDate updates
+    const existingTarget = await prisma.$queryRaw`
+      SELECT id, userType FROM userlist WHERE id = ${targetId} LIMIT 1
+    `;
+    if (!existingTarget || existingTarget.length === 0) {
+      return NextResponse.json(
+        { success: false, message: `User #${targetId} not found.` },
+        { status: 404 }
+      );
+    }
+    if (
+      normalizeRoleSlug(existingTarget[0].userType || "user") === "super-admin" &&
+      !authCheck.rbac.isSuperAdmin
+    ) {
+      return NextResponse.json(
+        { success: false, message: "Forbidden: Only a Super-Admin can modify a Super-Admin account." },
+        { status: 403 }
+      );
+    }
 
+    if (userType) {
       const roleCheck = await resolveAssignableRole(userType, authCheck.rbac);
       if (!roleCheck.ok) {
         return NextResponse.json(
@@ -437,7 +440,7 @@ export async function PATCH(request) {
   } catch (error) {
     console.error("Admin Users PATCH API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Database update error: " + error.message },
+      { success: false, message: "Database update error." },
       { status: 500 }
     );
   }
@@ -450,7 +453,7 @@ export async function PATCH(request) {
  */
 export async function DELETE(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -549,7 +552,7 @@ export async function DELETE(request) {
   } catch (error) {
     console.error("Admin Users DELETE API Error:", error);
     return NextResponse.json(
-      { success: false, message: "Failed to delete user(s): " + error.message },
+      { success: false, message: "Failed to delete user(s)." },
       { status: 500 }
     );
   }

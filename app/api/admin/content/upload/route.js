@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { uploadFileToGCS } from "@/lib/gcs";
+import { sanitizeGcsFolder, uploadFileToGCS, validateContentUpload } from "@/lib/gcs";
 import { requirePagePermission } from "@/lib/rbac-server";
 
 /**
@@ -20,13 +20,16 @@ async function verifyAdminSession(request = null) {
   return { authorized: true, rbac: guard.rbac, session: { user: guard.rbac } };
 }
 
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
 /**
  * POST /api/admin/content/upload
- * Uploads a document (playbook, resource, step image, video) to Google Cloud Storage
+ * Uploads a validated document (playbook, resource, step image, video) to Google Cloud Storage.
  */
 export async function POST(request) {
   try {
-    const authCheck = await verifyAdminSession();
+    const authCheck = await verifyAdminSession(request);
     if (!authCheck.authorized) {
       return NextResponse.json(
         { success: false, message: authCheck.message },
@@ -34,9 +37,21 @@ export async function POST(request) {
       );
     }
 
-    const formData = await request.formData();
+    let formData;
+    try {
+      formData = await request.formData();
+    } catch (formErr) {
+      console.error("Content upload FormData parse error:", formErr?.message || formErr);
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Failed to read uploaded file (ensure video is <= 100MB and valid multipart/form-data).",
+        },
+        { status: 400 }
+      );
+    }
     const file = formData.get("file");
-    const folder = (formData.get("folder") || "public").toString().trim();
+    const safeFolder = sanitizeGcsFolder(formData.get("folder") || "public");
 
     if (!file || typeof file !== "object" || file.size === 0) {
       return NextResponse.json(
@@ -48,11 +63,19 @@ export async function POST(request) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
+    // Security fix: Enforce extension, MIME, size cap, and binary magic bytes before GCS write
+    const validated = validateContentUpload({
+      buffer,
+      filename: file.name,
+      mimeType: file.type,
+      folder: safeFolder,
+    });
+
     const result = await uploadFileToGCS(
       buffer,
       file.name,
-      folder,
-      file.type || "application/octet-stream"
+      validated.folder,
+      validated.mimeType
     );
 
     return NextResponse.json({
@@ -66,8 +89,14 @@ export async function POST(request) {
     });
   } catch (error) {
     console.error("Content upload API Error:", error);
+    if (error?.isValidation) {
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 400 }
+      );
+    }
     return NextResponse.json(
-      { success: false, message: error.message || "Failed to upload file to Cloud Storage." },
+      { success: false, message: "Failed to upload file to Cloud Storage." },
       { status: 500 }
     );
   }

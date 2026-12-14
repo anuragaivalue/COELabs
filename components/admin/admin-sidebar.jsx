@@ -23,7 +23,7 @@ import {
   User,
   KeyRound,
   Rocket,
-  Video,
+  FolderOpen,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
@@ -230,14 +230,14 @@ export function AdminSidebar({
         pathname.startsWith("/dashboard/admin/content"),
       badge: "Studio",
     },
-    // Product Videos manager: alphabetical per-product view of existing `cdnvideos` & `ytvideos`
+    // Resources manager: alphabetical per-product view of `ytvideos`, `cdnvideos`, `contentresources` & `contentplaybooks`
     {
       pageKey: "admin.product_videos",
-      label: "Product Videos",
+      label: "Resources",
       href: "/dashboard/admin/product-videos",
-      icon: Video,
+      icon: FolderOpen,
       active: pathname.startsWith("/dashboard/admin/product-videos"),
-      badge: "Videos",
+      badge: "Library",
     },
     // Admin Blog sub-panel route: manage blog posts, GCP video clips, and user replies
     {

@@ -56,8 +56,9 @@ export async function POST(request) {
     return await handleSubmitSuperAdminRequest(request);
   } catch (error) {
     console.error("[POST /api/admin/roles/bootstrap] Error:", error);
+    // Internal error details logged server-side only
     return NextResponse.json(
-      { success: false, message: "Failed to submit Super-Admin access request: " + error.message },
+      { success: false, message: "Failed to submit Super-Admin access request." },
       { status: 500 }
     );
   }
