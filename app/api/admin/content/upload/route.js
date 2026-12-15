@@ -55,7 +55,7 @@ export async function POST(request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Failed to read uploaded file (ensure video is <= 100MB and valid multipart/form-data).",
+          message: "Failed to read uploaded file (ensure video is <= 10GB and valid multipart/form-data).",
         },
         { status: 400 }
       );

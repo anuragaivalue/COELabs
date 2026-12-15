@@ -34,9 +34,16 @@ const getClientMounted = () => true;
 const getServerMounted = () => false;
 
 function getDefaultGrantExpiryInput(now = new Date()) {
-  return new Date(now.getTime() + DEFAULT_GRANT_DAYS * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
+  try {
+    const baseMs = now instanceof Date && !Number.isNaN(now.getTime()) ? now.getTime() : Date.now();
+    return new Date(baseMs + DEFAULT_GRANT_DAYS * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0];
+  } catch {
+    return new Date(Date.now() + DEFAULT_GRANT_DAYS * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0];
+  }
 }
 
 const CARD_CLASS =
@@ -107,9 +114,16 @@ function ProductLogoTile({ src, oem, title }) {
 function AccessTillBadge({ grant }) {
   if (grant.effectiveStatus === "revoked") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-[12px] border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-600 dark:border-white/15 dark:bg-white/5 dark:text-neutral-400">
-        Revoked
-      </span>
+      <div className="space-y-1">
+        <span className="inline-flex items-center gap-1.5 rounded-[12px] border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-mono text-[11px] font-medium text-neutral-700 dark:border-white/15 dark:bg-white/5 dark:text-neutral-300">
+          Revoked{grant.revokedAt ? ` • ${formatShortDate(grant.revokedAt)}` : ""}
+        </span>
+        {grant.revokedBy && (
+          <div className="font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
+            By {grant.revokedBy}
+          </div>
+        )}
+      </div>
     );
   }
   if (grant.isExpired || !grant.expiryDate) {
@@ -165,9 +179,15 @@ export default function AdminProductAccessPage() {
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState("");
 
-  // Revoke Confirmation Modal state
+  // Revoke Confirmation Modal state (soft-revoke)
   const [revokeTarget, setRevokeTarget] = useState(null);
   const [revokeSaving, setRevokeSaving] = useState(false);
+  const [revokeError, setRevokeError] = useState("");
+
+  // Permanent Delete Confirmation Modal state (only for already-revoked grants)
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteSaving, setDeleteSaving] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   // Toast feedback
   const [feedback, setFeedback] = useState(null);
@@ -237,6 +257,9 @@ export default function AdminProductAccessPage() {
     setGrantProductSearch("");
     setGrantError("");
     setGrantModalOpen(true);
+    if (users.length === 0 || products.length === 0) {
+      fetchGrants();
+    }
   };
 
   const toggleProductSelection = (productId) => {
@@ -275,15 +298,16 @@ export default function AdminProductAccessPage() {
           expiryDate: grantExpiryDate.trim(),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
-        setGrantError(data?.message || "Failed to grant Product Access.");
+        setGrantError(data?.message || `Failed to grant Product Access (HTTP ${res.status}).`);
         return;
       }
 
       setGrantModalOpen(false);
       showToast("success", data.message || "Product Access granted successfully.");
-      fetchGrants();
+      await fetchGrants();
+      router.refresh();
     } catch {
       setGrantError("Network error while saving Product Access.");
     } finally {
@@ -307,17 +331,27 @@ export default function AdminProductAccessPage() {
   };
 
   useEffect(() => {
-    if (!editTarget && !grantModalOpen && !revokeTarget) return undefined;
+    if (!editTarget && !grantModalOpen && !revokeTarget && !deleteTarget) return undefined;
     const onKeyDown = (ev) => {
       if (ev.key === "Escape") {
         if (!editSaving) setEditTarget(null);
         if (!grantSaving) setGrantModalOpen(false);
         if (!revokeSaving) setRevokeTarget(null);
+        if (!deleteSaving) setDeleteTarget(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editTarget, grantModalOpen, revokeTarget, editSaving, grantSaving, revokeSaving]);
+  }, [
+    editTarget,
+    grantModalOpen,
+    revokeTarget,
+    deleteTarget,
+    editSaving,
+    grantSaving,
+    revokeSaving,
+    deleteSaving,
+  ]);
 
   const handleEditSubmit = async (e) => {
     e.preventDefault();
@@ -369,25 +403,77 @@ export default function AdminProductAccessPage() {
     }
   };
 
+  const openRevokeModal = (grant) => {
+    setRevokeError("");
+    setRevokeTarget(grant);
+  };
+
   const handleRevokeConfirm = async () => {
-    if (!revokeTarget) return;
+    if (!revokeTarget || revokeSaving) return;
+    const targetId = revokeTarget.id;
     setRevokeSaving(true);
+    setRevokeError("");
     try {
-      const res = await fetch(`/api/admin/product-access/${revokeTarget.id}`, {
-        method: "DELETE",
+      const res = await fetch(`/api/admin/product-access/${targetId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "revoke" }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success) {
-        showToast("error", data?.message || "Failed to revoke grant.");
+        const errMsg = data?.message || `Failed to revoke grant (HTTP ${res.status}).`;
+        setRevokeError(errMsg);
+        showToast("error", errMsg);
         return;
       }
+      if (statusFilter !== "revoked") {
+        setGrants((prev) => prev.filter((g) => g.id !== targetId));
+      }
       setRevokeTarget(null);
-      showToast("success", data.message || "Product Access revoked.");
-      fetchGrants();
+      showToast("success", data.message || "Product Access moved to Revoked.");
+      await fetchGrants();
+      router.refresh();
     } catch {
-      showToast("error", "Network error while revoking access.");
+      const netMsg = "Network error while revoking access.";
+      setRevokeError(netMsg);
+      showToast("error", netMsg);
     } finally {
       setRevokeSaving(false);
+    }
+  };
+
+  const openDeleteModal = (grant) => {
+    setDeleteError("");
+    setDeleteTarget(grant);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!deleteTarget || deleteSaving) return;
+    const targetId = deleteTarget.id;
+    setDeleteSaving(true);
+    setDeleteError("");
+    try {
+      const res = await fetch(`/api/admin/product-access/${targetId}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        const errMsg = data?.message || `Failed to delete grant (HTTP ${res.status}).`;
+        setDeleteError(errMsg);
+        showToast("error", errMsg);
+        return;
+      }
+      setGrants((prev) => prev.filter((g) => g.id !== targetId));
+      setDeleteTarget(null);
+      showToast("success", data.message || "Revoked Product Access grant permanently deleted.");
+      await fetchGrants();
+      router.refresh();
+    } catch {
+      const netMsg = "Network error while deleting grant.";
+      setDeleteError(netMsg);
+      showToast("error", netMsg);
+    } finally {
+      setDeleteSaving(false);
     }
   };
 
@@ -711,18 +797,33 @@ export default function AdminProductAccessPage() {
                             <Pencil className="size-3" />
                             <span>Edit</span>
                           </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setRevokeTarget(grant);
-                            }}
-                            title="Revoke Grant"
-                            className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300 transition-colors"
-                          >
-                            <Trash2 className="size-3" />
-                            <span>Revoke</span>
-                          </button>
+                          {grant.effectiveStatus === "revoked" ? (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDeleteModal(grant);
+                              }}
+                              title="Permanently Delete Revoked Grant"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300 transition-colors"
+                            >
+                              <Trash2 className="size-3" />
+                              <span>Delete</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openRevokeModal(grant);
+                              }}
+                              title="Move Grant to Revoked"
+                              className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300 transition-colors"
+                            >
+                              <Trash2 className="size-3" />
+                              <span>Revoke</span>
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -826,9 +927,19 @@ export default function AdminProductAccessPage() {
       {mounted &&
         grantModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-2xl overflow-hidden rounded-[16px] border border-neutral-200 bg-white shadow-2xl dark:border-white/15 dark:bg-neutral-950">
-              <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-white/10">
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            onClick={() => {
+              if (!grantSaving) setGrantModalOpen(false);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[16px] border border-neutral-200 bg-white shadow-2xl dark:border-white/15 dark:bg-neutral-950"
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-white/10">
                 <div>
                   <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                     Grant Multiple Product Access
@@ -839,14 +950,15 @@ export default function AdminProductAccessPage() {
                 </div>
                 <button
                   type="button"
+                  disabled={grantSaving}
                   onClick={() => setGrantModalOpen(false)}
-                  className="cursor-pointer rounded-[12px] p-1.5 text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-white/10"
+                  className="cursor-pointer rounded-[12px] p-1.5 text-neutral-500 hover:bg-neutral-100 disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-white/10"
                 >
                   <X className="size-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleGrantSubmit} className="space-y-4 p-6">
+              <form onSubmit={handleGrantSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6">
                 {grantError && (
                   <div className="flex items-center gap-2 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300">
                     <AlertCircle className="size-4 shrink-0" />
@@ -862,10 +974,15 @@ export default function AdminProductAccessPage() {
                     <select
                       value={grantUserId}
                       onChange={(e) => setGrantUserId(e.target.value)}
+                      disabled={loading && users.length === 0}
                       className={cn(FIELD_CLASS, "w-full px-3 py-2")}
                     >
                       <option value="" className={OPTION_CLASS}>
-                        Select a user...
+                        {loading && users.length === 0
+                          ? "Loading users..."
+                          : users.length === 0
+                            ? "No users available"
+                            : "Select a user..."}
                       </option>
                       {users.map((u) => (
                         <option key={u.id} value={String(u.id)} className={OPTION_CLASS}>
@@ -1117,8 +1234,18 @@ export default function AdminProductAccessPage() {
       {mounted &&
         revokeTarget &&
         createPortal(
-          <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md overflow-hidden rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-neutral-950">
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            onClick={() => {
+              if (!revokeSaving) setRevokeTarget(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-neutral-950"
+            >
               <h2 className="text-base font-bold text-neutral-900 dark:text-white">
                 Revoke Product Access?
               </h2>
@@ -1134,11 +1261,22 @@ export default function AdminProductAccessPage() {
                 ? They will immediately receive <span className="font-mono">403 Forbidden</span> on any edits.
               </p>
 
+              {revokeError && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-start gap-2 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+                >
+                  <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                  <span>{revokeError}</span>
+                </div>
+              )}
+
               <div className="mt-5 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
+                  disabled={revokeSaving}
                   onClick={() => setRevokeTarget(null)}
-                  className={cn("cursor-pointer px-4 py-2 text-xs font-semibold", SECONDARY_BTN_CLASS)}
+                  className={cn("cursor-pointer px-4 py-2 text-xs font-semibold disabled:opacity-50", SECONDARY_BTN_CLASS)}
                 >
                   Cancel
                 </button>
@@ -1146,10 +1284,75 @@ export default function AdminProductAccessPage() {
                   type="button"
                   disabled={revokeSaving}
                   onClick={handleRevokeConfirm}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60 transition-colors"
                 >
                   {revokeSaving && <Loader2 className="size-3.5 animate-spin" />}
-                  <span>Revoke Access</span>
+                  <span>{revokeSaving ? "Revoking..." : "Revoke Access"}</span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Permanent Delete Confirmation Modal (only inside Revoked category) */}
+      {mounted &&
+        deleteTarget &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+            onClick={() => {
+              if (!deleteSaving) setDeleteTarget(null);
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md overflow-hidden rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-neutral-950"
+            >
+              <h2 className="text-base font-bold text-neutral-900 dark:text-white">
+                Permanently Delete Revoked Grant?
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                This will permanently remove the revoked access record for{" "}
+                <strong className="text-neutral-900 dark:text-white">
+                  {deleteTarget.user?.name || deleteTarget.user?.email}
+                </strong>{" "}
+                on{" "}
+                <strong className="text-neutral-900 dark:text-white">
+                  {deleteTarget.product?.head}
+                </strong>{" "}
+                from MySQL. This action cannot be undone.
+              </p>
+
+              {deleteError && (
+                <div
+                  role="alert"
+                  className="mt-3 flex items-start gap-2 rounded-[12px] border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
+                >
+                  <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                  <span>{deleteError}</span>
+                </div>
+              )}
+
+              <div className="mt-5 flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  disabled={deleteSaving}
+                  onClick={() => setDeleteTarget(null)}
+                  className={cn("cursor-pointer px-4 py-2 text-xs font-semibold disabled:opacity-50", SECONDARY_BTN_CLASS)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={deleteSaving}
+                  onClick={handleDeleteConfirm}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[12px] bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 transition-colors"
+                >
+                  {deleteSaving && <Loader2 className="size-3.5 animate-spin" />}
+                  <span>{deleteSaving ? "Deleting..." : "Delete Permanently"}</span>
                 </button>
               </div>
             </div>

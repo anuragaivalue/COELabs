@@ -23,6 +23,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import styles from "./inspect-layout.module.css";
 import { PrivacyPolicyBadge } from "@/components/admin/privacy-policy-badge";
 import {
   OEM_ONBOARDING_STATUSES,
@@ -355,12 +356,12 @@ export default function AdminOemOnboardingDetailPage() {
 
       {/* Loading / Not Found / Error States */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white py-20 text-neutral-500 dark:border-white/10 dark:bg-[#0f131c] dark:text-neutral-400">
-          <Loader2 className="size-6 animate-spin text-[#0b63d6] dark:text-sky-400" />
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white/70 py-20 text-neutral-500 backdrop-blur-sm dark:border-white/10 dark:bg-black/30 dark:text-neutral-400">
+          <Loader2 className="size-6 animate-spin text-neutral-500 dark:text-neutral-300" />
           <p className="font-mono text-xs">Loading OEM onboarding record #{rawId}...</p>
         </div>
       ) : notFoundError ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white px-6 py-20 text-center dark:border-white/10 dark:bg-[#0f131c]">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white/70 px-6 py-20 text-center backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
           <AlertCircle className="size-8 text-amber-500" />
           <h1 className="text-lg font-bold text-neutral-900 dark:text-white">
             OEM Onboarding Submission Not Found
@@ -370,14 +371,14 @@ export default function AdminOemOnboardingDetailPage() {
           </p>
           <Link
             href="/dashboard/admin/oem-onboarding"
-            className="mt-2 inline-flex items-center gap-2 rounded-[12px] bg-[#0b63d6] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0953b8] dark:bg-sky-500 dark:text-neutral-950 dark:hover:bg-sky-400"
+            className="mt-2 inline-flex items-center gap-2 rounded-[12px] bg-neutral-900 px-4 py-2 text-xs font-semibold text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
           >
             <ArrowLeft className="size-3.5" />
             <span>Return to OEM Onboarding List</span>
           </Link>
         </div>
       ) : fetchError ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white px-6 py-20 text-center dark:border-white/10 dark:bg-[#0f131c]">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white/70 px-6 py-20 text-center backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
           <AlertCircle className="size-8 text-rose-500" />
           <p className="text-sm font-semibold text-neutral-900 dark:text-white">
             Unable to load submission
@@ -386,7 +387,7 @@ export default function AdminOemOnboardingDetailPage() {
           <button
             type="button"
             onClick={() => loadSubmission()}
-            className="mt-1 cursor-pointer rounded-[12px] border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200"
+            className="mt-1 cursor-pointer rounded-[12px] border border-neutral-200 bg-white px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10"
           >
             Retry
           </button>
@@ -395,19 +396,19 @@ export default function AdminOemOnboardingDetailPage() {
         submission && (
           <>
             {/* Header Summary Card */}
-            <section className="w-full min-w-0 rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c] sm:p-6">
+            <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-5 backdrop-blur-sm dark:border-white/10 dark:bg-black/30 sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-4 min-w-0">
                   <OnboardingLogoBadge src={submission.logoProxyUrl} name={submission.oemName} />
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h1 className="truncate text-xl font-bold text-neutral-900 dark:text-white sm:text-2xl">
+                      <h1 className="truncate text-xl font-semibold text-neutral-900 dark:text-white sm:text-2xl">
                         {submission.oemName}
                       </h1>
                       <span className="font-mono text-xs text-neutral-400">#{submission.id}</span>
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
+                          "inline-flex items-center gap-1.5 rounded-[12px] border px-2.5 py-0.5 font-mono text-[10px] font-semibold",
                           getStatusMeta(submission.status).chipClass
                         )}
                       >
@@ -446,19 +447,19 @@ export default function AdminOemOnboardingDetailPage() {
             </section>
 
             {/* Structured 2-Column Content & Review Decision Layout */}
-            <div className="grid w-full min-w-0 grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className={styles.mainGrid}>
               {/* Left Column: Details, Documentation, Demo Links, Comments & Requests */}
-              <div className="min-w-0 space-y-6 lg:col-span-8">
+              <div className={styles.leftCol}>
                 {/* OEM Solution Details */}
-                <section className="rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c]">
+                <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
                   <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                     OEM Solution Details
                   </h2>
-                  <p className="mt-2.5 whitespace-pre-wrap text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
+                  <p className="mt-2.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">
                     {submission.details}
                   </p>
                   {submission.logoFilename && (
-                    <p className="mt-3 font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <p className="mt-3 break-all font-mono text-[11px] text-neutral-500 dark:text-neutral-400">
                       Logo file:{" "}
                       <span className="text-neutral-800 dark:text-neutral-200">
                         {submission.logoFilename}
@@ -468,7 +469,7 @@ export default function AdminOemOnboardingDetailPage() {
                 </section>
 
                 {/* PDF / Video / Media Documentation */}
-                <section className="rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c]">
+                <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                       PDF / Video / Media Documentation
@@ -493,11 +494,11 @@ export default function AdminOemOnboardingDetailPage() {
                         return (
                           <div
                             key={`${doc.gcsPath || doc.url || idx}`}
-                            className="rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3.5 dark:border-white/10 dark:bg-black/30"
+                            className="rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3.5 dark:border-white/10 dark:bg-black/40"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-neutral-200 bg-white text-[#0b63d6] dark:border-white/10 dark:bg-white/5 dark:text-sky-400">
+                                <div className="flex size-9 shrink-0 items-center justify-center rounded-[12px] border border-neutral-200 bg-white text-neutral-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300">
                                   {isVideo ? (
                                     <Film className="size-4" />
                                   ) : isImage ? (
@@ -570,7 +571,7 @@ export default function AdminOemOnboardingDetailPage() {
                 </section>
 
                 {/* Demo Video Flow / Media Links */}
-                <section className="rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c]">
+                <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
                   <div className="flex items-center justify-between gap-2">
                     <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                       Demo Video Flow / Media Links
@@ -586,27 +587,27 @@ export default function AdminOemOnboardingDetailPage() {
                       No external demo video flow or media links were provided.
                     </p>
                   ) : (
-                    <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className={cn("mt-3.5", styles.twoColGrid)}>
                       {submission.demoLinks.map((link, idx) => (
                         <a
                           key={`${link.url}-${idx}`}
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex items-start justify-between gap-3 rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3.5 transition-colors hover:border-[#0b63d6]/40 hover:bg-white dark:border-white/10 dark:bg-black/30 dark:hover:border-sky-400/40"
+                          className="group flex items-start justify-between gap-3 rounded-[12px] border border-neutral-200/90 bg-neutral-50/70 p-3.5 transition-colors hover:border-neutral-300 hover:bg-white dark:border-white/10 dark:bg-black/40 dark:hover:border-white/25 dark:hover:bg-white/[0.04]"
                         >
                           <div className="min-w-0">
-                            <span className="inline-block rounded-full border border-[#0b63d6]/20 bg-[#0b63d6]/5 px-2 py-0.5 font-mono text-[10px] font-medium text-[#0b63d6] dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300">
+                            <span className="inline-block rounded-[12px] border border-neutral-200 bg-white px-2 py-0.5 font-mono text-[10px] font-medium text-neutral-700 dark:border-white/10 dark:bg-white/5 dark:text-neutral-300">
                               {link.type || "Demo Video"}
                             </span>
-                            <p className="mt-1.5 truncate text-xs font-semibold text-neutral-900 group-hover:text-[#0b63d6] dark:text-white dark:group-hover:text-sky-400">
+                            <p className="mt-1.5 truncate text-xs font-semibold text-neutral-900 group-hover:text-neutral-700 dark:text-white dark:group-hover:text-neutral-200">
                               {link.title}
                             </p>
                             <p className="mt-0.5 truncate font-mono text-[10px] text-neutral-500 dark:text-neutral-400">
                               {link.url}
                             </p>
                           </div>
-                          <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-neutral-400 group-hover:text-[#0b63d6] dark:group-hover:text-sky-400" />
+                          <ExternalLink className="mt-0.5 size-3.5 shrink-0 text-neutral-400 group-hover:text-neutral-700 dark:group-hover:text-white" />
                         </a>
                       ))}
                     </div>
@@ -614,23 +615,23 @@ export default function AdminOemOnboardingDetailPage() {
                 </section>
 
                 {/* Comments & Requests */}
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <section className="rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c]">
+                <div className={styles.twoColGrid}>
+                  <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
                     <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                      <MessageSquare className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
+                      <MessageSquare className="size-3.5 text-neutral-400" />
                       <span>Comments</span>
                     </div>
-                    <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+                    <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
                       {submission.comments || "No additional comments provided."}
                     </p>
                   </section>
 
-                  <section className="rounded-[16px] border border-neutral-200/90 bg-white p-5 shadow-2xs dark:border-white/10 dark:bg-[#0f131c]">
+                  <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30">
                     <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                      <Sparkles className="size-3.5 text-[#0b63d6] dark:text-sky-400" />
+                      <Sparkles className="size-3.5 text-neutral-400" />
                       <span>Requests</span>
                     </div>
-                    <p className="mt-2.5 whitespace-pre-wrap text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+                    <p className="mt-2.5 whitespace-pre-wrap break-words text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
                       {submission.requests || "No specific lab or POC requests provided."}
                     </p>
                   </section>
@@ -638,13 +639,13 @@ export default function AdminOemOnboardingDetailPage() {
               </div>
 
               {/* Right Column: COE Admin Review Decision Card */}
-              <div className="min-w-0 lg:col-span-4">
+              <div className={styles.rightCol}>
                 <form
                   onSubmit={handleSaveReview}
-                  className="sticky top-6 space-y-4 rounded-[16px] border border-[#0b63d6]/25 bg-white p-5 shadow-2xs dark:border-sky-400/25 dark:bg-[#0f131c]"
+                  className="sticky top-6 w-full min-w-0 space-y-4 rounded-[16px] border border-neutral-200 bg-white/70 p-6 backdrop-blur-sm dark:border-white/10 dark:bg-black/30"
                 >
                   <div>
-                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0b63d6] dark:text-sky-300">
+                    <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
                       COE Admin Review Decision
                     </h2>
                     {submission.reviewedAt && (
@@ -656,23 +657,23 @@ export default function AdminOemOnboardingDetailPage() {
                   </div>
 
                   {/* Quick Approve / Reject Actions */}
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className={styles.actionPairGrid}>
                     <button
                       type="button"
                       disabled={savingReview}
                       onClick={() => submitReviewUpdate("APPROVED", reviewNote)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
                     >
-                      <CheckCircle2 className="size-3.5" />
+                      <CheckCircle2 className="size-3.5 shrink-0" />
                       <span>Approve</span>
                     </button>
                     <button
                       type="button"
                       disabled={savingReview}
                       onClick={() => submitReviewUpdate("REJECTED", reviewNote)}
-                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20"
                     >
-                      <XCircle className="size-3.5" />
+                      <XCircle className="size-3.5 shrink-0" />
                       <span>Reject</span>
                     </button>
                   </div>
@@ -680,7 +681,7 @@ export default function AdminOemOnboardingDetailPage() {
                   <div>
                     <label
                       htmlFor="oem-review-status"
-                      className="block text-xs font-semibold text-neutral-700 dark:text-neutral-200"
+                      className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300"
                     >
                       Onboarding Status
                     </label>
@@ -688,13 +689,13 @@ export default function AdminOemOnboardingDetailPage() {
                       id="oem-review-status"
                       value={reviewStatus}
                       onChange={(e) => setReviewStatus(e.target.value)}
-                      className="mt-1.5 w-full rounded-[12px] border border-neutral-200 bg-white px-3 py-2.5 text-xs font-medium text-neutral-900 focus:border-[#0b63d6] focus:outline-none focus:ring-2 focus:ring-[#0b63d6]/15 dark:border-white/15 dark:bg-[#0d111a] dark:text-white dark:focus:border-sky-400"
+                      className="mt-1.5 w-full rounded-[12px] border border-neutral-300 bg-white px-3 py-2 text-xs font-medium text-neutral-900 focus:border-neutral-400 focus:outline-none dark:border-white/15 dark:bg-[#161616] dark:text-white dark:focus:border-white/30 cursor-pointer"
                     >
                       {OEM_ONBOARDING_STATUSES.map((st) => (
                         <option
                           key={st}
                           value={st}
-                          className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
+                          className="bg-white text-neutral-900 dark:bg-[#161616] dark:text-neutral-100"
                         >
                           {getStatusMeta(st).label}
                         </option>
@@ -705,7 +706,7 @@ export default function AdminOemOnboardingDetailPage() {
                   <div>
                     <label
                       htmlFor="oem-review-note"
-                      className="block text-xs font-semibold text-neutral-700 dark:text-neutral-200"
+                      className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300"
                     >
                       Internal Review Note (Optional)
                     </label>
@@ -716,7 +717,7 @@ export default function AdminOemOnboardingDetailPage() {
                       value={reviewNote}
                       onChange={(e) => setReviewNote(e.target.value)}
                       placeholder="Record architecture review notes, next steps, or lab provisioning requirements..."
-                      className="mt-1.5 w-full rounded-[12px] border border-neutral-200 bg-white px-3 py-2.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-[#0b63d6] focus:outline-none focus:ring-2 focus:ring-[#0b63d6]/15 dark:border-white/15 dark:bg-[#0d111a] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-sky-400"
+                      className="mt-1.5 w-full rounded-[12px] border border-neutral-300 bg-white px-3 py-2 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none dark:border-white/15 dark:bg-[#161616] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-white/30"
                     />
                   </div>
 
@@ -730,7 +731,7 @@ export default function AdminOemOnboardingDetailPage() {
                   <button
                     type="submit"
                     disabled={savingReview}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-[#0b63d6] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#0953b8] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-sky-500 dark:text-neutral-950 dark:hover:bg-sky-400"
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] bg-neutral-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-black dark:hover:bg-neutral-200"
                   >
                     {savingReview ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -761,7 +762,7 @@ export default function AdminOemOnboardingDetailPage() {
               aria-modal="true"
               aria-labelledby="delete-oem-detail-title"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-md rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#0d111a]"
+              className="w-full max-w-md rounded-[16px] border border-neutral-200 bg-white p-6 shadow-2xl dark:border-white/15 dark:bg-[#121212]"
             >
               <div className="flex items-start gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-[12px] bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400">

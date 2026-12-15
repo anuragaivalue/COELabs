@@ -157,8 +157,20 @@ function DocumentIcon({ fileName, className = "size-4" }) {
  * and an initials fallback if the image is missing or fails to load.
  */
 function OemLogoTile({ src, oemName, title }) {
-  const [failedSrc, setFailedSrc] = useState(null);
-  const showImg = Boolean(src) && failedSrc !== src;
+  const [attemptIndex, setAttemptIndex] = useState(0);
+  const candidates = useMemo(() => {
+    const list = [];
+    if (src) {
+      list.push(src);
+      const cdnPrefix = "https://cdn.ivaluetv.com/oem/";
+      if (src.startsWith(cdnPrefix)) {
+        list.push(`https://storage.googleapis.com/cdn.ivaluetv.com/oem/${src.slice(cdnPrefix.length)}`);
+      }
+    }
+    return list;
+  }, [src]);
+
+  const activeSrc = candidates[attemptIndex] || null;
   const initials = String(oemName || title || "COE")
     .trim()
     .slice(0, 3)
@@ -166,14 +178,19 @@ function OemLogoTile({ src, oemName, title }) {
 
   return (
     <div className="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-neutral-200 bg-white p-1.5 shadow-2xs dark:border-white/15">
-      {showImg ? (
+      {activeSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={src}
+          src={activeSrc}
           alt={oemName || title || "OEM Logo"}
           loading="lazy"
           decoding="async"
-          onError={() => setFailedSrc(src)}
+          onError={() => {
+            if (process.env.NODE_ENV === "development") {
+              console.warn("[OemLogoTile] Failed to load OEM logo:", activeSrc);
+            }
+            setAttemptIndex((prev) => prev + 1);
+          }}
           className="max-h-full max-w-full object-contain select-none"
         />
       ) : (

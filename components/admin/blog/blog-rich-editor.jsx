@@ -233,9 +233,9 @@ export function BlogRichEditor({ value = "", onChange, disabled = false }) {
   return (
     /* Rich-Text Editor Shell: aligned with Admin dark modal tokens (`dark:bg-black/40`,
        `dark:bg-white/5`, `dark:border-white/15`) to match `Users`/`OEMs` dark surfaces. */
-    <div className="w-full min-w-0 rounded-md border border-neutral-200 bg-white overflow-hidden dark:border-white/10 dark:bg-black/40">
+    <div className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white overflow-hidden dark:border-white/10 dark:bg-[#161616]">
       {/* Formatting Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/70 px-3 py-2 dark:border-white/10 dark:bg-white/[0.02]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200/80 bg-neutral-50/70 px-3 py-2 dark:border-white/10 dark:bg-white/[0.03]">
         <div className="flex flex-wrap items-center gap-1">
           {TOOLBAR_ITEMS.map((btn, idx) => {
             if (btn.divider) {
@@ -292,7 +292,7 @@ export function BlogRichEditor({ value = "", onChange, disabled = false }) {
             }}
             onClick={() => imageInputRef.current?.click()}
             disabled={disabled || uploadingImage}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-sans text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 cursor-pointer disabled:opacity-50 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25"
+            className="inline-flex items-center gap-1.5 rounded-[12px] border border-neutral-300 bg-white px-2.5 py-1 font-sans text-[11px] font-semibold text-neutral-800 transition-colors hover:bg-neutral-100 cursor-pointer disabled:opacity-50 dark:border-white/15 dark:bg-white/10 dark:text-neutral-100 dark:hover:bg-white/15"
           >
             {uploadingImage ? (
               <>
@@ -309,7 +309,7 @@ export function BlogRichEditor({ value = "", onChange, disabled = false }) {
         </div>
 
         {/* Visual / HTML Source Mode Switch */}
-        <div className="inline-flex items-center rounded-md border border-neutral-200 bg-neutral-100 p-0.5 dark:border-white/10 dark:bg-white/5">
+        <div className="inline-flex items-center rounded-[12px] border border-neutral-200 bg-neutral-100 p-0.5 dark:border-white/10 dark:bg-white/5">
           <button
             type="button"
             onClick={() => setMode("visual")}

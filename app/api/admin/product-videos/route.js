@@ -6,7 +6,7 @@ import {
   isFullProductAdmin,
   verifyProductMutationAccess,
 } from "@/lib/product-access";
-import { resolveOemLogoUrl } from "@/lib/gcs";
+import { resolveSignedOemLogoUrl } from "@/lib/gcs";
 import {
   addProductVideoSchema,
   buildYoutubeEmbedUrl,
@@ -194,8 +194,9 @@ export async function GET(request) {
     const oemCountsMap = new Map();
 
     // Group products and sort strictly alphabetically (`A -> Z`) by resolved display title
-    const products = contentRows
-      .map((item) => {
+    const products = (
+      await Promise.all(
+        contentRows.map(async (item) => {
         const idStr = String(item.id);
         const keyStr = String(item.idKey || "").trim();
 
@@ -229,7 +230,7 @@ export async function GET(request) {
           oemCountsMap.set(oemName, (oemCountsMap.get(oemName) || 0) + 1);
         }
         const rawLogo = (item.oemImage || "").trim() || oemLogoMap.get(oemName.toLowerCase()) || "";
-        const oemLogoUrl = resolveOemLogoUrl(rawLogo);
+        const oemLogoUrl = await resolveSignedOemLogoUrl(rawLogo);
 
         return {
           id: item.id,
@@ -245,7 +246,9 @@ export async function GET(request) {
           documents,
           playbooks,
         };
-      })
+        })
+      )
+    )
       .sort((a, b) =>
         a.title.localeCompare(b.title, undefined, {
           sensitivity: "base",

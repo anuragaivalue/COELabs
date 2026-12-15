@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { resolveAuditActor } from "@/lib/audit";
 import {
   isFullProductAdmin,
   parseAccessExpiryDate,
+  revokeProductAccessSchema,
   updateProductAccessSchema,
 } from "@/lib/product-access";
 
@@ -41,6 +43,50 @@ export async function PATCH(request, { params }) {
     }
 
     const rawBody = await request.json().catch(() => null);
+    const actor = resolveAuditActor(guard.rbac);
+
+    // Soft-revoke branch (`{ action: "revoke" }`): marks revokedAt/revokedBy without deleting row
+    if (rawBody && typeof rawBody === "object" && rawBody.action === "revoke") {
+      const revokeParsed = revokeProductAccessSchema.safeParse(rawBody);
+      if (!revokeParsed.success) {
+        return NextResponse.json(
+          { success: false, message: "Invalid revoke payload." },
+          { status: 400 }
+        );
+      }
+
+      const existingRows = await prisma.$queryRaw`
+        SELECT id, status, revokedAt FROM user_content_access WHERE id = ${grantId} LIMIT 1
+      `;
+      if (!existingRows || existingRows.length === 0) {
+        return NextResponse.json(
+          { success: false, message: `Grant #${grantId} not found.` },
+          { status: 404 }
+        );
+      }
+
+      const now = new Date();
+      await prisma.$executeRaw`
+        UPDATE user_content_access
+        SET status = 'revoked',
+            revokedAt = ${now},
+            revokedBy = ${actor},
+            updatedDate = ${now}
+        WHERE id = ${grantId}
+      `;
+
+      return NextResponse.json({
+        success: true,
+        grant: {
+          id: grantId,
+          status: "revoked",
+          revokedAt: now.toISOString(),
+          revokedBy: actor,
+        },
+        message: `Product Access grant #${grantId} moved to Revoked.`,
+      });
+    }
+
     const normalizedPayload =
       rawBody && typeof rawBody === "object" && !Array.isArray(rawBody)
         ? {
@@ -60,7 +106,7 @@ export async function PATCH(request, { params }) {
     }
 
     const existingRows = await prisma.$queryRaw`
-      SELECT id, status, expiryDate FROM user_content_access WHERE id = ${grantId} LIMIT 1
+      SELECT id, status, expiryDate, revokedAt, revokedBy FROM user_content_access WHERE id = ${grantId} LIMIT 1
     `;
     if (!existingRows || existingRows.length === 0) {
       return NextResponse.json(
@@ -78,13 +124,18 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    const nextStatus = status ?? existingRows[0].status ?? "active";
+    const existing = existingRows[0];
+    const nextStatus = status ?? existing.status ?? "active";
     const now = new Date();
+    const nextRevokedAt = nextStatus === "revoked" ? existing.revokedAt || now : null;
+    const nextRevokedBy = nextStatus === "revoked" ? existing.revokedBy || actor : null;
 
     await prisma.$executeRaw`
       UPDATE user_content_access
       SET expiryDate = ${nextExpiry},
           status = ${nextStatus},
+          revokedAt = ${nextRevokedAt},
+          revokedBy = ${nextRevokedBy},
           updatedDate = ${now}
       WHERE id = ${grantId}
     `;
@@ -95,6 +146,8 @@ export async function PATCH(request, { params }) {
         id: grantId,
         expiryDate: nextExpiry.toISOString(),
         status: nextStatus,
+        revokedAt: nextRevokedAt ? new Date(nextRevokedAt).toISOString() : null,
+        revokedBy: nextRevokedBy,
       },
       message: `Grant #${grantId} updated successfully.`,
     });
@@ -136,12 +189,25 @@ export async function DELETE(request, { params }) {
     }
 
     const existingRows = await prisma.$queryRaw`
-      SELECT id FROM user_content_access WHERE id = ${grantId} LIMIT 1
+      SELECT id, status, revokedAt FROM user_content_access WHERE id = ${grantId} LIMIT 1
     `;
     if (!existingRows || existingRows.length === 0) {
       return NextResponse.json(
         { success: false, message: `Grant #${grantId} not found.` },
         { status: 404 }
+      );
+    }
+
+    const existing = existingRows[0];
+    const isAlreadyRevoked =
+      Boolean(existing.revokedAt) || String(existing.status || "").toLowerCase() === "revoked";
+    if (!isAlreadyRevoked) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Only revoked grants can be permanently deleted. Revoke this grant first.",
+        },
+        { status: 400 }
       );
     }
 
@@ -152,7 +218,7 @@ export async function DELETE(request, { params }) {
     return NextResponse.json({
       success: true,
       deletedId: grantId,
-      message: `Product Access grant #${grantId} revoked.`,
+      message: `Revoked Product Access grant #${grantId} permanently deleted.`,
     });
   } catch (error) {
     console.error("[DELETE /api/admin/product-access/[id]] Error:", error?.message || error);

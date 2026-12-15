@@ -47,13 +47,13 @@ import { BlogRichEditor } from "@/components/admin/blog/blog-rich-editor";
  * ============================================================================
  */
 const EDITOR_CARD_CLASS =
-  "rounded-[16px] border border-neutral-200 bg-white/85 dark:border-white/10 dark:bg-[#0f131c]/90 shadow-2xs";
+  "rounded-[16px] border border-neutral-200 bg-white/85 dark:border-white/10 dark:bg-white/[0.03] shadow-2xs";
 
 const EDITOR_INPUT_CLASS =
-  "rounded-[12px] border border-neutral-200 bg-white text-neutral-900 placeholder:text-neutral-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-white/15 dark:bg-black/40 dark:text-white dark:placeholder:text-neutral-400 dark:focus:border-sky-400 dark:focus:ring-sky-400/20 transition";
+  "rounded-[12px] border border-neutral-300 bg-white text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:border-white/15 dark:bg-[#161616] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-white/40 dark:focus:ring-white/15 transition";
 
 const EDITOR_OPTION_CLASS =
-  "bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-200";
+  "bg-white text-neutral-900 dark:bg-[#161616] dark:text-neutral-100";
 
 const EDITOR_SECONDARY_BTN_CLASS =
   "border-neutral-300 bg-transparent text-neutral-800 hover:bg-neutral-100 dark:border-white/15 dark:text-neutral-200 dark:hover:bg-white/5 transition-colors";
@@ -496,7 +496,7 @@ export function BlogPostEditorForm({
                     <button
                       type="button"
                       onClick={handleVerifySlugUniqueness}
-                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 font-mono text-[10px] font-medium text-indigo-700 hover:bg-indigo-100 cursor-pointer dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300"
+                      className="inline-flex items-center gap-1 whitespace-nowrap rounded-[12px] border border-neutral-200 bg-neutral-100 px-2.5 py-1 font-mono text-[10px] font-medium text-neutral-700 hover:bg-neutral-200/70 cursor-pointer dark:border-white/15 dark:bg-white/5 dark:text-neutral-200 dark:hover:bg-white/10 transition-colors"
                     >
                       <Link2 className="size-2.5" />
                       Check uniqueness
@@ -504,8 +504,8 @@ export function BlogPostEditorForm({
                   </div>
                 </div>
 
-                <div className="flex w-full min-w-0 items-center overflow-hidden rounded-[12px] border border-slate-200 bg-white focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/20 dark:border-white/15 dark:bg-black/40 dark:focus-within:border-sky-400">
-                  <span className="shrink-0 whitespace-nowrap border-r border-slate-200 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-500 dark:border-white/15 dark:bg-white/5 dark:text-slate-300">
+                <div className="flex w-full min-w-0 items-center overflow-hidden rounded-[12px] border border-neutral-300 bg-white focus-within:border-neutral-900 focus-within:ring-2 focus-within:ring-neutral-900/10 dark:border-white/15 dark:bg-[#161616] dark:focus-within:border-white/40 dark:focus-within:ring-white/15">
+                  <span className="shrink-0 whitespace-nowrap border-r border-neutral-200 bg-neutral-50 px-3 py-2 font-mono text-xs text-neutral-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-400">
                     /blog/
                   </span>
                   <input
@@ -515,7 +515,7 @@ export function BlogPostEditorForm({
                     onChange={(e) => handleSlugChange(e.target.value)}
                     disabled={saving}
                     placeholder="auto-generated-from-title"
-                    className="min-w-0 w-full flex-1 bg-transparent px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-sky-200 dark:placeholder:text-slate-400"
+                    className="min-w-0 w-full flex-1 bg-transparent px-3 py-2 font-mono text-xs text-neutral-900 placeholder:text-neutral-400 focus:outline-none dark:text-neutral-100 dark:placeholder:text-neutral-500"
                   />
                 </div>
 
@@ -758,7 +758,7 @@ export function BlogPostEditorForm({
           <div className="w-full min-w-0 space-y-5">
             {/* Workflow Status */}
             <div className={cn("w-full min-w-0 p-4 space-y-3.5", EDITOR_CARD_CLASS)}>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
                 Publishing Status
               </p>
 
@@ -836,8 +836,8 @@ export function BlogPostEditorForm({
             </div>
 
             {/* Category & Tags Taxonomy */}
-            <div className={cn("p-4 space-y-4", EDITOR_CARD_CLASS)}>
-              <p className="font-mono text-[11px] uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+            <div className={cn("min-w-0 p-4 space-y-4", EDITOR_CARD_CLASS)}>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
                 Category &amp; Tags
               </p>
 
@@ -872,7 +872,7 @@ export function BlogPostEditorForm({
                     type="button"
                     onClick={handleQuickCreateCategory}
                     disabled={creatingCategory || !newCategoryName.trim()}
-                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-[12px] border border-indigo-200 bg-indigo-50 px-3 py-1.5 font-sans text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 cursor-pointer dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 transition-colors"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-[12px] border border-neutral-300 bg-neutral-100 px-3 py-1.5 font-sans text-[11px] font-semibold text-neutral-800 hover:bg-neutral-200/80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer dark:border-white/15 dark:bg-white/10 dark:text-neutral-100 dark:hover:bg-white/15 transition-colors"
                   >
                     {creatingCategory ? (
                       <Loader2 className="size-3 animate-spin" />
@@ -903,10 +903,10 @@ export function BlogPostEditorForm({
                           type="button"
                           onClick={() => toggleTagId(tag.id)}
                           className={cn(
-                            "rounded-full border px-2.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer",
+                            "rounded-[12px] border px-2.5 py-0.5 font-mono text-[11px] transition-colors cursor-pointer",
                             active
-                              ? "border-indigo-600 bg-indigo-600 text-white dark:border-sky-400 dark:bg-sky-500 dark:text-slate-950 font-semibold"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 dark:border-white/15 dark:bg-white/5 dark:text-slate-300 dark:hover:border-sky-400/50 dark:hover:bg-white/10"
+                              ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-950 font-semibold"
+                              : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-400 dark:border-white/15 dark:bg-white/5 dark:text-neutral-300 dark:hover:border-white/30 dark:hover:bg-white/10"
                           )}
                         >
                           #{tag.name}
@@ -932,7 +932,7 @@ export function BlogPostEditorForm({
                     type="button"
                     onClick={handleQuickCreateTag}
                     disabled={creatingTag || !newTagName.trim()}
-                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-[12px] border border-indigo-200 bg-indigo-50 px-3 py-1.5 font-sans text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 cursor-pointer dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300 dark:hover:bg-sky-500/25 transition-colors"
+                    className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-[12px] border border-neutral-300 bg-neutral-100 px-3 py-1.5 font-sans text-[11px] font-semibold text-neutral-800 hover:bg-neutral-200/80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer dark:border-white/15 dark:bg-white/10 dark:text-neutral-100 dark:hover:bg-white/15 transition-colors"
                   >
                     {creatingTag ? (
                       <Loader2 className="size-3 animate-spin" />
@@ -949,8 +949,8 @@ export function BlogPostEditorForm({
             <div className={cn("min-w-0 p-4 space-y-3", EDITOR_CARD_CLASS)}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <ImageIcon className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-400" />
-                  <p className="whitespace-nowrap font-mono text-[11px] uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  <ImageIcon className="size-3.5 shrink-0 text-neutral-600 dark:text-neutral-300" />
+                  <p className="whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
                     Featured Image
                   </p>
                 </div>
@@ -1060,8 +1060,8 @@ export function BlogPostEditorForm({
             <div className={cn("min-w-0 p-4 space-y-3", EDITOR_CARD_CLASS)}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <Film className="size-3.5 shrink-0 text-indigo-600 dark:text-sky-400" />
-                  <p className="whitespace-nowrap font-mono text-[11px] uppercase tracking-wider text-indigo-600 dark:text-sky-400">
+                  <Film className="size-3.5 shrink-0 text-neutral-600 dark:text-neutral-300" />
+                  <p className="whitespace-nowrap font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-700 dark:text-neutral-200">
                     Optional GCP Video
                   </p>
                 </div>
@@ -1192,7 +1192,7 @@ export function BlogPostEditorForm({
             type="submit"
             form="blog-post-cms-form"
             disabled={isBusy}
-            className="inline-flex items-center gap-1.5 rounded-[12px] bg-[#0b63d6] px-4 py-2 font-sans text-xs font-semibold text-white transition-colors hover:bg-[#0953b8] disabled:opacity-50 cursor-pointer dark:bg-sky-500 dark:text-neutral-950 dark:hover:bg-sky-400"
+            className="inline-flex items-center gap-1.5 rounded-[12px] bg-slate-900 px-4 py-2 font-sans text-xs font-semibold text-white shadow-xs transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:focus-visible:ring-white/30"
           >
             {saving && <Loader2 className="size-3.5 animate-spin" />}
             <span>

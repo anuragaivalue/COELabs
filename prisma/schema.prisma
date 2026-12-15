@@ -318,6 +318,9 @@ model user_content_access {
   updatedDate DateTime  @default(now()) @updatedAt
   // Additive nullable Access Till expiration date (null = Unlimited access)
   expiryDate  DateTime?
+  // Additive nullable soft-revoke audit fields (`null` = not revoked)
+  revokedAt   DateTime?
+  revokedBy   String?   @db.VarChar(191)
 
   @@unique([userId, contentId], map: "user_content_access_unique_user_content")
   @@index([contentId], map: "user_content_access_idx_contentId")

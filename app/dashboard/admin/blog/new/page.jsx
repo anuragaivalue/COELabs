@@ -78,7 +78,7 @@ export default function AdminNewBlogPostPage() {
   return (
     <div className="w-full min-w-0 space-y-6 pb-16 font-sans">
       {/* Dedicated Page Header (replaces modal overlay & close button) */}
-      <section className="w-full min-w-0 rounded-[16px] border border-neutral-200/90 bg-white/90 p-5 shadow-2xs backdrop-blur-sm dark:border-white/10 dark:bg-[#0f131c]/90 sm:p-6">
+      <section className="w-full min-w-0 rounded-[16px] border border-neutral-200 bg-white/70 p-5 backdrop-blur-sm dark:border-white/10 dark:bg-black/30 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
@@ -114,7 +114,7 @@ export default function AdminNewBlogPostPage() {
 
       {/* Main Composer Body */}
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white/85 py-20 text-neutral-500 dark:border-white/10 dark:bg-[#0f131c]/90 dark:text-neutral-400">
+        <div className="flex flex-col items-center justify-center gap-3 rounded-[16px] border border-neutral-200 bg-white/70 py-20 text-neutral-500 backdrop-blur-sm dark:border-white/10 dark:bg-black/30 dark:text-neutral-400">
           <Loader2 className="size-6 animate-spin text-[#0b63d6] dark:text-sky-400" />
           <p className="font-mono text-xs">Loading categories, tags, and editor...</p>
         </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
-import { resolveOemLogoUrl } from "@/lib/gcs";
+import { resolveSignedOemLogoUrl } from "@/lib/gcs";
 import {
   grantProductAccessSchema,
   isFullProductAdmin,
@@ -17,23 +17,25 @@ function serializeGrantRow(row, productMap, userMap, now = new Date()) {
   const grantor = userMap.get(Number(row.grantedBy)) || null;
 
   const rawStatus = String(row.status || "active").toLowerCase();
+  const isRevoked = Boolean(row.revokedAt) || rawStatus !== "active";
   const hasExpiry = row.expiryDate !== null && row.expiryDate !== undefined;
   const expMs = hasExpiry ? new Date(row.expiryDate).getTime() : null;
   // Mandatory expiry rule: rows with NULL or past `expiryDate` are treated as expired
   const isExpired = !hasExpiry || !Number.isFinite(expMs) || expMs <= now.getTime();
   const isActive = isProductAccessActive(row, now);
-  const effectiveStatus =
-    rawStatus !== "active" ? "revoked" : isExpired ? "expired" : "active";
+  const effectiveStatus = isRevoked ? "revoked" : isExpired ? "expired" : "active";
 
   return {
     id: Number(row.id),
     userId: Number(row.userId),
     contentId: Number(row.contentId),
     idKey: row.idKey || product?.idKey || "",
-    status: rawStatus,
+    status: isRevoked ? "revoked" : rawStatus,
     effectiveStatus,
     isActive,
     isExpired,
+    revokedAt: row.revokedAt ? new Date(row.revokedAt).toISOString() : null,
+    revokedBy: row.revokedBy || null,
     grantedBy: Number(row.grantedBy),
     grantedByName: grantor?.name || (row.grantedBy ? `User #${row.grantedBy}` : "System"),
     grantedByEmail: grantor?.email || "",
@@ -59,7 +61,7 @@ function serializeGrantRow(row, productMap, userMap, now = new Date()) {
           idKey: product.idKey || "",
           head: product.head || `Product #${row.contentId}`,
           oem: product.oem || "",
-          logoUrl: resolveOemLogoUrl(product.oemImage || ""),
+          logoUrl: product.logoUrl || "",
           contentStatus: product.contentStatus || "draft",
         }
       : {
@@ -98,14 +100,15 @@ export async function GET(request) {
     const [grantRows, productRows, userRows, oemRows] = await Promise.all([
       canManage
         ? prisma.$queryRaw`
-            SELECT id, userId, contentId, idKey, status, grantedBy, grantedDate, updatedDate, expiryDate
+            SELECT id, userId, contentId, idKey, status, grantedBy, grantedDate, updatedDate, expiryDate, revokedAt, revokedBy
             FROM user_content_access
             ORDER BY updatedDate DESC, id DESC
           `
         : prisma.$queryRaw`
-            SELECT id, userId, contentId, idKey, status, grantedBy, grantedDate, updatedDate, expiryDate
+            SELECT id, userId, contentId, idKey, status, grantedBy, grantedDate, updatedDate, expiryDate, revokedAt, revokedBy
             FROM user_content_access
             WHERE userId = ${Number(guard.rbac.id)}
+              AND revokedAt IS NULL
               AND LOWER(status) = 'active'
               AND expiryDate IS NOT NULL
               AND expiryDate > NOW(3)
@@ -139,22 +142,26 @@ export async function GET(request) {
     }
 
     const productMap = new Map();
-    const products = (productRows || []).map((p) => {
-      const fallbackLogo = oemLogoMap.get(String(p.oem || "").trim().toLowerCase()) || "";
-      const enriched = {
-        ...p,
-        oemImage: p.oemImage || fallbackLogo,
-      };
-      productMap.set(Number(p.id), enriched);
-      return {
-        id: Number(p.id),
-        idKey: p.idKey,
-        head: p.head,
-        oem: p.oem,
-        logoUrl: resolveOemLogoUrl(enriched.oemImage),
-        contentStatus: p.contentStatus,
-      };
-    });
+    const products = await Promise.all(
+      (productRows || []).map(async (p) => {
+        const fallbackLogo = oemLogoMap.get(String(p.oem || "").trim().toLowerCase()) || "";
+        const logoUrl = await resolveSignedOemLogoUrl(p.oemImage || fallbackLogo);
+        const enriched = {
+          ...p,
+          oemImage: p.oemImage || fallbackLogo,
+          logoUrl,
+        };
+        productMap.set(Number(p.id), enriched);
+        return {
+          id: Number(p.id),
+          idKey: p.idKey,
+          head: p.head,
+          oem: p.oem,
+          logoUrl,
+          contentStatus: p.contentStatus,
+        };
+      })
+    );
 
     const userMap = new Map();
     const users = (userRows || []).map((u) => {
@@ -190,7 +197,10 @@ export async function GET(request) {
     if (canManage && userIdFilter && Number.isInteger(userIdFilter) && userIdFilter > 0) {
       filtered = filtered.filter((g) => g.userId === userIdFilter);
     }
-    if (statusFilter !== "all") {
+    // Exclude soft-revoked grants from the default ("all") view so Revoke moves rows cleanly into "Revoked"
+    if (statusFilter === "all") {
+      filtered = filtered.filter((g) => g.effectiveStatus !== "revoked");
+    } else {
       filtered = filtered.filter((g) => g.effectiveStatus === statusFilter);
     }
     if (search) {
@@ -332,7 +342,9 @@ export async function POST(request) {
             grantedBy = VALUES(grantedBy),
             grantedDate = VALUES(grantedDate),
             updatedDate = VALUES(updatedDate),
-            expiryDate = VALUES(expiryDate)
+            expiryDate = VALUES(expiryDate),
+            revokedAt = NULL,
+            revokedBy = NULL
         `;
       }
     });
