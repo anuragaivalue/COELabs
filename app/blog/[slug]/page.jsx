@@ -240,7 +240,9 @@ export default async function PublicBlogArticlePage({ params }) {
     <div className="relative min-h-screen flex flex-col bg-transparent text-foreground transition-colors duration-900">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <Navbar />
 

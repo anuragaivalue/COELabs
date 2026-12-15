@@ -560,6 +560,7 @@ function MarketplaceContent() {
                   <Search className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 size-5 text-indigo-600 dark:text-sky-400 transition-colors" />
                   <input
                     type="search"
+                    role="combobox"
                     value={searchQuery}
                     onFocus={() => {
                       if (searchQuery.trim()) setSearchDropdownOpen(true);
@@ -567,6 +568,7 @@ function MarketplaceContent() {
                     onChange={(e) => handleUnifiedSearchChange(e.target.value)}
                     aria-label="Search OEM Partners and Solution Stacks"
                     aria-expanded={searchDropdownOpen && searchQuery.trim().length > 0}
+                    aria-controls="marketplace-search-listbox"
                     aria-haspopup="listbox"
                     placeholder="Search OEM partners, solution stacks, titles, or capabilities..."
                     className="w-full rounded-2xl border border-indigo-200/80 bg-white/95 py-3.5 sm:py-4 pl-12 pr-12 text-sm sm:text-base font-sans text-slate-900 placeholder:text-slate-400 shadow-[0_10px_30px_-8px_rgba(11,99,214,0.20),0_4px_14px_-4px_rgba(0,194,242,0.14)] backdrop-blur-md focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 dark:border-sky-400/30 dark:bg-[#0b1430]/95 dark:text-white dark:placeholder:text-slate-400 dark:shadow-[0_10px_34px_-6px_rgba(0,194,242,0.22),0_4px_16px_-4px_rgba(11,99,214,0.28)] dark:focus:border-sky-400 dark:focus:ring-sky-500/25 transition-all [&::-webkit-search-cancel-button]:hidden"
@@ -587,6 +589,7 @@ function MarketplaceContent() {
               {/* Search Results Dropdown Menu (direct redirect to item detail page) */}
               {searchDropdownOpen && searchQuery.trim() !== "" && (
                 <div
+                  id="marketplace-search-listbox"
                   role="listbox"
                   aria-label="Marketplace search results"
                   className="absolute left-0 right-0 top-full mt-2 z-50 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/98 text-left shadow-2xl backdrop-blur-xl dark:border-indigo-400/25 dark:bg-[#0b1430]/98"
@@ -609,7 +612,7 @@ function MarketplaceContent() {
                           Boolean(item.oem) &&
                           item.oem.toLowerCase() !== String(item.title || "").toLowerCase();
                         return (
-                          <li key={item.key} role="option">
+                          <li key={item.key} role="option" aria-selected={false}>
                             <Link
                               href={item.href}
                               onClick={() => setSearchDropdownOpen(false)}
