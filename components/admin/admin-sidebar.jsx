@@ -25,6 +25,8 @@ import {
   Rocket,
   FolderOpen,
   ShieldCheck,
+  PenSquare,
+  Tag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SignOutConfirmModal } from "@/components/ui/sign-out-confirm-modal";
@@ -236,8 +238,27 @@ export function AdminSidebar({
       icon: FileText,
       active:
         pathname.startsWith("/dashboard/admin/new-content") ||
-        pathname.startsWith("/dashboard/admin/content"),
+        pathname === "/dashboard/admin/content" ||
+        pathname.startsWith("/dashboard/admin/content/"),
       badge: "Studio",
+    },
+    // 8-step Content Editor (catalog table + sticky wizard)
+    {
+      pageKey: "admin.new_content",
+      label: "Content Editor",
+      href: "/dashboard/admin/content-editor",
+      icon: PenSquare,
+      active: pathname.startsWith("/dashboard/admin/content-editor"),
+      badge: "Editor",
+    },
+    // Master Category & Tag Management (`category` single source of truth)
+    {
+      pageKey: "admin.new_content",
+      label: "Tags",
+      href: "/dashboard/admin/tags",
+      icon: Tag,
+      active: pathname.startsWith("/dashboard/admin/tags"),
+      badge: "Taxonomy",
     },
     // Resources manager: alphabetical per-product view of `ytvideos`, `cdnvideos`, `contentresources` & `contentplaybooks`
     {

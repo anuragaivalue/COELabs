@@ -33,7 +33,8 @@ function cleanText(val) {
  */
 export async function GET() {
   try {
-    const rows = await prisma.$queryRaw`
+    const [rows, categoryRows, assignmentRows] = await Promise.all([
+      prisma.$queryRaw`
       SELECT
         c.id,
         c.idKey,
@@ -51,7 +52,28 @@ export async function GET() {
         AND TRIM(COALESCE(c.head, '')) != ''
         AND TRIM(COALESCE(c.headDetails, '')) != ''
       ORDER BY c.id DESC
-    `;
+    `,
+      prisma.category.findMany({
+        orderBy: [{ category: "asc" }, { subCategory: "asc" }],
+        select: { id: true, category: true, subCategory: true, subCategoryFull: true },
+      }),
+      prisma.contentcategory.findMany({
+        select: { contentID: true, contentIdKey: true, category: true, subCategory: true },
+      }),
+    ]);
+
+    const tagsByKey = new Map();
+    const addTagForKey = (k, label) => {
+      if (!k || !label) return;
+      if (!tagsByKey.has(k)) tagsByKey.set(k, new Set());
+      tagsByKey.get(k).add(label);
+    };
+    for (const a of assignmentRows || []) {
+      const sub = cleanText(a.subCategory);
+      if (!sub) continue;
+      if (a.contentIdKey) addTagForKey(`key:${cleanText(a.contentIdKey)}`, sub);
+      if (a.contentID) addTagForKey(`id:${cleanText(a.contentID)}`, sub);
+    }
 
     // Deduplicate by (normalized oem + normalized head), keeping the record with the most complete DB fields
     const dedupMap = new Map();
@@ -74,6 +96,10 @@ export async function GET() {
       const existing = dedupMap.get(dedupKey);
 
       if (!existing || score > existing._score) {
+        const tagSet = new Set([
+          ...(tagsByKey.get(`key:${idKey}`) || []),
+          ...(tagsByKey.get(`id:${String(row.id || "")}`) || []),
+        ]);
         dedupMap.set(dedupKey, {
           _id: Number(row.id || 0),
           _score: score,
@@ -83,7 +109,8 @@ export async function GET() {
           logoUrl: resolveContentOemImageUrl(oemImage),
           head,
           headDetails,
-          comingSoon
+          comingSoon,
+          tags: Array.from(tagSet)
         });
       }
     }
@@ -96,6 +123,7 @@ export async function GET() {
       success: true,
       source: "database",
       count: solutions.length,
+      categories: categoryRows,
       solutions
     });
   } catch (error) {

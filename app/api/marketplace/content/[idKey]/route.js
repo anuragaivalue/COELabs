@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { decode as decodeHtmlEntities } from "he";
 import prisma from "@/lib/prisma";
+import { sanitizeBlogHtml } from "@/lib/blog-cms";
 
 export const dynamic = "force-dynamic";
 
@@ -23,19 +25,15 @@ function normalizeDbHtml(raw) {
   if (!html) return "";
 
   // Decode entity-encoded HTML tags when stored escaped in MySQL
-  if (html.includes("&lt;") && html.includes("&gt;")) {
-    html = html
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&quot;/g, '"')
-      .replace(/&#0*39;|&apos;/g, "'")
-      .replace(/&amp;/g, "&");
+  for (let i = 0; i < 2; i += 1) {
+    if (!/&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/i.test(html)) break;
+    const decoded = decodeHtmlEntities(html);
+    if (decoded === html) break;
+    html = decoded;
   }
 
-  // Strip any script tags for safety before client rendering
-  html = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "");
-
-  return html;
+  // Strip dangerous tags, inline event handlers, srcdoc, and javascript:/vbscript:/data:text/html URIs
+  return sanitizeBlogHtml(html);
 }
 
 /**

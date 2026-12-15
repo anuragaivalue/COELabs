@@ -451,13 +451,16 @@ function MarketplaceContent() {
         const oem = String(item.oem || "");
         const head = String(item.head || "");
         const headDetails = String(item.headDetails || "");
+        const tags = Array.isArray(item.tags) ? item.tags : [];
         return (
           oem.toLowerCase().includes(q) ||
           head.toLowerCase().includes(q) ||
           headDetails.toLowerCase().includes(q) ||
+          tags.some((t) => String(t || "").toLowerCase().includes(q)) ||
           (qNorm.length > 0 &&
             (normalizeMarketplaceText(oem).includes(qNorm) ||
-              normalizeMarketplaceText(head).includes(qNorm)))
+              normalizeMarketplaceText(head).includes(qNorm) ||
+              tags.some((t) => normalizeMarketplaceText(t).includes(qNorm))))
         );
       })
       .map((item, idx) => {
