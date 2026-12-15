@@ -90,6 +90,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/blog" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
+                  Blog
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="hover:text-indigo-600 dark:hover:text-sky-400 transition-colors">
                   Contact Us
                 </Link>
