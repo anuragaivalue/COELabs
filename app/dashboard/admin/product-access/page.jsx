@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ContentReviewerDashboard } from "@/components/admin/dashboard/content-reviewer-dashboard";
 import { getMinFutureDateString } from "@/lib/rbac-registry";
 
 const DEFAULT_GRANT_DAYS = 2;
@@ -476,6 +477,12 @@ export default function AdminProductAccessPage() {
       setDeleteSaving(false);
     }
   };
+
+  // Content Reviewers landing on `/dashboard/admin/product-access` see the dedicated
+  // session-scoped Content Reviewer Dashboard instead of Admin Product Access Governance.
+  if (!loading && !canManage) {
+    return <ContentReviewerDashboard />;
+  }
 
   return (
     <div className="min-w-0 w-full space-y-6 font-sans">

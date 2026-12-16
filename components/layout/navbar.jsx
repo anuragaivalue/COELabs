@@ -456,9 +456,19 @@ export function Navbar() {
 
                   {/* Bottom Section: CALCULATOR matching Image 2 */}
                   <div className="mt-6 pt-4 border-t border-neutral-200/80 dark:border-white/10">
-                    <div className="mb-3 flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
-                      <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
-                      <span>CALCULATOR</span>
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <div className="flex items-center text-xs font-bold uppercase tracking-wider text-indigo-900 dark:text-indigo-300 font-display">
+                        <span className="inline-block w-1 h-3.5 rounded-full bg-indigo-500 mr-2 shrink-0" />
+                        <span>CALCULATOR</span>
+                      </div>
+                      <Link
+                        href="/calculator"
+                        onClick={() => setActiveDropdown(null)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-sky-400 dark:hover:text-sky-300 transition-colors"
+                      >
+                        <span>Other Calculators</span>
+                        <ChevronRight className="size-3.5" />
+                      </Link>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                       {calculators.map((calc, idx) => (
@@ -798,6 +808,14 @@ export function Navbar() {
                       {c.label}
                     </Link>
                   ))}
+                  <Link
+                    href="/calculator"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-indigo-600 dark:text-sky-400 hover:text-indigo-700 dark:hover:text-sky-300"
+                  >
+                    <span>Other Calculators</span>
+                    <ChevronRight className="size-3" />
+                  </Link>
                 </div>
               )}
             </div>

@@ -234,9 +234,17 @@ function ContentEditorWizardInner() {
 
   const filteredOems = useMemo(() => {
     const q = oemSearch.trim().toLowerCase();
-    if (!q) return oems;
-    return oems.filter((o) => (o.oemName || "").toLowerCase().includes(q));
-  }, [oems, oemSearch]);
+    const base = !q
+      ? oems
+      : oems.filter((o) => (o.oemName || "").toLowerCase().includes(q));
+    if (
+      oem.trim() &&
+      !base.some((o) => String(o.oemName || "").toLowerCase() === oem.trim().toLowerCase())
+    ) {
+      return [{ id: "current-oem", oemName: oem.trim() }, ...base];
+    }
+    return base;
+  }, [oems, oemSearch, oem]);
 
   const categoryGroups = useMemo(() => {
     return Array.from(new Set(categories.map((c) => c.category).filter(Boolean))).sort();

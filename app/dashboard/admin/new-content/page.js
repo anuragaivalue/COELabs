@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import Link from "next/link";
 import {
   Sparkles,
   FileText,
@@ -131,6 +132,7 @@ export default function AdminNewContentPage() {
 
   // Dropdown Lookups from backend
   const [availableOems, setAvailableOems] = useState([]);
+  const [canCreate, setCanCreate] = useState(null);
   const [availableCategories, setAvailableCategories] = useState([]);
 
   // Multi-select for directory batch delete
@@ -214,6 +216,7 @@ export default function AdminNewContentPage() {
         setContents(data.contents || []);
         if (data.pagination) setPagination(data.pagination);
         if (data.stats) setStats(data.stats);
+        if (typeof data.canCreate === "boolean") setCanCreate(data.canCreate);
         if (data.availableOems) setAvailableOems(data.availableOems);
         if (data.availableCategories)
           setAvailableCategories(data.availableCategories);
@@ -240,6 +243,7 @@ export default function AdminNewContentPage() {
           setContents(data.contents || []);
           if (data.pagination) setPagination(data.pagination);
           if (data.stats) setStats(data.stats);
+          if (typeof data.canCreate === "boolean") setCanCreate(data.canCreate);
           if (data.availableOems) setAvailableOems(data.availableOems);
           if (data.availableCategories)
             setAvailableCategories(data.availableCategories);
@@ -486,8 +490,8 @@ export default function AdminNewContentPage() {
           targetStatus === "published"
             ? "Published Live"
             : targetStatus === "draft"
-            ? "Saved as Draft"
-            : "Marked as Private";
+              ? "Saved as Draft"
+              : "Marked as Private";
         showToast("success", `Content successfully ${actionLabel}!`);
         fetchContents();
         setActiveTab("directory");
@@ -664,7 +668,75 @@ export default function AdminNewContentPage() {
         {/* ======================================================== */}
         {/* VIEW 1: STUDIO 7-STEP PUBLISHING WIZARD                 */}
         {/* ======================================================== */}
-        {activeTab === "studio" && (
+        {activeTab === "studio" && canCreate === null && loading && !editingContentId && (
+          <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-12 text-center text-xs text-neutral-500">
+            Loading Publishing Studio...
+          </div>
+        )}
+
+        {activeTab === "studio" && canCreate === false && !editingContentId && (
+          <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 p-6 sm:p-8 backdrop-blur-sm space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-sky-300">
+                  ASSIGNED REVIEWER QUEUE
+                </p>
+                <h2 className="mt-1 text-lg font-semibold text-neutral-900 dark:text-white">
+                  Select an Assigned Product to Edit ({contents.length})
+                </h2>
+                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                  Content Reviewers can edit assigned products from Product Access. Creating brand-new products is restricted to Admins.
+                </p>
+              </div>
+              <Link
+                href="/dashboard/admin/product-access"
+                className="inline-flex items-center gap-1.5 rounded-[12px] border border-neutral-300 dark:border-white/15 px-3.5 py-2 text-xs font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10 transition-colors shrink-0"
+              >
+                <span>Open Product Access</span>
+              </Link>
+            </div>
+
+            {loading ? (
+              <div className="py-10 text-center text-xs text-neutral-500">
+                Loading your assigned products...
+              </div>
+            ) : contents.length === 0 ? (
+              <div className="rounded-[12px] border border-dashed border-neutral-300 dark:border-white/15 p-8 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                You currently have no active product assignments in Product Access.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {contents.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-indigo-600 dark:text-sky-300">
+                        {item.oem || "OEM"} • #{item.id}
+                      </span>
+                      <h3 className="mt-1 text-sm font-semibold text-neutral-900 dark:text-white truncate">
+                        {item.head}
+                      </h3>
+                      <p className="mt-1 text-[11px] font-mono capitalize text-neutral-500 dark:text-neutral-400">
+                        Status: {item.contentStatus || "draft"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => loadContentForEdit(item.id)}
+                      className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[12px] bg-neutral-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 transition-colors"
+                    >
+                      <span>Open in Publishing Studio</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "studio" && (canCreate === true || editingContentId) && (
           <div className="space-y-6">
             {/* Active OEM Preview Card — ChaiUI hairline card surface */}
             {formData.oem && (
@@ -752,8 +824,8 @@ export default function AdminNewContentPage() {
                             isActive
                               ? "bg-neutral-900 text-white dark:bg-white dark:text-black"
                               : isDone
-                              ? "bg-emerald-600 text-white"
-                              : "bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200"
+                                ? "bg-emerald-600 text-white"
+                                : "bg-neutral-100 dark:bg-white/5 border border-neutral-200 dark:border-white/10 text-neutral-500 group-hover:text-neutral-800 dark:group-hover:text-neutral-200"
                           )}
                         >
                           {isDone ? (
@@ -769,8 +841,8 @@ export default function AdminNewContentPage() {
                               isActive
                                 ? "text-neutral-900 dark:text-white"
                                 : isDone
-                                ? "text-neutral-800 dark:text-neutral-200"
-                                : "text-neutral-500 dark:text-neutral-400"
+                                  ? "text-neutral-800 dark:text-neutral-200"
+                                  : "text-neutral-500 dark:text-neutral-400"
                             )}
                           >
                             {step.title}
@@ -853,6 +925,14 @@ export default function AdminNewContentPage() {
                         className="w-full px-3 py-2 rounded-md bg-white dark:bg-black/40 border border-neutral-200 dark:border-white/10 text-xs focus:outline-none focus:border-neutral-400 dark:focus:border-white/25 text-neutral-900 dark:text-white cursor-pointer transition"
                       >
                         <option value="" className="dark:bg-neutral-900">-- Select an OEM Partner --</option>
+                        {formData.oem &&
+                          !availableOems.some(
+                            (o) => String(o.oemName || "").toLowerCase() === String(formData.oem).toLowerCase()
+                          ) && (
+                            <option value={formData.oem} className="dark:bg-neutral-900">
+                              {formData.oem}
+                            </option>
+                          )}
                         {availableOems.map((o) => (
                           <option key={o.id} value={o.oemName} className="dark:bg-neutral-900">
                             {o.oemName}
@@ -1441,9 +1521,8 @@ export default function AdminNewContentPage() {
                               ...prev.accessSteps,
                               {
                                 stepNumber: prev.accessSteps.length + 1,
-                                stepTitle: `Step ${
-                                  prev.accessSteps.length + 1
-                                }`,
+                                stepTitle: `Step ${prev.accessSteps.length + 1
+                                  }`,
                                 stepDescription: "",
                                 stepImage: "",
                               },
@@ -1841,8 +1920,8 @@ export default function AdminNewContentPage() {
                                   ...prev,
                                   categories: isChecked
                                     ? prev.categories.filter(
-                                        (cat) => cat !== c.category
-                                      )
+                                      (cat) => cat !== c.category
+                                    )
                                     : [...prev.categories, c.category],
                                 }));
                               }}
@@ -1872,8 +1951,8 @@ export default function AdminNewContentPage() {
                           https://coe.ivaluegroup.com/solutions/
                           {formData.head
                             ? encodeURIComponent(
-                                formData.head.toLowerCase().replace(/\s+/g, "-")
-                              )
+                              formData.head.toLowerCase().replace(/\s+/g, "-")
+                            )
                             : "preview"}
                         </span>
                       </div>
@@ -2229,18 +2308,20 @@ export default function AdminNewContentPage() {
                     <span>Refresh</span>
                   </button>
 
-                  {/* Create New Content Button */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetStudioForm();
-                      setActiveTab("studio");
-                    }}
-                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
-                  >
-                    <Plus className="size-3.5" />
-                    <span>Create New</span>
-                  </button>
+                  {/* Create New Content Button (Admin / Super-Admin only) */}
+                  {canCreate && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetStudioForm();
+                        setActiveTab("studio");
+                      }}
+                      className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>Create New</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -2353,8 +2434,8 @@ export default function AdminNewContentPage() {
                                   item.contentStatus === "published"
                                     ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
                                     : item.contentStatus === "draft"
-                                    ? "bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border-indigo-500/20"
-                                    : "bg-neutral-500/10 text-neutral-500 dark:text-neutral-400 border-neutral-300 dark:border-white/10"
+                                      ? "bg-indigo-500/10 text-indigo-600 dark:text-sky-200 border-indigo-500/20"
+                                      : "bg-neutral-500/10 text-neutral-500 dark:text-neutral-400 border-neutral-300 dark:border-white/10"
                                 )}
                               >
                                 {item.contentStatus || "draft"}

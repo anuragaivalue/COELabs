@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requirePagePermission } from "@/lib/rbac-server";
+import { isFullProductAdmin } from "@/lib/product-access";
 
 // Keep dashboard counts live on every request (never statically cached)
 export const dynamic = "force-dynamic";
@@ -65,6 +66,13 @@ export async function GET(request) {
     return NextResponse.json(
       { success: false, message: authCheck.message },
       { status: authCheck.status }
+    );
+  }
+
+  if (!isFullProductAdmin(authCheck.rbac)) {
+    return NextResponse.json(
+      { success: false, message: "Forbidden: Global Admin Dashboard metrics require admin or super-admin." },
+      { status: 403 }
     );
   }
 

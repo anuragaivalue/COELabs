@@ -138,10 +138,10 @@ export function PrivacyPolicyGate({
             role="dialog"
             aria-modal="true"
             aria-labelledby="privacy-policy-modal-title"
-            className="w-full max-w-2xl rounded-[16px] border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-[#0d0d10] text-neutral-900 dark:text-neutral-100 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+            className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950 text-slate-900 dark:text-neutral-100 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
           >
             {/* Header */}
-            <div className="px-6 py-5 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.02]">
+            <div className="px-6 py-5 border-b border-slate-200 dark:border-neutral-800 bg-slate-50/70 dark:bg-neutral-900/60">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-[12px] border border-indigo-200/90 bg-indigo-50/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-indigo-700 dark:border-sky-400/25 dark:bg-sky-500/10 dark:text-sky-300">
                   <ShieldCheck className="size-3.5 shrink-0" />
@@ -156,17 +156,17 @@ export function PrivacyPolicyGate({
 
               <h2
                 id="privacy-policy-modal-title"
-                className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-neutral-900 dark:text-white"
+                className="font-sans text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-white"
               >
                 Review &amp; Accept Privacy Policy
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-neutral-400">
                 Before continuing to the iValue Center of Excellence portal
                 {userName || userEmail ? (
                   <>
                     {" "}
                     as{" "}
-                    <span className="font-semibold text-neutral-900 dark:text-neutral-200">
+                    <span className="font-semibold text-slate-900 dark:text-white">
                       {userEmail || userName}
                     </span>
                   </>
@@ -184,20 +184,20 @@ export function PrivacyPolicyGate({
                   return (
                     <div
                       key={item.number}
-                      className="rounded-[12px] border border-neutral-200/90 dark:border-white/10 bg-neutral-50/60 dark:bg-white/[0.03] p-4"
+                      className="rounded-2xl border border-slate-200 bg-slate-50/80 dark:border-neutral-800 dark:bg-neutral-900 p-5"
                     >
                       <div className="flex items-center gap-2 mb-1.5">
                         <div className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-indigo-200/80 bg-indigo-50 text-indigo-700 dark:border-sky-400/20 dark:bg-sky-500/10 dark:text-sky-300">
                           <IconComponent className="size-3.5" />
                         </div>
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-neutral-400">
                           {item.number}
                         </span>
                       </div>
-                      <h3 className="font-sans text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+                      <h3 className="font-sans text-xs font-semibold text-slate-900 dark:text-white">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
                         {item.summary}
                       </p>
                     </div>
@@ -227,7 +227,7 @@ export function PrivacyPolicyGate({
             {/* Sticky Non-Dismissible Acceptance Form Footer */}
             <form
               onSubmit={handleAcceptSubmit}
-              className="border-t border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-white/[0.02] px-6 py-4 space-y-3"
+              className="border-t border-slate-200 dark:border-neutral-800 bg-slate-50/80 dark:bg-neutral-900/60 px-6 py-4 space-y-3"
             >
               {error && (
                 <div
@@ -241,7 +241,7 @@ export function PrivacyPolicyGate({
 
               <label
                 htmlFor="authenticatedPrivacyAcceptCheckbox"
-                className="flex items-start gap-3 rounded-[12px] border border-neutral-200/90 dark:border-white/10 bg-white dark:bg-white/[0.04] px-4 py-3 text-xs sm:text-sm text-neutral-800 dark:text-neutral-200 hover:border-indigo-400/70 dark:hover:border-sky-400/40 transition-colors cursor-pointer"
+                className="flex items-start gap-3 rounded-[12px] border border-slate-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 px-4 py-3 text-xs sm:text-sm text-slate-700 dark:text-slate-200 hover:border-indigo-400/70 dark:hover:border-sky-400/40 transition-colors cursor-pointer"
               >
                 <input
                   id="authenticatedPrivacyAcceptCheckbox"
@@ -278,7 +278,7 @@ export function PrivacyPolicyGate({
                 <button
                   type="submit"
                   disabled={!checked || submitting}
-                  className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-brand-gradient px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-600/20 hover:brightness-110 active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-indigo-200 dark:focus:ring-sky-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 rounded-[12px] bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 px-6 py-2.5 text-sm font-semibold shadow-sm active:scale-[0.99] focus:outline-none focus:ring-4 focus:ring-indigo-200 dark:focus:ring-sky-500/30 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-white/10 dark:disabled:text-neutral-500 disabled:shadow-none disabled:cursor-not-allowed transition-all cursor-pointer"
                 >
                   {submitting ? (
                     <>

@@ -53,19 +53,6 @@ export async function GET(request) {
       );
     }
 
-    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
-    // Content Reviewers manage existing assigned products via `user_content_access`.
-    if (!isFullProductAdmin(authCheck.rbac)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
-        },
-        { status: 403 }
-      );
-    }
-
     const { searchParams } = new URL(request.url);
     const idParam = searchParams.get("id");
 
@@ -198,6 +185,7 @@ export async function GET(request) {
         private: privateCount,
         comingSoon: comingSoonCount,
       },
+      canCreate: isFullProductAdmin(authCheck.rbac),
       availableOems,
       availableCategories,
     });
@@ -464,19 +452,6 @@ export async function PUT(request) {
       );
     }
 
-    // Creating brand-new catalog products is reserved for Admin / Super-Admin;
-    // Content Reviewers manage existing assigned products via `user_content_access`.
-    if (!isFullProductAdmin(authCheck.rbac)) {
-      return NextResponse.json(
-        {
-          success: false,
-          message:
-            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
-        },
-        { status: 403 }
-      );
-    }
-
     const body = await request.json();
     const {
       id,
@@ -686,7 +661,7 @@ export async function DELETE(request) {
         {
           success: false,
           message:
-            "Forbidden: Only Admin or Super-Admin can create new products. Use Product Access for assigned products.",
+            "Forbidden: Only Admin or Super-Admin can delete catalog products.",
         },
         { status: 403 }
       );

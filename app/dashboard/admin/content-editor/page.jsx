@@ -436,8 +436,28 @@ export default function AdminContentEditorCatalogPage() {
             </button>
           </div>
         ) : pageItems.length === 0 ? (
-          <div className="py-14 text-center text-xs text-neutral-500">
-            No catalog solutions match your current filters.
+          <div className="flex flex-col items-center justify-center gap-2.5 px-6 py-14 text-center">
+            {items.length === 0 && !canCreate ? (
+              <>
+                <p className="text-sm font-semibold text-neutral-900 dark:text-white">
+                  No Active Product Assignments
+                </p>
+                <p className="max-w-md text-xs text-neutral-500 dark:text-neutral-400">
+                  You do not have any active catalog products assigned in{" "}
+                  <Link
+                    href="/dashboard/admin/product-access"
+                    className="font-semibold text-indigo-600 underline underline-offset-2 dark:text-sky-400"
+                  >
+                    Product Access
+                  </Link>
+                  . Ask an Admin to grant time-bound access to review or edit a product.
+                </p>
+              </>
+            ) : (
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                No catalog solutions match your current filters.
+              </p>
+            )}
           </div>
         ) : (
           <div className="w-full min-w-0 overflow-x-auto">
