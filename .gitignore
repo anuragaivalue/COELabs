@@ -45,6 +45,7 @@ credentials
 # local engineering notes & prompt audit
 .notes/
 .notes/prompt-overview.txt
+.notes/codebase-tutor-guide.txt
 
 # local tutor guide (never tracked or pushed)
 codebase-tutor-guide.txt
