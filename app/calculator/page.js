@@ -219,89 +219,89 @@ export default function CalculatorHubPage() {
         <div className="space-y-12">
           {CALCULATOR_CATEGORIES.map((cat, catIdx) => (
             <FocusGlideSection key={catIdx}>
-            <section className="space-y-4">
-              <div className="border-b border-neutral-200 dark:border-white/10 pb-3">
-                <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white flex items-center gap-2">
-                  <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-black">
-                    {catIdx + 1}
-                  </span>
-                  <span>{cat.category}</span>
-                </h2>
-                <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-                  {cat.description}
-                </p>
-              </div>
+              <section className="space-y-4">
+                <div className="border-b border-neutral-200 dark:border-white/10 pb-3">
+                  <h2 className="text-xl sm:text-2xl font-black text-neutral-900 dark:text-white flex items-center gap-2">
+                    <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-black">
+                      {catIdx + 1}
+                    </span>
+                    <span>{cat.category}</span>
+                  </h2>
+                  <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
+                    {cat.description}
+                  </p>
+                </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {cat.models.map((model) => {
-                  const Icon = model.icon;
-                  return (
-                    <div
-                      key={model.id}
-                      className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white dark:border-white/10 dark:bg-neutral-900/80 p-6 shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all duration-200"
-                    >
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-3">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/20">
-                            <Icon className="size-3 text-indigo-600 dark:text-indigo-400" />
-                            <span>{model.badge}</span>
-                          </span>
-                          <span className="text-[10px] font-mono text-neutral-400">
-                            Model #{model.id.toUpperCase()}
-                          </span>
-                        </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {cat.models.map((model) => {
+                    const Icon = model.icon;
+                    return (
+                      <div
+                        key={model.id}
+                        className="group flex flex-col justify-between rounded-2xl border border-neutral-200/90 bg-white dark:border-white/10 dark:bg-neutral-900/80 p-6 shadow-xs hover:border-indigo-500/50 hover:shadow-md transition-all duration-200"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-2 mb-3">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/10 px-2.5 py-0.5 text-[10px] font-bold text-indigo-800 dark:bg-indigo-500/20 dark:text-indigo-300 border border-indigo-500/20">
+                              <Icon className="size-3 text-indigo-600 dark:text-indigo-400" />
+                              <span>{model.badge}</span>
+                            </span>
+                            <span className="text-[10px] font-mono text-neutral-400">
+                              Model #{model.id.toUpperCase()}
+                            </span>
+                          </div>
 
-                        <h3 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                          {model.title}
-                        </h3>
+                          <h3 className="text-lg font-bold text-neutral-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            {model.title}
+                          </h3>
 
-                        <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
-                          {model.summary}
-                        </p>
+                          <p className="mt-2 text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                            {model.summary}
+                          </p>
 
-                        {/* Formula Breakdown Card */}
-                        <div className="mt-4 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-white/5 text-[11px]">
-                          <span className="block font-mono font-bold text-indigo-800 dark:text-indigo-300 text-[10px] uppercase tracking-wider mb-1">
-                            Formula Breakdown:
-                          </span>
-                          <code className="block text-neutral-700 dark:text-neutral-300 font-mono text-[10px] leading-tight">
-                            {model.formulaHighlight}
-                          </code>
-                        </div>
+                          {/* Formula Breakdown Card */}
+                          <div className="mt-4 p-3 rounded-xl bg-neutral-50 dark:bg-neutral-800/60 border border-neutral-200/60 dark:border-white/5 text-[11px]">
+                            <span className="block font-mono font-bold text-indigo-800 dark:text-indigo-300 text-[10px] uppercase tracking-wider mb-1">
+                              Formula Breakdown:
+                            </span>
+                            <code className="block text-neutral-700 dark:text-neutral-300 font-mono text-[10px] leading-tight">
+                              {model.formulaHighlight}
+                            </code>
+                          </div>
 
-                        {/* Aligned OEMs */}
-                        <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
-                            Aligned Lab OEMs:
-                          </span>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {model.alignedOems.map((oem, oIdx) => (
-                              <span
-                                key={oIdx}
-                                className="rounded bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold text-neutral-700 dark:text-neutral-300 border border-neutral-200/60 dark:border-white/10"
-                              >
-                                {oem}
-                              </span>
-                            ))}
+                          {/* Aligned OEMs */}
+                          <div className="mt-4 pt-3 border-t border-neutral-100 dark:border-white/10">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 block mb-1.5">
+                              Aligned Lab OEMs:
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {model.alignedOems.map((oem, oIdx) => (
+                                <span
+                                  key={oIdx}
+                                  className="rounded bg-neutral-100 dark:bg-neutral-800 px-2 py-0.5 text-[10px] font-semibold text-neutral-700 dark:text-neutral-300 border border-neutral-200/60 dark:border-white/10"
+                                >
+                                  {oem}
+                                </span>
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Action Button */}
-                      <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-white/10">
-                        <Link
-                          href={model.href}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-100 px-4 py-2.5 text-xs font-bold transition-all shadow-xs group-hover:scale-[1.01]"
-                        >
-                          <span>Launch Calculator</span>
-                          <LuArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
-                        </Link>
+                        {/* Action Button */}
+                        <div className="mt-6 pt-4 border-t border-neutral-100 dark:border-white/10">
+                          <Link
+                            href={model.href}
+                            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-white dark:text-black dark:hover:bg-neutral-100 px-4 py-2.5 text-xs font-bold transition-all shadow-xs group-hover:scale-[1.01]"
+                          >
+                            <span>Launch Calculator</span>
+                            <LuArrowRight className="size-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+                    );
+                  })}
+                </div>
+              </section>
             </FocusGlideSection>
           ))}
         </div>

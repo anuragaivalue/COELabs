@@ -1,0 +1,2255 @@
+<?php
+/**
+ * OEM WordX – OEM Document Standardization Workbench
+ * File: admin/overview.php
+ *
+ * Admin workbench that converts raw OEM vendor collateral (pasted text, Word,
+ * PDF, web pages) into standardized corporate documents.
+ *
+ * The backend engine (api/overviewapi.php) is loaded in library-only mode, so
+ * its auth, validation and database helpers can be used without running its
+ * request handler.
+ */
+declare(strict_types=1);
+include('../include/database.php');
+include('../include/function.php');
+
+
+// ----------------------------------------------------------------------------
+// 1. Backend engine (library-only mode)
+// ----------------------------------------------------------------------------
+define('OEMWX_LIB_ONLY', true);
+require dirname(__DIR__) . '/api/overviewapi.php';
+
+// ----------------------------------------------------------------------------
+// 2. Security headers & CSP nonce
+// ----------------------------------------------------------------------------
+$nonce = base64_encode(random_bytes(18));
+oemwx_security_headers(true, $nonce);
+header('Content-Type: text/html; charset=utf-8');
+
+// ----------------------------------------------------------------------------
+// 3. Authentication & role check (admin/reviewer only)
+// ----------------------------------------------------------------------------
+// $auth = oemwx_authorize();
+// if (!$auth['ok']) {
+//     http_response_code(403);
+//     $loginUrl = getenv('COE_LOGIN_URL') ?: (getenv('OEMWX_LOGIN_URL') ?: '../dashboard');
+//     $authMsg = !empty($auth['message']) ? $auth['message'] : 'Access restricted.';
+//     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>OEM WordX – Access Restricted</title>'
+//         . '<link href="../assets/img/favicon.png" rel="icon">'
+//         . '<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">'
+//         . '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">'
+//         . '</head><body style="font-family:Segoe UI,Arial,sans-serif;background:#f8fafc;color:#0f172a;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px;">'
+//         . '<div class="card shadow-sm border-0" style="max-width:540px;border-radius:12px;padding:32px;background:#ffffff;">'
+//         . '<div class="d-flex align-items-center mb-3 text-warning"><i class="bi bi-shield-lock-fill fs-1 me-3"></i>'
+//         . '<div><h4 class="mb-0 text-dark fw-bold">OEM WordX – Access Restricted</h4><span class="text-muted small">iValue Enterprise CoE Security</span></div></div>'
+//         . '<p class="text-secondary mb-4" style="line-height:1.6;">' . oemwx_esc($authMsg) . '</p>'
+//         . '<div class="d-flex gap-2">'
+//         . '<a href="' . oemwx_esc($loginUrl) . '" class="btn btn-primary px-4 fw-semibold"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a>'
+//         . '<a href="../dashboard" class="btn btn-outline-secondary px-3">Return to Portal</a>'
+//         . '</div></div></body></html>';
+//     exit;
+// }
+
+// ----------------------------------------------------------------------------
+// 4. CSRF token, then release the session lock so AJAX calls don't stall
+// ----------------------------------------------------------------------------
+$csrf = oemwx_csrf_token();
+session_write_close();
+
+// ----------------------------------------------------------------------------
+// 5. Effective upload limit (config vs php.ini)
+// ----------------------------------------------------------------------------
+$iniBytes = static function (string $v): int {
+    $v = trim($v);
+    $n = (int) $v;
+    switch (strtolower(substr($v, -1))) {
+        case 'g': $n *= 1024;
+        // no break
+        case 'm': $n *= 1024;
+        // no break
+        case 'k': $n *= 1024;
+    }
+    return $n;
+};
+
+$uploadLimit = (int) oemwx_cfg('max_upload_bytes');
+foreach (['upload_max_filesize', 'post_max_size'] as $ini) {
+    $b = $iniBytes((string) ini_get($ini));
+    if ($b > 0) {
+        $uploadLimit = min($uploadLimit, $b);
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 6. OEM vendor catalog
+// ----------------------------------------------------------------------------
+$oemList = [];
+$oemListError = null;
+try {
+    $oemList = oemwx_get_oem_list();
+} catch (Throwable $e) {
+    $oemListError = $e->getMessage();
+}
+
+// ----------------------------------------------------------------------------
+// 7. Client boot configuration
+// ----------------------------------------------------------------------------
+$boot = [
+    'api' => '../api/overviewapi.php',
+    'csrf' => $csrf,
+    'presets' => oemwx_presets(),
+    'defaultPreset' => OEMWX_DEFAULT_PRESET,
+    'resetPreset' => OEMWX_RESET_PRESET,
+    'fonts' => oemwx_fonts(),
+    'steps' => oemwx_processing_steps(),
+    'limits' => oemwx_limits(),
+    'maxUploadBytes' => $uploadLimit,
+    'maxRequestBytes' => (int) oemwx_cfg('max_request_bytes'),
+    'oemList' => $oemList,
+    'oemListError' => $oemListError,
+];
+$bootJson = json_encode($boot, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+// Default text colour of the active preset (used by the colour picker)
+$defaultTextColor = '#ffffff';
+foreach ($boot['presets'] as $p) {
+    if ($p['id'] === $boot['defaultPreset']) {
+        $defaultTextColor = (string) ($p['textColor'] ?? '#ffffff');
+        break;
+    }
+}
+
+// ----------------------------------------------------------------------------
+// 8. Variables used by the shared header / sidebar components
+// ----------------------------------------------------------------------------
+// $employeeData = [
+//     'id' => (int) ($auth['user']['id'] ?? 0),
+//     'name' => (string) (($auth['user']['name'] ?? '') ?: 'User'),
+//     'email' => (string) ($auth['user']['email'] ?? ''),
+//     'profileImage' => (string) ($auth['user']['profileImage'] ?? ''),
+//     'roleLabel' => (string) ($auth['user']['role_label'] ?? 'Administrator'),
+//     'userType' => (string) ($auth['user']['userType'] ?? 'admin'),
+// ];
+// $headerHomeUrl = '../dashboard';
+// $headerRoleLabel = (string) ($auth['user']['role_label'] ?? 'Administrator');
+// $headerEmail = (string) ($auth['user']['email'] ?? '');
+// $headerCsrfToken = $csrf;
+// $userType = (string) ($auth['user']['userType'] ?? 'admin');
+
+/*
+|--------------------------------------------------------------------------
+| Admin Authentication
+|--------------------------------------------------------------------------
+*/
+
+if (!isset($_SESSION['email']) || empty($_SESSION['email'])) {
+    header('Location: ../include/logout.php');
+    exit;
+}
+
+$email = trim((string) $_SESSION['email']);
+
+$employeeData = getUserData($db, $email);
+$userType = $employeeData['userType'] ?? '';
+
+if (!$employeeData || ($userType !== 'admin' && $userType !== 'contentReviewer')) {
+    header('Location: ../include/logout.php');
+    exit;
+}
+
+// Role label for the navbar, built from the userType saved in the database
+$roleLabel = ucwords(trim((string) preg_replace('/(?<=[a-z])(?=[A-Z])|[_\-]+/', ' ', (string) $userType)));
+if ($roleLabel === '') {
+    $roleLabel = 'User';
+}
+
+$employeeData['roleLabel'] = $roleLabel;
+$headerRoleLabel = $roleLabel;
+
+// The sidebar badge value is loaded live by assets/js/pendingRequestBadge.js
+// (api/getPendingRequestCount.php). 0 = start hidden until the API responds.
+$pendingRequestCount = 0;
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Ivalue Group — OEM WordX</title>
+<meta content="iVALUE OEM WordX: Enterprise Document Standardization Engine for OEM vendor proposals and specifications." name="description">
+<link href="../assets/img/favicon.png" rel="icon">
+<link href="../assets/img/favicon.png" rel="apple-touch-icon">
+<link href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Nunito:300,300i,400,400i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="../assets/css/header.css" rel="stylesheet">
+<link href="../assets/css/sidebar.css" rel="stylesheet">
+<link href="../assets/css/pendingRequestBadge.css" rel="stylesheet">
+<style>
+body {
+  font-family: "Open Sans", "Nunito", "Poppins", system-ui, -apple-system, sans-serif;
+  background-color: #f6f9ff;
+  color: #444444;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Main container */
+.main { margin-top: 60px; padding: 24px 30px; flex: 1 0 auto; }
+.pagetitle h1 { font-size: 22px; margin-bottom: 0; font-weight: 700; color: #012970; }
+.breadcrumb { font-size: 13px; font-family: "Nunito", sans-serif; color: #899bbd; font-weight: 600; }
+.breadcrumb a { color: #899bbd; text-decoration: none; }
+.breadcrumb a:hover { color: #51678f; }
+.breadcrumb .breadcrumb-item.active { color: #51678f; }
+
+/* Cards */
+.card { margin-bottom: 24px; border: none; border-radius: 8px; box-shadow: 0 0 24px rgba(1, 41, 112, 0.08); background: #ffffff; }
+.card-header { border-bottom: 1px solid #edf2f7; background-color: #ffffff; border-radius: 8px 8px 0 0 !important; padding: 14px 20px; }
+.card-title { padding: 0; font-size: 16px; font-weight: 700; color: #012970; font-family: "Poppins", sans-serif; margin-bottom: 0; }
+
+/* OEM search autocomplete */
+.oem-suggestions-menu {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 1050;
+  background: #ffffff; border: 1px solid #e2e8f0; border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  max-height: 320px; overflow-y: auto; margin-top: 4px; padding: 4px 0;
+}
+.oem-suggestion-item {
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px; cursor: pointer;
+  border-left: 3px solid transparent; background: #ffffff; color: #1e293b;
+  transition: background-color 100ms, border-color 100ms;
+}
+.oem-suggestion-item:hover, .oem-suggestion-item.highlighted { background: #f1f5f9; border-left-color: #004b87; }
+.oem-thumb {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 6px; background: #ffffff;
+  border: 1px solid #e2e8f0; padding: 3px; display: flex; align-items: center; justify-content: center;
+}
+.oem-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.oem-thumb-fallback { display: flex; align-items: center; justify-content: center; color: #94a3b8; }
+.oem-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.oem-item-head { font-size: 13px; font-weight: 600; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oem-item-vendor { font-size: 11px; font-weight: 500; color: #64748b; margin-top: 1px; }
+.oem-no-content-badge {
+  display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 4px;
+  background: #fef3c7; color: #92400e; font-size: 10px; font-weight: 600;
+}
+.oem-match { color: #004b87; font-weight: 700; }
+.oem-empty { padding: 18px 14px; font-size: 12.5px; color: #64748b; text-align: center; }
+
+/* OEM logo badge */
+.oem-logo-badge {
+  display: inline-flex; align-items: center; gap: 14px; background: #ffffff;
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 16px 8px 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.oem-logo-img-wrap {
+  display: inline-flex; align-items: center; justify-content: center; background: #ffffff;
+  border-radius: 6px; padding: 4px 10px; border: 1px solid #e2e8f0;
+}
+.oem-logo-img { max-height: 40px; max-width: 160px; width: auto; height: auto; object-fit: contain; display: block; }
+.oem-logo-fallback {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+  color: #64748b; background: #f1f5f9; padding: 6px 10px; border-radius: 6px;
+}
+
+/* Left workspace: raw OEM content editor */
+.editor-area { position: relative; min-height: 0; background: #334155; border-radius: 0 0 8px 8px; overflow: hidden; }
+.oem-source {
+  font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; line-height: 1.6; color: #F8FAFC;
+  word-break: break-word; height: auto; min-height: 420px; max-height: 680px; overflow-y: auto;
+  padding: 20px 24px 32px; outline: none; background: #334155; box-sizing: border-box;
+}
+.oem-source, .oem-source * { box-sizing: border-box; }
+.oem-source p, .oem-source div, .oem-source span, .oem-source li, .oem-source td, .oem-source th { color: #F8FAFC !important; }
+.oem-source b, .oem-source strong { color: #FFFFFF !important; font-weight: 700 !important; }
+.oem-source h1, .oem-source h2, .oem-source h3, .oem-source h4, .oem-source h5, .oem-source h6 {
+  margin: 12px 0 6px; color: #FFFFFF !important; font-weight: 700 !important;
+}
+.oem-source ul, .oem-source ol { padding-left: 24px; margin: 8px 0; color: #F8FAFC; }
+.oem-source li { margin-bottom: 4px; }
+.oem-source table { border-collapse: collapse; margin: 8px 0; width: 100%; border: 1px solid #475569; }
+.oem-source td, .oem-source th { border: 1px solid #475569; padding: 6px 10px; color: #F8FAFC !important; }
+.oem-source th { background: #1e293b; color: #FFFFFF !important; font-weight: 700; }
+.oem-source a { color: #38bdf8; text-decoration: underline; }
+.oem-source img {
+  display: block !important; max-width: 100% !important; height: auto !important;
+  margin: 12px auto !important; border-radius: 4px !important; border: 1px solid #475569 !important;
+}
+.placeholder {
+  pointer-events: none; position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 32px; text-align: center;
+}
+.placeholder .ph-icon {
+  display: flex; width: 44px; height: 44px; align-items: center; justify-content: center;
+  border-radius: 12px; background: #1e293b; border: 1px solid #475569; color: #38bdf8; font-size: 20px;
+}
+.placeholder .t { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.placeholder .d { margin-top: 4px; max-width: 360px; font-size: 12px; line-height: 1.5; color: #CBD5E1; }
+.drop {
+  position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: rgba(51, 65, 85, 0.95);
+  border: 2px dashed #38bdf8; border-radius: 8px; color: #38bdf8; padding: 24px; text-align: center;
+}
+.drop .t { margin-top: 8px; font-size: 14px; font-weight: 700; color: #FFFFFF; }
+.drop .d { margin-top: 4px; font-size: 12px; color: #CBD5E1; }
+.busy {
+  position: absolute; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: center;
+  gap: 10px; background: rgba(51, 65, 85, 0.9); color: #F8FAFC; font-size: 13px; font-weight: 600;
+}
+
+/* Right workspace: standardized document preview */
+.preview-stage {
+  min-height: 420px; max-height: 680px; overflow-y: auto; background: #334155;
+  padding: 24px; color: #F8FAFC; border-radius: 0 0 8px 8px;
+}
+.empty-state {
+  display: flex; height: 100%; min-height: 372px; flex-direction: column;
+  align-items: center; justify-content: center; padding: 32px; text-align: center;
+}
+.empty-state .ic {
+  display: flex; width: 44px; height: 44px; align-items: center; justify-content: center;
+  border-radius: 12px; background: #1e293b; border: 1px solid #475569; color: #38bdf8; font-size: 20px;
+}
+.empty-state .t { margin-top: 12px; font-size: 13.5px; font-weight: 600; color: #FFFFFF; }
+.empty-state .d { margin-top: 4px; max-width: 360px; font-size: 12px; line-height: 1.5; color: #CBD5E1; }
+.empty-state .d strong { color: #FFFFFF; }
+.zoomer { margin: 0 auto; width: 100%; }
+
+/* Document sheet */
+.sheet {
+  border-radius: 8px; border: 1px solid #475569 !important; background: #334155 !important;
+  color: #F8FAFC !important; padding: 40px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.25) !important;
+  margin: 0 auto; max-width: 820px; width: 100%; box-sizing: border-box;
+}
+.letterhead {
+  margin-bottom: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  border-bottom: 2px solid #475569 !important; padding-bottom: 12px; font-size: 11.5px;
+  color: #CBD5E1 !important; gap: 8px;
+}
+.letterhead .co { font-weight: 700; color: #38BDF8 !important; letter-spacing: -0.01em; }
+.letterhead .sp { font-weight: 600; color: #F8FAFC !important; }
+.sheet-foot {
+  margin-top: 32px; padding-top: 12px; border-top: 1px solid #475569 !important; display: flex;
+  align-items: center; justify-content: space-between; font-size: 10.5px; color: #CBD5E1 !important;
+}
+.sheet-head {
+  margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid #475569 !important; padding-bottom: 10px; font-size: 12px; color: #CBD5E1 !important;
+}
+.sheet-head b, .sheet-head span { color: #FFFFFF !important; font-weight: 600; }
+.doc-sheet { min-height: 480px; background: #334155 !important; color: #F8FAFC !important; }
+.doc-sheet, .doc-sheet *, .doc-sheet [data-k="doc"], .doc-sheet [data-k="doc"] * { opacity: 1 !important; filter: none !important; }
+.doc-sheet [data-k="doc"] { background: transparent !important; }
+.doc-sheet h1, .doc-sheet h2, .doc-sheet h3, .doc-sheet h4, .doc-sheet h5, .doc-sheet h6,
+.doc-sheet p[data-k="title"], .doc-sheet p[data-k="h1"], .doc-sheet p[data-k="h2"], .doc-sheet p[data-k="h3"],
+.doc-sheet b, .doc-sheet strong { font-weight: 700; }
+.doc-sheet ul, .doc-sheet ol { padding-left: 24px; }
+.doc-sheet li { margin-bottom: 4px; }
+.doc-sheet small, .doc-sheet caption, .doc-sheet figcaption, .doc-sheet .hint { color: #CBD5E1 !important; }
+.doc-sheet table, .doc-sheet [data-k="doc"] table {
+  border-collapse: collapse; width: 100%; margin: 12px 0; border: 1px solid #475569 !important;
+  background: transparent !important; color: #F8FAFC !important;
+}
+.doc-sheet th, .doc-sheet td, .doc-sheet [data-k="doc"] th, .doc-sheet [data-k="doc"] td {
+  border: 1px solid #475569 !important; padding: 8px 12px; color: #F8FAFC !important;
+}
+.doc-sheet th, .doc-sheet [data-k="doc"] th { background: #1e293b !important; font-weight: 700 !important; color: #FFFFFF !important; }
+.doc-sheet tr:nth-child(even) td, .doc-sheet [data-k="doc"] tr:nth-child(even) td { background: rgba(30, 41, 59, 0.4) !important; }
+.doc-sheet hr, .doc-sheet [data-k="doc"] hr { border: none !important; border-top: 1px solid #475569 !important; margin: 16px 0 !important; }
+.doc-sheet a, .doc-sheet [data-k="doc"] a { color: #38bdf8 !important; text-decoration: underline; }
+.doc-sheet div[data-k="image"], .doc-sheet [data-k="doc"] div[data-k="image"] { text-align: center !important; margin: 24px auto !important; display: block !important; }
+.doc-sheet img, .doc-sheet [data-k="doc"] img, .doc-sheet p img, .doc-sheet figure img {
+  display: block !important; max-width: 100% !important; height: auto !important; margin: 0 auto !important;
+  border-radius: 6px !important; border: 1px solid #475569 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important; background: #FFFFFF !important; padding: 4px !important;
+}
+.doc-sheet div[data-k="callout"], .doc-sheet [data-k="doc"] div[data-k="callout"] {
+  background: #1e293b !important; border: 1px solid #475569; border-left: 4px solid #38bdf8 !important;
+  color: #F8FAFC !important; border-radius: 6px; padding: 14px 20px;
+}
+.doc-sheet.editing { outline: 2px dashed #38bdf8 !important; outline-offset: 4px; padding: 8px; border-radius: 4px; }
+
+/* HTML code view */
+pre.code {
+  max-height: 600px; overflow: auto; border-radius: 8px; background: #1e293b; border: 1px solid #475569;
+  padding: 18px 20px; font-size: 12px; line-height: 1.65; color: #F8FAFC;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  white-space: pre-wrap; word-break: break-all; margin: 0;
+}
+pre.code code { font-family: inherit; color: inherit; background: transparent; }
+
+/* Processing panel */
+.proc {
+  flex: 1; min-width: 280px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+  padding: 10px 14px; text-align: left;
+}
+.proc-badge {
+  display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+  border-radius: 50%; background: #eff6ff; color: #004b87; font-size: 11px;
+}
+.proc-badge.done { background: #d1fae5; color: #059669; }
+.proc-title { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; color: #1e293b; text-transform: uppercase; margin-left: 6px; }
+.proc ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.proc li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; margin-top: 0; }
+.proc li.complete { font-weight: 500; color: #1e293b; }
+.proc li.current { font-weight: 600; color: #004b87; }
+.proc li .mk { display: flex; width: 14px; height: 14px; align-items: center; justify-content: center; flex-shrink: 0; }
+.proc li.complete .mk { color: #059669; }
+.proc li.current .mk { color: #004b87; }
+.proc .pd { width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
+.proc-foot { margin-top: 10px; font-size: 11px; color: #059669; font-weight: 600; }
+
+/* Toast notifications */
+.toast-container {
+  position: fixed; top: 75px; right: 24px; z-index: 99999; display: flex; flex-direction: column;
+  gap: 10px; pointer-events: none; max-width: 480px;
+}
+.toast-container .toast,
+.toast-container .toast:not(.show),
+.toast-container .toast.show {
+  pointer-events: auto; display: flex !important; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 12px 18px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+  background: #ffffff; border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  line-height: 1.45; width: auto; max-width: 100%; opacity: 1; transform: translateY(0);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast-container .toast .toast-body { display: flex; align-items: center; gap: 10px; flex: 1; padding: 0; }
+.toast-container .toast .toast-text { flex: 1; }
+.toast-container .toast.toast-success { background: #ecfdf5 !important; border-left: 4px solid #059669 !important; color: #065f46 !important; }
+.toast-container .toast.toast-info { background: #eff6ff !important; border-left: 4px solid #2563eb !important; color: #1e40af !important; }
+.toast-container .toast.toast-warning { background: #fffbeb !important; border-left: 4px solid #d97706 !important; color: #92400e !important; }
+.toast-container .toast.toast-error { background: #fef2f2 !important; border-left: 4px solid #dc2626 !important; color: #991b1b !important; }
+.toast-close {
+  background: none; border: none; cursor: pointer; padding: 4px; color: inherit; opacity: 0.6;
+  font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+}
+.toast-close:hover { opacity: 1; }
+.toast-container .toast.toast-hide { opacity: 0 !important; transform: translateY(-8px) !important; }
+
+/* Settings drawer */
+.overlay {
+  position: fixed; inset: 0; z-index: 1055; background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 200ms;
+}
+.overlay.open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; right: 0; top: 0; z-index: 1060; display: flex; height: 100%; width: 360px;
+  max-width: 100vw; flex-direction: column; border-left: 1px solid #e2e8f0; background: #ffffff;
+  color: #1e293b; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); transform: translateX(100%);
+  transition: transform 200ms ease-out; visibility: hidden;
+}
+.drawer.open { transform: none; visibility: visible; }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding: 16px 20px; background: #f8fafc; }
+.drawer-body { flex: 1; overflow: auto; padding: 20px; }
+.drawer-sec + .drawer-sec { border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 20px; }
+.preset-btn {
+  display: flex; width: 100%; flex-direction: column; border-radius: 8px; border: 1px solid #e2e8f0;
+  background: #ffffff; padding: 10px; text-align: left; margin-top: 6px; color: #1e293b; transition: all 150ms;
+}
+.preset-btn:hover { border-color: #004b87; background: #f8fafc; }
+.preset-btn.on { border-color: #004b87; background: #eff6ff; color: #004b87; font-weight: 600; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.drawer-foot { border-top: 1px solid #e2e8f0; padding: 16px; background: #f8fafc; }
+
+/* Modal */
+.modal-wrap {
+  position: fixed; inset: 0; z-index: 1070; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px);
+}
+.modal-box {
+  width: 100%; max-width: 520px; border-radius: 12px; background: #ffffff;
+  border: 1px solid #e2e8f0; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Utilities */
+#oemSearchInput { font-size: 14px; }
+.hidden { display: none !important; }
+.workspace-head { min-height: 92px; }
+.kbd-hint kbd { font-size: 11px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Print */
+@media print {
+  body { background: #ffffff !important; color: #000000 !important; }
+  .header, footer, .drawer, .overlay, .no-print, button, .editor-col, .action-col, .pagetitle, .toast-container { display: none !important; }
+  .main { padding: 0 !important; margin: 0 !important; }
+  .preview-stage { background: transparent !important; padding: 0 !important; max-height: none !important; overflow: visible !important; color: #000000 !important; }
+  .sheet { border: none !important; box-shadow: none !important; padding: 0 !important; background: #ffffff !important; color: #000000 !important; }
+  .letterhead { border-bottom: 2px solid #000000 !important; color: #333333 !important; }
+  .letterhead .co { color: #004b87 !important; }
+  .letterhead .sp { color: #000000 !important; }
+  .sheet-foot { border-top: 1px solid #cccccc !important; color: #666666 !important; }
+  .doc-sheet, .doc-sheet * { color: #000000 !important; background: transparent !important; }
+  .doc-sheet h1, .doc-sheet h2, .doc-sheet h3 { color: #004b87 !important; }
+  .doc-sheet th { background: #f1f5f9 !important; color: #000000 !important; border: 1px solid #cbd5e1 !important; }
+  .doc-sheet td { border: 1px solid #cbd5e1 !important; color: #000000 !important; }
+}
+</style>
+</head>
+<body>
+
+<header id="header" class="header fixed-top d-flex align-items-center">
+
+    <div class="d-flex align-items-center justify-content-between">
+      <a href="./dashboard" class="logo d-flex align-items-center">
+        <img src="../assets/img/ivalue.png" alt="">
+      </a>
+      <i class="bi bi-list toggle-sidebar-btn"></i>
+    </div>
+
+
+    
+
+    <nav class="header-nav ms-auto">
+      <ul class="d-flex align-items-center">
+
+        <li class="nav-item dropdown pe-3">
+
+          <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
+            <img src="https://businessalignmentdashboardprofile.s3.ap-south-1.amazonaws.com/<?=$employeeData['profileImage']?>" alt="Profile" class="rounded-circle">
+            <span class="d-none d-md-block dropdown-toggle ps-2"><?=$employeeData['name']?></span>
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
+            <li class="dropdown-header">
+              <h6><?=$employeeData['name']?></h6>
+              
+              <span><?=$email?></span>
+            </li>
+
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+
+            <li>
+              <a class="dropdown-item d-flex align-items-center" href="./accountSettings">
+                <i class="bi bi-gear"></i>
+                <span>Account Settings</span>
+              </a>
+            </li>
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li>
+              <a class="dropdown-item d-flex align-items-center" href="../include/logout.php">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+              </a>
+            </li>
+            
+
+          </ul>
+        </li>
+
+      </ul>
+    </nav>
+
+  </header>
+<?php include __DIR__ . '/components/sidebar.php'; ?>
+
+<main id="main" class="main">
+
+  <!-- Page title & document standard controls -->
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div class="pagetitle mb-0">
+      <h1 class="mb-1">OEM Document Standardization Engine</h1>
+      <nav>
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="../dashboard">Home</a></li>
+          <li class="breadcrumb-item">OEM WordX</li>
+          <li class="breadcrumb-item active">Document Standardization</li>
+        </ol>
+      </nav>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="d-flex align-items-center bg-white border rounded px-3 py-1 shadow-sm">
+        <i class="bi bi-file-earmark-text text-secondary me-2"></i>
+        <span class="small text-muted me-2">Standard:</span>
+        <select id="presetSelect" class="form-select form-select-sm border-0 bg-transparent fw-semibold py-0 ps-0" style="box-shadow:none; cursor:pointer; min-width:270px;" aria-label="Document standard preset"></select>
+      </div>
+      <button type="button" class="btn btn-white bg-white border btn-sm d-flex align-items-center gap-2 shadow-sm px-3 py-1" id="openSettings" title="Configure Document Formatting & Design Standards">
+        <i class="bi bi-gear text-primary"></i>
+        <span class="fw-semibold text-dark">Format Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- OEM vendor search -->
+  <div class="card mb-4">
+    <div class="card-body p-3">
+      <label for="oemSearchInput" class="form-label small fw-semibold text-muted text-uppercase mb-2">Search OEM Vendor or Product</label>
+      <div class="position-relative" id="oemPickerContainer">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+          <input type="text" id="oemSearchInput" class="form-control border-start-0 border-end-0 ps-0 shadow-none" placeholder="Search OEM or product name..." autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-controls="oemSuggestionsMenu" aria-expanded="false">
+          <span class="input-group-text bg-white border-start-0 text-muted">
+            <span class="spinner-border spinner-border-sm text-primary hidden" id="oemLoadingSpinner" role="status" title="Loading OEM content…"></span>
+            <button type="button" class="btn btn-sm btn-link p-0 text-muted text-decoration-none hidden" id="oemSearchClear" title="Clear selection" aria-label="Clear OEM search">
+              <i class="bi bi-x-lg"></i>
+            </button>
+          </span>
+        </div>
+        <div class="oem-suggestions-menu hidden" id="oemSuggestionsMenu" role="listbox"></div>
+      </div>
+
+      <!-- Logo badge (shown after an OEM is selected) -->
+      <div id="oemLogoContainer" class="mt-3 hidden">
+        <div class="oem-logo-badge">
+          <div class="oem-logo-img-wrap">
+            <img id="oemLogoImg" class="oem-logo-img hidden" alt="OEM Logo" src="" />
+          </div>
+          <div id="oemLogoFallback" class="oem-logo-fallback hidden">
+            <i class="bi bi-layers"></i>
+            <span id="oemLogoText">No Logo Available</span>
+          </div>
+          <div class="d-flex flex-column">
+            <span class="fw-bold text-dark small" id="oemSelectedTitle"></span>
+            <span class="text-muted" style="font-size: 11px;" id="oemSelectedSub">Database Record</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action bar: standardize button & progress steps -->
+  <div class="card mb-4">
+    <div class="card-body p-3 d-flex flex-wrap align-items-center gap-3">
+      <button type="button" class="btn btn-primary shadow-sm d-flex align-items-center gap-2 px-4 py-2 fw-semibold" id="standardizeBtn" style="background:#004b87; border-color:#004b87;">
+        <i class="bi bi-magic fs-5"></i>
+        <span id="standardizeLabel">Standardize Content</span>
+      </button>
+      <span class="small text-muted text-nowrap kbd-hint">Shortcut: <kbd class="bg-light text-muted border">Ctrl</kbd> + <kbd class="bg-light text-muted border">Enter</kbd></span>
+      <div id="procPanel" class="proc hidden"></div>
+    </div>
+  </div>
+
+  <div class="row g-4 align-items-start">
+
+    <!-- Left: raw OEM content -->
+    <div class="col-lg-6">
+      <div class="card editor-col mb-0">
+        <div class="card-header workspace-head d-flex align-items-center justify-content-between py-3">
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h2 class="card-title mb-0">Raw OEM Content</h2>
+              <span class="badge bg-light text-secondary border">UNFORMATTED</span>
+            </div>
+            <div class="small text-muted mt-1">Paste collateral, insert local files (.docx, .pdf, .html, images), or import directly from web URLs.</div>
+          </div>
+        </div>
+        <div class="editor-area" id="editorArea">
+          <div id="editor" class="oem-source" role="textbox" aria-multiline="true" aria-label="OEM source content" tabindex="0" contenteditable="true" spellcheck="false"></div>
+          <div class="drop hidden" id="dropOverlay">
+            <i class="bi bi-upload fs-1"></i>
+            <div class="t">Drop File to Insert</div>
+            <div class="d">Supports Word (.docx), PDF (.pdf), HTML, Text, Markdown, and Images (.png, .jpg, .webp, .svg, .gif, .bmp)</div>
+          </div>
+          <div class="placeholder" id="placeholder">
+            <div class="ph-icon"><i class="bi bi-layers"></i></div>
+            <div class="t">Paste or Insert Vendor Content Here</div>
+            <div class="d">Copy directly from vendor collateral, click "Insert File / Image" below for Word (.docx) or PDF (.pdf), or paste screenshots and images.</div>
+          </div>
+          <div class="busy hidden" id="editorBusy">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <span id="editorBusyText">Importing…</span>
+          </div>
+        </div>
+        <div class="card-footer bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
+          <div class="small text-muted">
+            <span id="charCount">0 characters</span> · <span id="wordCount">0 words</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" id="urlBtn">
+              <i class="bi bi-globe"></i>
+              <span>Import Web URL</span>
+            </button>
+            <label class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1 mb-0" style="cursor:pointer;">
+              <i class="bi bi-upload"></i>
+              <span>Insert File / Image</span>
+              <input type="file" id="fileInput" class="d-none" accept=".docx,.doc,.pdf,application/pdf,.html,.htm,.txt,.md,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp">
+            </label>
+            <button type="button" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-1" id="clearBtn" disabled>
+              <i class="bi bi-trash"></i>
+              <span>Clear</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: standardized document preview & export -->
+    <div class="col-lg-6">
+      <div class="card preview-col mb-0">
+        <div class="card-header workspace-head d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h2 class="card-title mb-0">Standardized Document</h2>
+              <span class="badge bg-success-subtle text-success border border-success-subtle">STANDARDIZED</span>
+            </div>
+            <div class="small text-muted mt-1">Formatted per <b id="stdName" class="text-dark"></b></div>
+          </div>
+          <div class="btn-group btn-group-sm hidden" id="viewSwitch" role="group">
+            <button type="button" data-view="after" class="btn btn-outline-secondary active d-flex align-items-center gap-1">
+              <i class="bi bi-eye"></i>
+              <span>Standard</span>
+            </button>
+            <button type="button" data-view="code" class="btn btn-outline-secondary d-flex align-items-center gap-1">
+              <i class="bi bi-code-slash"></i>
+              <span>HTML</span>
+            </button>
+          </div>
+        </div>
+        <div class="card-body bg-light border-bottom py-2 px-3 d-flex align-items-center justify-content-between hidden" id="subhead">
+          <button type="button" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1" id="editToggle">
+            <i class="bi bi-lock"></i>
+            <span>Click to Edit</span>
+          </button>
+          <span class="small text-muted" id="blockInfo">0 structure blocks · 100% compliance</span>
+        </div>
+        <div class="preview-stage" id="previewBody">
+          <div class="empty-state" id="emptyState">
+            <div class="ic"><i class="bi bi-file-earmark-text"></i></div>
+            <div class="t">Corporate Document Workspace</div>
+            <div class="d">Select an OEM from database or paste vendor content, then click <strong>Standardize Content</strong> to generate the client-ready document.</div>
+          </div>
+          <div class="zoomer hidden" id="zoomer"></div>
+        </div>
+        <div class="card-footer bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 hidden" id="exportBar">
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-success btn-sm d-flex align-items-center gap-1" id="saveOverview">
+              <i class="bi bi-cloud-arrow-up"></i>
+              <span>Save to Database</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1" id="dlDocx" style="background:#004b87; border-color:#004b87;">
+              <i class="bi bi-file-earmark-word"></i>
+              <span>Download Word (.docx)</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" id="printBtn">
+              <i class="bi bi-printer"></i>
+              <span>Print / PDF</span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center gap-1" id="copyHtml">
+              <i class="bi bi-code-slash"></i>
+              <span>Copy HTML</span>
+            </button>
+          </div>
+          <div class="small text-muted d-none d-xl-block">Inline styles configured for Word pasting</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="footer" class="footer mt-5 py-3 bg-white border-top text-center text-muted small">
+  <div class="copyright">
+    &copy; Copyright <strong><span><?= date('Y') ?> iValue InfoSolutions Pvt. Ltd.</span></strong> All Rights Reserved
+  </div>
+  <div class="credits text-secondary" style="font-size: 11px;">
+    OEM WordX · Vendor Document Standardization Portal
+  </div>
+</footer>
+
+<!-- Format settings drawer -->
+<div class="overlay" id="overlay" aria-hidden="true"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-label="Company standard settings" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="d-flex align-items-center gap-2">
+      <i class="bi bi-sliders text-primary fs-5"></i>
+      <div>
+        <h2 class="h6 mb-0 fw-bold text-dark">Document Standard</h2>
+        <span class="small text-muted" style="font-size:11px;">Custom branding &amp; formatting rules</span>
+      </div>
+    </div>
+    <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none" id="closeSettings" aria-label="Close settings"><i class="bi bi-x-lg fs-5"></i></button>
+  </div>
+  <div class="drawer-body">
+    <div class="drawer-sec">
+      <div class="small fw-bold text-uppercase text-muted mb-2">Standard Presets</div>
+      <div id="presetButtons"></div>
+    </div>
+    <div class="drawer-sec">
+      <div class="small fw-bold text-uppercase text-muted mb-2">Typography &amp; Fonts</div>
+      <div class="set-row">
+        <span class="small text-secondary">Primary Font</span>
+        <select id="fontSelect" class="form-select form-select-sm" style="width:160px;"></select>
+      </div>
+    </div>
+    <div class="drawer-sec">
+      <div class="small fw-bold text-uppercase text-muted mb-2">Type Scale (Sizes &amp; Spacing)</div>
+      <div id="scaleRows"></div>
+    </div>
+    <div class="drawer-sec">
+      <div class="small fw-bold text-uppercase text-muted mb-2">Text Color</div>
+      <div class="set-row">
+        <span class="small text-secondary">Primary Ink</span>
+        <div class="d-flex align-items-center gap-2">
+          <input type="color" id="colorInput" class="form-control form-control-color p-0 border-0" value="<?= oemwx_esc($defaultTextColor) ?>" aria-label="Primary ink colour" style="width:36px; height:28px; cursor:pointer;">
+          <span id="colorVal" class="small text-muted font-monospace"><?= oemwx_esc($defaultTextColor) ?></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button type="button" class="btn btn-light border w-100 d-flex align-items-center justify-content-center gap-2 small fw-semibold" id="resetStd">
+      <i class="bi bi-arrow-counterclockwise"></i>
+      <span>Reset to Default Standard</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Import from web URL modal -->
+<div class="modal-wrap hidden" id="urlModal" role="dialog" aria-modal="true" aria-labelledby="urlTitle">
+  <div class="modal-box">
+    <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="p-2 bg-light rounded text-primary"><i class="bi bi-globe fs-4"></i></div>
+        <div>
+          <h3 class="h6 mb-0 fw-bold text-dark" id="urlTitle">Import from Web URL</h3>
+          <span class="small text-muted" style="font-size:11px;">Extract vendor product overview, specifications, and images</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm btn-link text-muted p-0 text-decoration-none" id="urlClose" aria-label="Close"><i class="bi bi-x-lg fs-5"></i></button>
+    </div>
+    <label class="form-label small fw-semibold text-secondary" for="urlInput">Vendor Web Page or Datasheet URL</label>
+    <div class="input-group mb-3">
+      <input type="url" id="urlInput" class="form-control" placeholder="Enter vendor webpage or datasheet URL" autocomplete="off">
+      <button type="button" class="btn btn-primary" id="urlFetch" disabled style="background:#004b87; border-color:#004b87;">
+        <span>Fetch &amp; Insert</span>
+      </button>
+    </div>
+    <div class="alert alert-danger py-2 px-3 small hidden" id="urlError" role="alert"></div>
+  </div>
+</div>
+
+<!-- Account Settings Modal -->
+<div class="modal fade" id="accountSettingsModal" tabindex="-1" aria-labelledby="accountSettingsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg border-0" style="border-radius:12px;">
+      <div class="modal-header border-bottom py-3 px-4">
+        <div class="d-flex align-items-center gap-2">
+          <div class="p-2 bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center" style="width:38px;height:38px;">
+            <i class="bi bi-person-gear fs-5"></i>
+          </div>
+          <div>
+            <h5 class="modal-title fw-bold text-dark mb-0" id="accountSettingsModalLabel">Account Settings</h5>
+            <small class="text-muted" style="font-size:11px;">Manage your iValue CoE profile details</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="accountSettingsForm" autocomplete="off">
+        <div class="modal-body p-4">
+          <div id="accountSettingsAlert" class="alert alert-danger py-2 px-3 small d-none mb-3" role="alert"></div>
+
+          <!-- Profile Preview Header -->
+          <div class="d-flex align-items-center gap-3 p-3 mb-3 bg-light rounded border">
+            <div id="settingsAvatarContainer" class="flex-shrink-0">
+              <?php if (!empty($employeeData['profileImage'])): ?>
+                <img src="<?= htmlspecialchars($employeeData['profileImage'], ENT_QUOTES, 'UTF-8') ?>" alt="Profile" class="rounded-circle border" style="width:54px;height:54px;object-fit:cover;" id="settingsAvatarPreview">
+              <?php else: ?>
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-5" style="width:54px;height:54px;" id="settingsAvatarPreview">
+                  <?= htmlspecialchars(mb_strtoupper(mb_substr($employeeData['name'] ?? 'U', 0, 1, 'UTF-8'), 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
+                </div>
+              <?php endif; ?>
+            </div>
+            <div class="overflow-hidden">
+              <h6 class="mb-0 fw-bold text-dark text-truncate" id="settingsDisplayName"><?= htmlspecialchars($employeeData['name'], ENT_QUOTES, 'UTF-8') ?></h6>
+              <div class="text-muted small text-truncate" id="settingsDisplayEmail"><?= htmlspecialchars($employeeData['email'], ENT_QUOTES, 'UTF-8') ?></div>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle mt-1" id="settingsDisplayRole"><?= htmlspecialchars($headerRoleLabel, ENT_QUOTES, 'UTF-8') ?></span>
+            </div>
+          </div>
+
+          <!-- Email (Read-only) -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-secondary mb-1">Email Address <span class="text-muted fw-normal">(Managed by CoE Directory)</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+              <input type="email" class="form-control bg-light border-start-0 text-muted" value="<?= htmlspecialchars($employeeData['email'], ENT_QUOTES, 'UTF-8') ?>" readonly disabled>
+            </div>
+          </div>
+
+          <!-- Full Name (Editable) -->
+          <div class="mb-3">
+            <label for="settingsNameInput" class="form-label small fw-semibold text-secondary mb-1">Full Name <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-person"></i></span>
+              <input type="text" class="form-control border-start-0 ps-1" id="settingsNameInput" name="name" required minlength="2" maxlength="100" value="<?= htmlspecialchars($employeeData['name'], ENT_QUOTES, 'UTF-8') ?>" placeholder="Your full name">
+            </div>
+          </div>
+
+          <!-- Profile Image URL or Path (Editable) -->
+          <div class="mb-3">
+            <label for="settingsImageInput" class="form-label small fw-semibold text-secondary mb-1">Profile Image URL or Asset Path</label>
+            <div class="input-group">
+              <span class="input-group-text bg-white border-end-0 text-secondary"><i class="bi bi-image"></i></span>
+              <input type="text" class="form-control border-start-0 ps-1" id="settingsImageInput" name="profileImage" maxlength="255" value="<?= htmlspecialchars($employeeData['profileImage'], ENT_QUOTES, 'UTF-8') ?>" placeholder="e.g. https://... or assets/img/avatars/user.png">
+            </div>
+            <div class="form-text" style="font-size:11px;">Optional. Leave blank to display your initial letter avatar.</div>
+          </div>
+
+          <!-- Role & Permissions (Read-only) -->
+          <div class="mb-2">
+            <label class="form-label small fw-semibold text-secondary mb-1">Account Role &amp; Privileges</label>
+            <div class="p-2 px-3 bg-light rounded border small d-flex align-items-center justify-content-between">
+              <span class="text-dark fw-semibold"><i class="bi bi-shield-check text-success me-1"></i> <?= htmlspecialchars($headerRoleLabel, ENT_QUOTES, 'UTF-8') ?></span>
+              <span class="text-muted" style="font-size:11px;">Authorized for OEM WordX</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top py-2 px-4 bg-light d-flex justify-content-between">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm px-3 fw-semibold" id="settingsSaveBtn" style="background:#004b87; border-color:#004b87;">
+            <span class="spinner-border spinner-border-sm me-1 d-none" id="settingsSaveSpinner" role="status" aria-hidden="true"></span>
+            <span id="settingsSaveText"><i class="bi bi-check2 me-1"></i> Save Changes</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script type="application/json" id="oemwx-boot"><?= $bootJson ?></script>
+<script nonce="<?= oemwx_esc($nonce) ?>">
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 1. Boot data & helpers
+   * ------------------------------------------------------------------ */
+  var CFG = JSON.parse(document.getElementById('oemwx-boot').textContent);
+  var STEP_MS = 100;
+
+  // Only the icons actually used by this page
+  var BI_ICONS = {
+    alert: 'bi-exclamation-triangle',
+    check: 'bi-check2',
+    edit: 'bi-pencil-square',
+    layers: 'bi-layers',
+    loader: 'bi-arrow-repeat spin',
+    lock: 'bi-lock',
+    shield: 'bi-shield-check',
+    x: 'bi-x-lg'
+  };
+
+  function icon(name, cls) {
+    var bi = BI_ICONS[name] || ('bi-' + name);
+    return '<i class="bi ' + bi + (cls ? ' ' + cls : '') + '" aria-hidden="true"></i>';
+  }
+
+  function $(id) { return document.getElementById(id); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function presetById(id) {
+    for (var i = 0; i < CFG.presets.length; i++) if (CFG.presets[i].id === id) return CFG.presets[i];
+    return CFG.presets[0];
+  }
+
+  function fmtNum(n) { return Number(n).toLocaleString(); }
+  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* ------------------------------------------------------------------ *
+   * 2. Application state
+   * ------------------------------------------------------------------ */
+  var state = {
+    standard: clone(presetById(CFG.defaultPreset)), // active styling rules
+    view: 'after',      // 'after' (formatted sheet) or 'code' (HTML source)
+    editing: false,     // in-place preview editing on/off
+    dirty: false,       // preview text edited by the user
+    result: null,       // { tree, blocks } returned by the backend
+    previewHtml: '',    // sanitized HTML shown in the preview
+    processing: false,  // standardize request in flight
+    processed: false,   // standardization finished
+    step: 0             // current step in the progress list
+  };
+  var selectedOemIdKey = null; // idKey of the OEM record currently loaded
+  var timers = [];
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ------------------------------------------------------------------ *
+   * 3. API client
+   * ------------------------------------------------------------------ */
+  function api(action, body, opts) {
+    opts = opts || {};
+    var init = { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': CFG.csrf, 'Accept': 'application/json' } };
+    if (opts.form) {
+      init.body = opts.form;
+    } else {
+      var json = JSON.stringify(body || {});
+      if (json.length > CFG.maxRequestBytes) return Promise.reject(new Error('The content is too large to send to the server (limit ' + Math.round(CFG.maxRequestBytes / 1048576) + ' MB). Remove some large images and try again.'));
+      init.headers['Content-Type'] = 'application/json';
+      init.body = json;
+    }
+    return fetch(CFG.api + '?action=' + encodeURIComponent(action), init).then(function (res) {
+      if (opts.raw && res.ok) return res;
+      return res.text().then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) { /* not JSON */ }
+        if (!data) throw new Error('Unexpected response from the server (HTTP ' + res.status + '). Check that PHP is running and the upload/post size limits are large enough.');
+        if (!res.ok || !data.ok) throw new Error(data.error || ('Request failed (HTTP ' + res.status + ').'));
+        return data;
+      });
+    }, function () {
+      throw new Error('Could not reach the OEM WordX server. Check that the web server is running.');
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. Toast notifications
+   * ------------------------------------------------------------------ */
+  function clearToasts() {
+    var container = $('toastContainer');
+    if (container) container.innerHTML = '';
+  }
+
+  function dismissToast(toast) {
+    if (!toast || toast.classList.contains('toast-hide')) return;
+    if (toast._timerId) clearTimeout(toast._timerId);
+    toast.classList.add('toast-hide');
+    setTimeout(function () {
+      if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+    }, 260);
+  }
+
+  function showToast(message, type, duration) {
+    if (!message || !message.trim()) return;
+    var container = $('toastContainer');
+    if (!container) return;
+
+    type = type || 'success';
+    var cleanMsg = message.trim();
+
+    // Skip duplicates
+    var existing = container.querySelectorAll('.toast');
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].getAttribute('data-msg') === cleanMsg) return;
+    }
+
+    var toast = document.createElement('div');
+    toast.className = 'toast show toast-' + type;
+    toast.setAttribute('data-msg', cleanMsg);
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-live', 'assertive');
+
+    var icName = (type === 'error' || type === 'warning') ? 'alert' : (type === 'info' ? 'shield' : 'check');
+
+    toast.innerHTML = '<div class="toast-body">' +
+      '<span style="display:inline-flex; align-items:center; flex-shrink:0;">' + icon(icName) + '</span>' +
+      '<span class="toast-text">' + esc(cleanMsg) + '</span>' +
+      '</div>' +
+      '<button type="button" class="toast-close" title="Dismiss" aria-label="Dismiss notification">' + icon('x') + '</button>';
+
+    toast.querySelector('.toast-close').addEventListener('click', function (e) {
+      e.stopPropagation();
+      dismissToast(toast);
+    });
+
+    container.appendChild(toast);
+
+    var timeout = duration || ((type === 'error' || type === 'warning') ? 5000 : 3500);
+    toast._timerId = setTimeout(function () { dismissToast(toast); }, timeout);
+  }
+
+  /** kind: 'info' | 'success' | 'warning' | anything else = error. Empty msg clears toasts. */
+  function notice(msg, kind) {
+    if (!msg) { clearToasts(); return; }
+    var type = (kind === 'info' || kind === 'success' || kind === 'warning') ? kind : 'error';
+    showToast(msg, type, (type === 'warning' || type === 'error') ? 5000 : 3000);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. Raw OEM content editor
+   * ------------------------------------------------------------------ */
+  var editor = $('editor');
+
+  function isEditorEmpty() {
+    if (editor.querySelector('img, picture, svg, canvas, video, iframe, hr, table, ul, ol')) return false;
+    var text = (editor.textContent || '').replace(/[\s\u00a0\u200B]+/g, ' ').trim();
+    if (text.length > 0) return false;
+    return true;
+  }
+
+  function editorText() {
+    return (editor.textContent || '').replace(/[\s\u00a0\u200B]+/g, ' ').trim();
+  }
+
+  function editorHasImages() {
+    return editor.querySelector('img') !== null;
+  }
+
+  /** Updates placeholder, character/word counters and the Clear button. */
+  function syncPlaceholder() {
+    var empty = isEditorEmpty();
+    $('placeholder').classList.toggle('hidden', !empty);
+    $('clearBtn').disabled = empty;
+    var text = editorText();
+    $('charCount').textContent = fmtNum(text.length) + ' characters';
+    $('wordCount').textContent = fmtNum(text ? text.split(/\s+/).filter(Boolean).length : 0) + ' words';
+  }
+
+  function fireInput() {
+    try { editor.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* ignore */ }
+  }
+
+  editor.addEventListener('input', syncPlaceholder);
+  editor.addEventListener('keyup', syncPlaceholder);
+  editor.addEventListener('paste', function () { setTimeout(syncPlaceholder, 20); });
+  editor.addEventListener('cut', function () { setTimeout(syncPlaceholder, 20); });
+
+  function saveRange() {
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) return sel.getRangeAt(0).cloneRange();
+    return null;
+  }
+
+  /** Inserts HTML at the caret, or replaces everything if the editor is empty. */
+  function insertContent(html, range) {
+    if (isEditorEmpty()) {
+      editor.innerHTML = html;
+      syncPlaceholder();
+      fireInput();
+      return;
+    }
+    if (range && editor.contains(range.startContainer)) {
+      range.deleteContents();
+      var frag = range.createContextualFragment(html);
+      var last = frag.lastChild;
+      range.insertNode(frag);
+      if (last) {
+        var sel = window.getSelection();
+        var next = document.createRange();
+        next.setStartAfter(last);
+        next.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(next);
+      }
+    } else {
+      editor.insertAdjacentHTML('beforeend', html);
+    }
+    syncPlaceholder();
+    fireInput();
+  }
+
+  function setBusy(text) {
+    $('editorBusy').classList.toggle('hidden', !text);
+    if (text) $('editorBusyText').textContent = text;
+  }
+
+  function readAsDataUrl(file) {
+    return new Promise(function (resolve) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result || ''); };
+      r.onerror = function () { resolve(''); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  /** Sends a file (.docx, .pdf, .html, .md, image) to the server and inserts the converted HTML. */
+  function processFile(file, range) {
+    if (file.size > CFG.maxUploadBytes) {
+      notice('"' + file.name + '" is larger than the upload limit of ' + Math.round(CFG.maxUploadBytes / 1048576) + ' MB.');
+      return Promise.resolve();
+    }
+    var fd = new FormData();
+    fd.append('file', file, file.name);
+    setBusy('Importing ' + file.name + '…');
+    return api('import_file', null, { form: fd }).then(function (data) {
+      insertContent(data.html, range);
+      if (data.warnings && data.warnings.length) notice(data.warnings.join(' '), 'info');
+    }, function (err) {
+      notice(err.message);
+    }).then(function () { setBusy(null); });
+  }
+
+  $('fileInput').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    var range = saveRange();
+    e.target.value = '';
+    if (f) processFile(f, range);
+  });
+
+  // Drag & drop onto the editor
+  var area = $('editorArea');
+  area.addEventListener('dragover', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    $('dropOverlay').classList.remove('hidden');
+    $('placeholder').classList.add('hidden');
+  });
+  area.addEventListener('dragleave', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!area.contains(e.relatedTarget)) {
+      $('dropOverlay').classList.add('hidden');
+      syncPlaceholder();
+    }
+  });
+  area.addEventListener('drop', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    $('dropOverlay').classList.add('hidden');
+    var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+    var chain = Promise.resolve();
+    files.forEach(function (f) { chain = chain.then(function () { return processFile(f, null); }); });
+    chain.then(syncPlaceholder);
+  });
+
+  /** Replaces local image paths (file://, cid:, blob:) in pasted HTML with data URLs from the clipboard. */
+  function resolvePastedHtmlImages(html, data) {
+    var imgs = [];
+    Array.prototype.forEach.call(data.items || [], function (it) { if (it.type.indexOf('image/') === 0) { var f = it.getAsFile(); if (f) imgs.push(f); } });
+    if (!imgs.length) Array.prototype.forEach.call(data.files || [], function (f) { if (f.type.indexOf('image/') === 0) imgs.push(f); });
+    if (!imgs.length) return Promise.resolve(html);
+    return Promise.all(imgs.map(readAsDataUrl)).then(function (urls) {
+      var i = 0;
+      var re = /<img\b([^>]*src=["'])(?:file:\/\/\/?[^"']+|cid:[^"']+|blob:[^"']*)(["'][^>]*)>/gi;
+      if (re.test(html)) {
+        re.lastIndex = 0;
+        return html.replace(re, function (m, pre, post) {
+          if (i < urls.length && urls[i]) { var r = '<img' + pre + urls[i] + post + '>'; i++; return r; }
+          return m;
+        });
+      }
+      return html + urls.filter(Boolean).map(function (d) {
+        return '<p style="text-align: center;"><img src="' + d + '" alt="Pasted Graphic" style="max-width: 100%; height: auto; border-radius: 6px;"></p>';
+      }).join('');
+    });
+  }
+
+  function plainTextToHtml(text) {
+    return text.split(/\r?\n/).map(function (line) {
+      var e = line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<div>' + (e || '<br>') + '</div>';
+    }).join('');
+  }
+
+  /**
+   * Paste handling:
+   * 1. Files from the desktop go to processFile().
+   * 2. Rich HTML (web, Word) is cleaned by the server first.
+   * 3. Screenshots / clipboard images become inline images.
+   * 4. Plain text is split into line blocks.
+   */
+  editor.addEventListener('paste', function (event) {
+    var data = event.clipboardData;
+    if (!data) return;
+    var range = saveRange();
+
+    if (data.files && data.files.length) {
+      var hasNonImage = Array.prototype.some.call(data.files, function (f) { return f.type.indexOf('image/') !== 0; });
+      var html0 = data.getData('text/html');
+      if (hasNonImage || !html0) {
+        event.preventDefault();
+        var chain = Promise.resolve();
+        Array.prototype.forEach.call(data.files, function (f) { chain = chain.then(function () { return processFile(f, range); }); });
+        return;
+      }
+    }
+
+    var html = data.getData('text/html');
+    var text = data.getData('text/plain');
+
+    if (html && html.trim()) {
+      event.preventDefault();
+      setBusy('Cleaning pasted content…');
+      resolvePastedHtmlImages(html, data).then(function (resolved) {
+        return api('sanitize', { html: resolved });
+      }).then(function (res) {
+        insertContent(res.html || plainTextToHtml(text), range);
+      }, function (err) {
+        notice(err.message);
+      }).then(function () { setBusy(null); });
+      return;
+    }
+
+    var imgItem = Array.prototype.find.call(data.items || [], function (it) { return it.type.indexOf('image/') === 0; });
+    if (imgItem) {
+      var file = imgItem.getAsFile();
+      if (file) { event.preventDefault(); processFile(file, range); return; }
+    }
+
+    if (text) {
+      event.preventDefault();
+      insertContent(plainTextToHtml(text), range);
+    }
+  });
+
+  /** Clear: empties the editor, the standardized output and the OEM selection. */
+  $('clearBtn').addEventListener('click', function () {
+    editor.innerHTML = '';
+    resetOutput();
+    resetOemSelection();
+    notice(null);
+    syncPlaceholder();
+    fireInput();
+  });
+
+  /** Resets the standardized document state (used by Clear and when a new OEM is loaded). */
+  function resetOutput() {
+    clearTimers();
+    state.result = null;
+    state.previewHtml = '';
+    state.processing = false;
+    state.processed = false;
+    state.step = 0;
+    state.view = 'after';
+    state.editing = false;
+    state.dirty = false;
+    renderProcessing();
+    renderPreview();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. Import from web URL
+   * ------------------------------------------------------------------ */
+  function openUrlModal(open) {
+    $('urlModal').classList.toggle('hidden', !open);
+    if (open) {
+      $('urlError').classList.add('hidden');
+      setTimeout(function () { $('urlInput').focus(); }, 0);
+    }
+  }
+  $('urlBtn').addEventListener('click', function () { openUrlModal(true); });
+  $('urlClose').addEventListener('click', function () { openUrlModal(false); });
+  $('urlModal').addEventListener('click', function (e) { if (e.target === $('urlModal')) openUrlModal(false); });
+  $('urlInput').addEventListener('input', function () { $('urlFetch').disabled = !this.value.trim(); });
+  $('urlInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); fetchUrl(); } });
+  $('urlFetch').addEventListener('click', fetchUrl);
+
+  var urlLoading = false;
+  function fetchUrl() {
+    var url = $('urlInput').value.trim();
+    if (!url || urlLoading) return;
+    urlLoading = true;
+    var btn = $('urlFetch');
+    var ue = $('urlError');
+    btn.disabled = true;
+    btn.innerHTML = icon('loader') + '<span>Fetching…</span>';
+    ue.classList.add('hidden');
+    api('fetch_url', { url: url }).then(function (data) {
+      editor.innerHTML = data.html;
+      syncPlaceholder();
+      fireInput();
+      openUrlModal(false);
+      $('urlInput').value = '';
+    }, function (err) {
+      ue.textContent = err.message || 'Failed to extract content from the URL. Please verify the URL.';
+      ue.classList.remove('hidden');
+    }).then(function () {
+      urlLoading = false;
+      btn.innerHTML = '<span>Fetch &amp; Insert</span>';
+      btn.disabled = !$('urlInput').value.trim();
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. Standardization & progress steps
+   * ------------------------------------------------------------------ */
+  function renderProcessing() {
+    var p = $('procPanel');
+    if (!state.processing && !state.processed) { p.classList.add('hidden'); return; }
+    p.classList.remove('hidden');
+    var done = state.processed;
+    var html = '<div class="d-flex align-items-center"><span class="proc-badge' + (done ? ' done' : '') + '">' + (done ? icon('check') : icon('loader')) + '</span>' +
+      '<span class="proc-title">' + (done ? 'Standardization Complete' : 'Processing Content') + '</span></div><ul>';
+    CFG.steps.forEach(function (s, i) {
+      var complete = i < state.step || done;
+      var current = i === state.step - 1 && !done;
+      html += '<li class="' + (complete ? 'complete' : current ? 'current' : '') + '"><span class="mk">' +
+        (complete ? icon('check') : current ? icon('loader') : '<span class="pd"></span>') + '</span><span>' + esc(s) + '</span></li>';
+    });
+    html += '</ul>' + (done ? '<div class="proc-foot">Ready to copy or download</div>' : '');
+    p.innerHTML = html;
+  }
+
+  function standardize() {
+    if (state.processing) return;
+    if (!editorText() && !editorHasImages()) {
+      notice('Please paste OEM vendor content, insert a file, or import from URL before standardizing.');
+      return;
+    }
+    clearTimers();
+    notice(null);
+    state.processing = true; state.processed = false; state.step = 0; state.view = 'after'; state.editing = false; state.dirty = false;
+    $('standardizeBtn').disabled = true;
+    $('standardizeLabel').textContent = 'Standardizing…';
+    renderProcessing();
+    CFG.steps.forEach(function (_, i) {
+      timers.push(setTimeout(function () { state.step = i + 1; renderProcessing(); }, STEP_MS * (i + 1)));
+    });
+    var req = api('standardize', { html: editor.innerHTML, standard: state.standard });
+    Promise.all([req, delay(STEP_MS * CFG.steps.length + 80)]).then(function (r) {
+      var data = r[0];
+      state.result = { tree: data.tree, blocks: data.blocks };
+      state.previewHtml = data.html;
+      state.processed = true;
+      if (data.degraded) notice('Some source formatting could not be fully parsed. Text content was preserved and normalized.');
+    }, function (err) {
+      clearTimers();
+      state.step = 0;
+      notice(err.message);
+    }).then(function () {
+      state.processing = false;
+      $('standardizeBtn').disabled = false;
+      $('standardizeLabel').textContent = 'Standardize Content';
+      renderProcessing();
+      renderPreview();
+    });
+  }
+  $('standardizeBtn').addEventListener('click', standardize);
+
+  // Ctrl+Enter = standardize, Escape = close dialogs
+  window.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); standardize(); }
+    if (e.key === 'Escape') { closeDrawer(); openUrlModal(false); }
+  });
+
+  /* ------------------------------------------------------------------ *
+   * 8. Preview, view switching & in-place editing
+   * ------------------------------------------------------------------ */
+  /** Removes internal markers (data-k, data-align, contenteditable) from the HTML. */
+  function cleanHtml(html) {
+    var div = document.createElement('div');
+    div.innerHTML = html;
+    div.querySelectorAll('[data-k],[data-align]').forEach(function (el) { el.removeAttribute('data-k'); el.removeAttribute('data-align'); });
+    div.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
+    return div.innerHTML;
+  }
+
+  /** Saves in-place edits from the preview sheet into state before re-rendering. */
+  function captureEdits() {
+    var sheet = document.querySelector('#zoomer .doc-sheet');
+    if (sheet && state.editing) state.previewHtml = sheet.innerHTML;
+  }
+
+  function renderPreview() {
+    var has = !!state.result;
+    $('viewSwitch').classList.toggle('hidden', !has);
+    $('subhead').classList.toggle('hidden', !has);
+    $('exportBar').classList.toggle('hidden', !has);
+    $('emptyState').classList.toggle('hidden', has);
+    var z = $('zoomer');
+    z.classList.toggle('hidden', !has);
+    $('stdName').textContent = state.standard.name;
+    if (!has) { z.innerHTML = ''; return; }
+
+    $('viewSwitch').querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === state.view);
+    });
+
+    var editingNow = state.editing && state.view === 'after';
+    var et = $('editToggle');
+    et.classList.toggle('on', editingNow);
+    et.innerHTML = editingNow ? icon('edit') + '<span>Editing Enabled</span>' : icon('lock') + '<span>Click to Edit</span>';
+    $('blockInfo').textContent = (state.result.blocks || 0) + ' structure blocks · 100% compliance';
+
+    z.style.maxWidth = state.view === 'code' ? '960px' : '880px';
+    var std = state.standard;
+    var editAttr = state.editing ? ' contenteditable="true"' : '';
+    var sheetCls = 'doc-sheet' + (state.editing ? ' editing' : '');
+    var out;
+    if (state.view === 'code') {
+      out = '<div class="sheet" style="padding:24px; max-width:960px;">' +
+        '<div class="sheet-head">' +
+        '  <b>Standardized Clean HTML Source</b>' +
+        '  <span style="font-size:11.5px;">Generated per ' + esc(std.name) + '</span>' +
+        '</div>' +
+        '<pre class="code"><code id="codePane"></code></pre>' +
+        '</div>';
+    } else {
+      out = '<div class="sheet"><div class="letterhead"><div class="d-flex align-items-center gap-2"><span class="co">iVALUE GROUP</span><span>·</span><span class="sp">Enterprise Proposal Specification</span></div>' +
+        '<div class="d-flex align-items-center gap-2"><span>' + esc(std.name) + '</span><span>·</span><span>' + esc(std.fontFamily) + ' ' + esc(std.body.size) + 'pt</span></div></div>' +
+        '<div class="' + sheetCls + '"' + editAttr + ' id="docSheet"></div>' +
+        '<div class="sheet-foot"><span>iValue Group Enterprise Confidential</span><span>Standardized via OEM WordX Engine</span></div></div>';
+    }
+    z.innerHTML = out;
+
+    // previewHtml is sanitized by the server
+    var sheet = $('docSheet');
+    if (sheet) {
+      sheet.innerHTML = state.previewHtml;
+      sheet.style.color = std.textColor;
+      sheet.addEventListener('input', function () { state.dirty = true; state.previewHtml = sheet.innerHTML; });
+      sheet.addEventListener('click', function (e) { if (e.target.closest('a') && !state.editing) e.preventDefault(); });
+    }
+    if ($('codePane')) $('codePane').textContent = cleanHtml(state.previewHtml);
+  }
+
+  $('viewSwitch').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-view]');
+    if (!b) return;
+    captureEdits();
+    state.view = b.getAttribute('data-view');
+    renderPreview();
+  });
+
+  $('editToggle').addEventListener('click', function () {
+    captureEdits();
+    if (state.editing) {
+      state.editing = false;
+      if (state.dirty) { rerender(); return; }
+    } else {
+      state.editing = true;
+      state.view = 'after';
+    }
+    renderPreview();
+  });
+
+  /** Re-renders the (possibly edited) document on the server with the current standard. */
+  var renderSeq = 0;
+  function rerender() {
+    if (!state.result) return Promise.resolve();
+    captureEdits();
+    var seq = ++renderSeq;
+    return api('render', { html: state.previewHtml, standard: state.standard }).then(function (data) {
+      if (seq !== renderSeq) return;
+      state.previewHtml = data.html;
+      state.result.tree = data.tree;
+      state.result.blocks = data.blocks;
+      state.dirty = false;
+      renderPreview();
+    }, function (err) { notice(err.message); });
+  }
+
+  var renderTimer = null;
+  function scheduleRerender() {
+    renderPreview();
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(rerender, 220);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. Standards & format settings drawer
+   * ------------------------------------------------------------------ */
+  var presetSelect = $('presetSelect');
+  presetSelect.innerHTML = CFG.presets.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.fontFamily) + ')</option>'; }).join('');
+  presetSelect.addEventListener('change', function () { setStandard(clone(presetById(this.value))); });
+  $('fontSelect').innerHTML = CFG.fonts.map(function (f) { return '<option value="' + esc(f) + '">' + esc(f) + '</option>'; }).join('');
+
+  var SCALE = [
+    ['title', 'Document Title'], ['h1', 'Heading 1 (H1)'], ['h2', 'Heading 2 (H2)'], ['h3', 'Heading 3 (H3)'],
+    ['body', 'Body Paragraphs'], ['lineHeight', 'Line Height Ratio'], ['paragraphSpacing', 'Paragraph Spacing']
+  ];
+  $('scaleRows').innerHTML = SCALE.map(function (r) {
+    var lim = CFG.limits[r[0]];
+    var step = r[0] === 'lineHeight' ? 0.05 : 1;
+    var unit = r[0] === 'lineHeight' ? '' : 'pt';
+    return '<label class="set-row"><span>' + r[1] + '</span><span class="d-flex align-items-center gap-1"><input type="number" data-scale="' + r[0] + '" min="' + lim[0] + '" max="' + lim[1] + '" step="' + step + '"><span class="unit">' + unit + '</span></span></label>';
+  }).join('');
+
+  function syncSettings() {
+    var s = state.standard;
+    if (!s.textColor) {
+      var p = presetById(s.id);
+      s.textColor = (p && p.textColor) ? p.textColor : '#ffffff';
+    }
+    presetSelect.value = s.id;
+    $('presetButtons').innerHTML = CFG.presets.map(function (p) {
+      return '<button type="button" class="preset-btn' + (s.id === p.id ? ' on' : '') + '" data-preset="' + esc(p.id) + '"><span class="n">' + esc(p.name) + '</span>' +
+        '<span class="m">' + esc(p.fontFamily) + ' · Body ' + esc(p.body.size) + 'pt · ' + esc(p.version) + '</span></button>';
+    }).join('');
+    $('fontSelect').value = s.fontFamily;
+    document.querySelectorAll('[data-scale]').forEach(function (inp) {
+      var k = inp.getAttribute('data-scale');
+      var v = (k === 'lineHeight' || k === 'paragraphSpacing') ? s[k] : s[k].size;
+      if (document.activeElement !== inp) inp.value = v;
+    });
+    $('colorInput').value = s.textColor;
+    $('colorVal').textContent = s.textColor;
+    $('stdName').textContent = s.name;
+  }
+
+  function setStandard(next) {
+    captureEdits();
+    state.standard = next;
+    syncSettings();
+    if (state.result) scheduleRerender();
+  }
+
+  function patchStandard(fn) {
+    var next = clone(state.standard);
+    fn(next);
+    setStandard(next);
+  }
+
+  $('presetButtons').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-preset]');
+    if (b) setStandard(clone(presetById(b.getAttribute('data-preset'))));
+  });
+
+  $('fontSelect').addEventListener('change', function () { var v = this.value; patchStandard(function (s) { s.fontFamily = v; }); });
+
+  $('scaleRows').addEventListener('input', function (e) {
+    var inp = e.target.closest('[data-scale]');
+    if (!inp) return;
+    var k = inp.getAttribute('data-scale');
+    var n = Number(inp.value);
+    if (inp.value === '' || isNaN(n)) return;
+    var lim = CFG.limits[k];
+    n = Math.min(Math.max(n, lim[0]), lim[1]);
+    patchStandard(function (s) {
+      if (k === 'lineHeight') s.lineHeight = Number(n.toFixed(2));
+      else if (k === 'paragraphSpacing') s.paragraphSpacing = n;
+      else if (k === 'body') { s.body.size = n; s.list.size = n; }
+      else s[k].size = n;
+    });
+  });
+  $('scaleRows').addEventListener('change', syncSettings);
+
+  function handleColorChange() {
+    var v = $('colorInput').value;
+    if (/^#[0-9a-f]{6}$/i.test(v)) {
+      $('colorVal').textContent = v.toLowerCase();
+      patchStandard(function (s) { s.textColor = v.toLowerCase(); });
+    }
+  }
+  $('colorInput').addEventListener('input', handleColorChange);
+  $('colorInput').addEventListener('change', handleColorChange);
+
+  $('resetStd').addEventListener('click', function () {
+    var def = clone(presetById(CFG.resetPreset));
+    if (!def.textColor) def.textColor = '#ffffff';
+    setStandard(def);
+  });
+
+  function openDrawer() {
+    syncSettings();
+    $('drawer').classList.add('open');
+    $('drawer').setAttribute('aria-hidden', 'false');
+    $('overlay').classList.add('open');
+    setTimeout(function () { $('closeSettings').focus(); }, 50);
+  }
+  function closeDrawer() {
+    $('drawer').classList.remove('open');
+    $('drawer').setAttribute('aria-hidden', 'true');
+    $('overlay').classList.remove('open');
+  }
+  $('openSettings').addEventListener('click', openDrawer);
+  $('closeSettings').addEventListener('click', closeDrawer);
+  $('overlay').addEventListener('click', closeDrawer);
+
+  /* ------------------------------------------------------------------ *
+   * 10. Export: Word (.docx), Print / PDF, Copy HTML
+   * ------------------------------------------------------------------ */
+  /** Briefly shows a success label on a button. */
+  function flash(btn, okLabel) {
+    var orig = btn.innerHTML;
+    btn.innerHTML = icon('check') + '<span>' + okLabel + '</span>';
+    btn.dataset.busy = '1';
+    setTimeout(function () { btn.innerHTML = orig; delete btn.dataset.busy; }, 2000);
+  }
+
+  /** Word needs bitmap images, so SVG images are rasterized to PNG. */
+  function svgToPng(src) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || 960, h = img.naturalHeight || 540;
+          var c = document.createElement('canvas');
+          c.width = w * 2; c.height = h * 2;
+          var ctx = c.getContext('2d');
+          ctx.scale(2, 2);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/png'));
+        } catch (e) { resolve(src); }
+      };
+      img.onerror = function () { resolve(src); };
+      img.src = src;
+    });
+  }
+
+  function htmlForExport() {
+    captureEdits();
+    var div = document.createElement('div');
+    div.innerHTML = state.previewHtml;
+    var imgs = Array.prototype.filter.call(div.querySelectorAll('img'), function (im) {
+      return /^data:image\/svg\+xml/i.test(im.getAttribute('src') || '');
+    });
+    return Promise.all(imgs.map(function (im) {
+      return svgToPng(im.getAttribute('src')).then(function (png) {
+        if (png.indexOf('data:image/png') === 0) {
+          im.setAttribute('src', png);
+          if (!im.getAttribute('width') && im.naturalWidth) im.setAttribute('width', im.naturalWidth);
+        }
+      });
+    })).then(function () { return div.innerHTML; });
+  }
+
+  /** Requests a binary file (e.g. .docx) from the API and downloads it. */
+  function download(action, btn, busyLabel) {
+    if (!state.result || btn.disabled) return;
+    var orig = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = icon('loader') + '<span>' + busyLabel + '</span>';
+    htmlForExport().then(function (html) {
+      return api(action, { html: html, standard: state.standard }, { raw: true });
+    }).then(function (res) {
+      var cd = res.headers.get('Content-Disposition') || '';
+      var m = /filename\*=UTF-8''([^;]+)/i.exec(cd) || /filename="([^"]+)"/i.exec(cd);
+      var name = m ? decodeURIComponent(m[1]) : 'standardized-document';
+      var warn = res.headers.get('X-OEMWX-Warnings');
+      return res.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        if (warn) notice(decodeURIComponent(warn), 'info');
+      });
+    }).catch(function (err) {
+      notice(err.message || 'Unable to generate the Word file.');
+    }).then(function () {
+      btn.disabled = false;
+      btn.innerHTML = orig;
+    });
+  }
+
+  $('dlDocx').addEventListener('click', function () { download('export_docx', this, 'Generating .docx…'); });
+
+  var CLIPBOARD_ERROR = 'Unable to access clipboard. Please select and copy the content manually.';
+
+  function legacyCopyText(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;left:-99999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    try { ta.select(); return document.execCommand('copy'); } catch (e) { return false; } finally { ta.remove(); }
+  }
+
+  function copyPlain(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopyText(text); });
+    }
+    return Promise.resolve(legacyCopyText(text));
+  }
+
+  $('copyHtml').addEventListener('click', function () {
+    var btn = this;
+    if (btn.dataset.busy) return;
+    captureEdits();
+    copyPlain(cleanHtml(state.previewHtml)).then(function (ok) {
+      if (ok) flash(btn, 'Copied HTML'); else notice(CLIPBOARD_ERROR);
+    });
+  });
+
+  /** Print / PDF: renders the document in a hidden iframe and opens the print dialog. */
+  $('printBtn').addEventListener('click', function () {
+    if (!state.result) return;
+    captureEdits();
+    var std = state.standard;
+    var html = cleanHtml(state.previewHtml);
+    var title = (function () { var d = document.createElement('div'); d.innerHTML = html; var p = d.querySelector('p'); return ((p && p.textContent) || 'standardized-content').trim().slice(0, 60); })();
+    var font = std.fontFamily.indexOf(' ') >= 0 ? "'" + std.fontFamily + "'" : std.fontFamily;
+    var docHtml = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>@page { size: A4; margin: 20mm; } body { font-family: ' + font +
+      ', sans-serif; font-size: ' + std.body.size + 'pt; line-height: ' + std.lineHeight + '; color: ' + std.textColor + '; margin: 0; } img { max-width: 100%; height: auto; } table { border-collapse: collapse; width: 100%; } a { color: inherit; }</style></head><body>' + html + '</body></html>';
+    var frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+    document.body.appendChild(frame);
+    try {
+      var doc = frame.contentDocument;
+      doc.open(); doc.write(docHtml); doc.close();
+      setTimeout(function () {
+        try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { notice('Unable to open the print dialog. Use Download Word instead.'); }
+        setTimeout(function () { frame.remove(); }, 1000);
+      }, 250);
+    } catch (e) {
+      frame.remove();
+      notice('Unable to open the print dialog. Use Download Word instead.');
+    }
+  });
+
+  /* ------------------------------------------------------------------ *
+   * 11. OEM vendor search, logo & record loading
+   * ------------------------------------------------------------------ */
+  var oemSearchInput = $('oemSearchInput');
+  var oemSearchClear = $('oemSearchClear');
+  var oemSuggestionsMenu = $('oemSuggestionsMenu');
+  var oemSpinner = $('oemLoadingSpinner');
+  var oemLogoContainer = $('oemLogoContainer');
+  var oemLogoImg = $('oemLogoImg');
+  var oemLogoFallback = $('oemLogoFallback');
+  var oemLogoText = $('oemLogoText');
+  var oemSelectedTitle = $('oemSelectedTitle');
+  var oemSelectedSub = $('oemSelectedSub');
+
+  var oemList = CFG.oemList || [];
+  var currentFiltered = [];
+  var highlightedIndex = -1;
+
+  function highlightMatch(text, query) {
+    if (!text) return '';
+    if (!query) return esc(text);
+    var str = String(text);
+    var idx = str.toLowerCase().indexOf(query.toLowerCase());
+    if (idx === -1) return esc(str);
+    return esc(str.substring(0, idx)) + '<span class="oem-match">' + esc(str.substring(idx, idx + query.length)) + '</span>' + esc(str.substring(idx + query.length));
+  }
+
+  // 1 = has overview, 2 = has a valid name, 3 = untitled
+  function getPriorityGroup(item) {
+    if (item.hasOverview) return 1;
+    if (!item.isUntitled && item.head && item.head.trim()) return 2;
+    return 3;
+  }
+
+  function itemName(item) {
+    return (item.head && item.head.trim()) || item.displayName || '';
+  }
+
+  function filterAndRankOems(query) {
+    if (!query || !query.trim()) {
+      return oemList.slice().sort(function (a, b) {
+        var gA = getPriorityGroup(a), gB = getPriorityGroup(b);
+        if (gA !== gB) return gA - gB;
+        return itemName(a).localeCompare(itemName(b));
+      });
+    }
+
+    var q = query.trim().toLowerCase();
+    var qCompact = q.replace(/[\s\-_]+/g, '');
+
+    function matchRank(item) {
+      var h = (item.head || '').toLowerCase();
+      var o = (item.oem || '').toLowerCase();
+      var d = (item.displayName || '').toLowerCase();
+      var hCompact = h.replace(/[\s\-_]+/g, '');
+      var oCompact = o.replace(/[\s\-_]+/g, '');
+
+      if (h.indexOf(q) === 0 || (qCompact && hCompact.indexOf(qCompact) === 0)) return 1; // head starts with
+      if (o.indexOf(q) === 0 || (qCompact && oCompact.indexOf(qCompact) === 0)) return 2; // vendor starts with
+      if (h.indexOf(q) > 0 || (qCompact && hCompact.indexOf(qCompact) > 0)) return 3;     // head contains
+      if (o.indexOf(q) > 0 || (qCompact && oCompact.indexOf(qCompact) > 0)) return 4;     // vendor contains
+      if (d.indexOf(q) >= 0 || (qCompact && d.replace(/[\s\-_]+/g, '').indexOf(qCompact) >= 0)) return 5;
+      return 99;
+    }
+
+    var matched = [];
+    oemList.forEach(function (item) {
+      var rank = matchRank(item);
+      if (rank < 99) matched.push({ item: item, rank: rank, group: getPriorityGroup(item) });
+    });
+
+    matched.sort(function (a, b) {
+      if (a.group !== b.group) return a.group - b.group;
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      return itemName(a.item).localeCompare(itemName(b.item));
+    });
+
+    return matched.map(function (m) { return m.item; });
+  }
+
+  function renderSuggestions(items, query) {
+    currentFiltered = items;
+    highlightedIndex = -1;
+
+    if (!items || items.length === 0) {
+      oemSuggestionsMenu.innerHTML = '<div class="oem-empty">No OEM or product matching "' + esc(query) + '"</div>';
+      oemSuggestionsMenu.classList.remove('hidden');
+      oemSearchInput.setAttribute('aria-expanded', 'true');
+      return;
+    }
+
+    var html = '<div class="oem-suggestions-list">';
+    items.forEach(function (item, idx) {
+      var thumb = item.logoUrl
+        ? '<img src="' + esc(item.logoUrl) + '" alt="' + esc(item.head || item.displayName) + '" onerror="this.style.display=\'none\';var f=this.nextElementSibling;if(f)f.style.display=\'flex\';"><span class="oem-thumb-fallback" style="display:none">' + icon('layers') + '</span>'
+        : '<span class="oem-thumb-fallback">' + icon('layers') + '</span>';
+
+      var badge = !item.hasOverview ? '<span class="oem-no-content-badge">No Overview</span>' : '';
+
+      html += '<div class="oem-suggestion-item" data-index="' + idx + '" data-idkey="' + esc(item.idKey) + '" role="option" aria-selected="false">' +
+        '<div class="oem-thumb">' + thumb + '</div>' +
+        '<div class="oem-item-info">' +
+          '<div class="oem-item-head">' + highlightMatch(item.head || item.displayName, query) + badge + '</div>' +
+          '<div class="oem-item-vendor">' + (item.oem ? esc(item.oem) : 'OEM Record') + '</div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div>';
+
+    oemSuggestionsMenu.innerHTML = html;
+    oemSuggestionsMenu.classList.remove('hidden');
+    oemSearchInput.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeSuggestions() {
+    oemSuggestionsMenu.classList.add('hidden');
+    oemSearchInput.setAttribute('aria-expanded', 'false');
+    highlightedIndex = -1;
+  }
+
+  function updateHighlight(newIdx) {
+    var items = oemSuggestionsMenu.querySelectorAll('.oem-suggestion-item');
+    if (!items.length) return;
+    items.forEach(function (el) { el.classList.remove('highlighted'); el.setAttribute('aria-selected', 'false'); });
+    if (newIdx >= 0 && newIdx < items.length) {
+      highlightedIndex = newIdx;
+      var activeEl = items[newIdx];
+      activeEl.classList.add('highlighted');
+      activeEl.setAttribute('aria-selected', 'true');
+      if (typeof activeEl.scrollIntoView === 'function') activeEl.scrollIntoView({ block: 'nearest' });
+    } else {
+      highlightedIndex = -1;
+    }
+  }
+
+  /** Clears the OEM search box, logo badge and selected record. */
+  function resetOemSelection() {
+    selectedOemIdKey = null;
+    oemSearchInput.value = '';
+    oemSearchClear.classList.add('hidden');
+    oemLogoContainer.classList.add('hidden');
+    oemLogoImg.src = '';
+    oemSelectedTitle.textContent = '';
+    oemSelectedSub.textContent = '';
+  }
+
+  function showOemLogo(oem) {
+    var fallbackName = oem.head || oem.oem || 'No Logo Available';
+    var logoUrl = oem.logoUrl;
+    if (!logoUrl && oem.oemImage && oem.oemImage.trim()) {
+      var cleanName = oem.oemImage.trim().replace(/^.*[\\\/]/, '').replace(/[^a-zA-Z0-9._\- %]/g, '');
+      if (cleanName) logoUrl = 'https://storage.googleapis.com/cdn.ivaluetv.com/oem/' + encodeURIComponent(cleanName);
+    }
+
+    if (!logoUrl) {
+      oemLogoImg.classList.add('hidden');
+      oemLogoFallback.classList.remove('hidden');
+      oemLogoText.textContent = fallbackName;
+      return;
+    }
+
+    oemLogoImg.classList.remove('hidden');
+    oemLogoFallback.classList.add('hidden');
+    oemLogoImg.onerror = function () {
+      oemLogoImg.classList.add('hidden');
+      oemLogoFallback.classList.remove('hidden');
+      oemLogoText.textContent = fallbackName;
+    };
+    oemLogoImg.onload = function () {
+      oemLogoImg.classList.remove('hidden');
+      oemLogoFallback.classList.add('hidden');
+    };
+    oemLogoImg.src = logoUrl;
+  }
+
+  /** Loads an OEM record from the database: logo, title and overview content. */
+  function loadOemRecord(idKey) {
+    if (!idKey) { resetOemSelection(); return; }
+
+    clearToasts();
+    oemSpinner.classList.remove('hidden');
+    oemSearchInput.disabled = true;
+
+    api('get_oem', { idKey: idKey })
+      .then(function (res) {
+        if (!res || !res.ok || !res.oem) {
+          throw new Error((res && res.error) || 'Failed to load OEM record from database.');
+        }
+        var oem = res.oem;
+        selectedOemIdKey = oem.idKey;
+
+        oemSelectedTitle.textContent = oem.head || oem.oem || 'OEM Record';
+        oemSelectedSub.textContent = oem.oem ? ('Vendor: ' + oem.oem) : 'Database Record';
+        oemLogoContainer.classList.remove('hidden');
+        showOemLogo(oem);
+
+        // Load the overview into the raw content editor
+        var overviewContent = (oem.overview || '').trim();
+        editor.innerHTML = oem.overview || '';
+        syncPlaceholder();
+        fireInput();
+
+        // A new record invalidates any previous standardized output
+        resetOutput();
+
+        if (!oem.hasOverview || !overviewContent) {
+          showToast('No overview content is available for this OEM.', 'warning', 5000);
+        } else {
+          showToast('OEM record loaded successfully.', 'success', 3000);
+        }
+      })
+      .catch(function () {
+        showToast('Failed to load OEM record. Please try again.', 'error', 5000);
+      })
+      .then(function () {
+        oemSpinner.classList.add('hidden');
+        oemSearchInput.disabled = false;
+      });
+  }
+
+  function handleSelectOem(item) {
+    if (!item) return;
+    closeSuggestions();
+    oemSearchInput.value = item.head || item.displayName;
+    oemSearchClear.classList.remove('hidden');
+    loadOemRecord(item.idKey);
+  }
+
+  function clearOemSearch() {
+    resetOemSelection();
+    closeSuggestions();
+    currentFiltered = [];
+    oemSearchInput.focus();
+    clearToasts();
+  }
+
+  oemSearchClear.addEventListener('click', clearOemSearch);
+
+  oemSearchInput.addEventListener('focus', function () {
+    renderSuggestions(filterAndRankOems(this.value), this.value);
+  });
+
+  oemSearchInput.addEventListener('input', function () {
+    oemSearchClear.classList.toggle('hidden', !this.value.trim());
+    renderSuggestions(filterAndRankOems(this.value), this.value);
+  });
+
+  oemSearchInput.addEventListener('keydown', function (e) {
+    if (oemSuggestionsMenu.classList.contains('hidden')) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      var next = highlightedIndex + 1;
+      if (next >= currentFiltered.length) next = 0;
+      updateHighlight(next);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      var prev = highlightedIndex - 1;
+      if (prev < 0) prev = currentFiltered.length - 1;
+      updateHighlight(prev);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (highlightedIndex >= 0 && currentFiltered[highlightedIndex]) {
+        handleSelectOem(currentFiltered[highlightedIndex]);
+      } else if (currentFiltered.length === 1) {
+        handleSelectOem(currentFiltered[0]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSuggestions();
+    }
+  });
+
+  oemSuggestionsMenu.addEventListener('click', function (e) {
+    var itemEl = e.target.closest('.oem-suggestion-item');
+    if (!itemEl) return;
+    var idx = parseInt(itemEl.getAttribute('data-index'), 10);
+    if (currentFiltered[idx]) handleSelectOem(currentFiltered[idx]);
+  });
+
+  // Click outside the search box closes the suggestion list
+  document.addEventListener('click', function (e) {
+    var picker = $('oemPickerContainer');
+    if (picker && !picker.contains(e.target)) closeSuggestions();
+  });
+
+  /* ------------------------------------------------------------------ *
+   * 12. Save standardized document to the database
+   * ------------------------------------------------------------------ */
+  var isSavingOverview = false;
+  $('saveOverview').addEventListener('click', function () {
+    var btn = this;
+    if (btn.disabled || isSavingOverview) return;
+
+    if (!selectedOemIdKey) {
+      showToast('No OEM selected. Please select an OEM from the search box before saving to database.', 'error', 4500);
+      return;
+    }
+    if (!state.result || !state.previewHtml) {
+      showToast('There is no standardized content to save. Standardize content first.', 'error', 4500);
+      return;
+    }
+
+    captureEdits();
+    var html = cleanHtml(state.previewHtml);
+    if (!html.trim()) {
+      showToast('There is no standardized content to save.', 'error', 4500);
+      return;
+    }
+
+    // Database column limit
+    if (html.length > 50000) {
+      showToast('Content length (' + html.length + ' characters) exceeds the database limit of 50,000 characters. Please shorten the document before saving.', 'error', 4500);
+      return;
+    }
+
+    isSavingOverview = true;
+    var originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = icon('loader') + '<span>Saving…</span>';
+
+    api('save_overview', { idKey: selectedOemIdKey, html: html })
+      .then(function (data) {
+        if (data && data.ok) {
+          showToast('Saved Successfully – Your OEM overview has been saved to the database.', 'success', 4000);
+        } else {
+          showToast((data && (data.error || data.message)) || 'Failed to save to database.', 'error', 5000);
+        }
+      })
+      .catch(function (err) {
+        showToast((err && (err.message || err.error)) || 'Failed to save to database.', 'error', 5000);
+      })
+      .then(function () {
+        isSavingOverview = false;
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      });
+  });
+
+  /* ------------------------------------------------------------------ *
+   * 12b. Account Settings & Profile Management
+   * ------------------------------------------------------------------ */
+  var settingsModal = document.getElementById('accountSettingsModal');
+  var settingsForm = document.getElementById('accountSettingsForm');
+  var settingsAlert = document.getElementById('accountSettingsAlert');
+  var settingsSaveBtn = document.getElementById('settingsSaveBtn');
+  var settingsSaveSpinner = document.getElementById('settingsSaveSpinner');
+  var settingsSaveText = document.getElementById('settingsSaveText');
+
+  if (settingsModal) {
+    settingsModal.addEventListener('show.bs.modal', function () {
+      if (settingsAlert) settingsAlert.classList.add('d-none');
+      // Fetch fresh profile details from database
+      api('get_profile').then(function (res) {
+        if (res && res.profile) {
+          var p = res.profile;
+          var nameInput = document.getElementById('settingsNameInput');
+          var imgInput = document.getElementById('settingsImageInput');
+          var dispName = document.getElementById('settingsDisplayName');
+          var dispEmail = document.getElementById('settingsDisplayEmail');
+          var dispRole = document.getElementById('settingsDisplayRole');
+
+          if (nameInput) nameInput.value = p.name || '';
+          if (imgInput) imgInput.value = p.profileImage || '';
+          if (dispName) dispName.textContent = p.name || '';
+          if (dispEmail) dispEmail.textContent = p.email || '';
+          if (dispRole) dispRole.textContent = p.role_label || 'Administrator';
+        }
+      }).catch(function () {
+        // Fallback to currently rendered values
+      });
+    });
+  }
+
+  if (settingsForm) {
+    settingsForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameInput = document.getElementById('settingsNameInput');
+      var imgInput = document.getElementById('settingsImageInput');
+      var nameVal = (nameInput ? nameInput.value : '').trim();
+      var imgVal = (imgInput ? imgInput.value : '').trim();
+
+      if (nameVal.length < 2) {
+        if (settingsAlert) {
+          settingsAlert.textContent = 'Name must be at least 2 characters long.';
+          settingsAlert.classList.remove('d-none');
+        }
+        return;
+      }
+
+      if (settingsAlert) settingsAlert.classList.add('d-none');
+      if (settingsSaveBtn) settingsSaveBtn.disabled = true;
+      if (settingsSaveSpinner) settingsSaveSpinner.classList.remove('d-none');
+
+      api('update_profile', { name: nameVal, profileImage: imgVal }).then(function (res) {
+        showToast(res.message || 'Account settings updated successfully.', 'success', 4000);
+
+        var p = res.profile || { name: nameVal, profileImage: imgVal };
+
+        // Update header employee name
+        var headerName = document.getElementById('headerProfileName');
+        if (headerName) headerName.textContent = p.name;
+        var dropName = document.getElementById('dropdownUserName');
+        if (dropName) dropName.textContent = p.name;
+
+        // Update modal preview display
+        var dispName = document.getElementById('settingsDisplayName');
+        if (dispName) dispName.textContent = p.name;
+
+        // Update header avatar image or fallback placeholder
+        var avatarImg = document.getElementById('headerProfileAvatar');
+        var avatarPh = document.getElementById('headerProfilePlaceholder');
+        if (p.profileImage) {
+          if (avatarImg) {
+            avatarImg.src = p.profileImage;
+          } else if (avatarPh && avatarPh.parentNode) {
+            var newImg = document.createElement('img');
+            newImg.src = p.profileImage;
+            newImg.alt = 'Profile';
+            newImg.className = 'profile-image';
+            newImg.id = 'headerProfileAvatar';
+            avatarPh.parentNode.insertBefore(newImg, avatarPh);
+            avatarPh.remove();
+          }
+        } else {
+          if (avatarImg && avatarImg.parentNode) {
+            var newPh = document.createElement('div');
+            newPh.className = 'profile-placeholder';
+            newPh.id = 'headerProfilePlaceholder';
+            newPh.innerHTML = '<i class="bi bi-person"></i>';
+            avatarImg.parentNode.insertBefore(newPh, avatarImg);
+            avatarImg.remove();
+          }
+        }
+
+        // Close modal gracefully
+        var closeBtn = settingsModal ? settingsModal.querySelector('.btn-close') : null;
+        if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+          var modalInst = bootstrap.Modal.getInstance(settingsModal);
+          if (modalInst) {
+            modalInst.hide();
+          } else if (closeBtn) {
+            closeBtn.click();
+          }
+        } else if (closeBtn) {
+          closeBtn.click();
+        }
+      }).catch(function (err) {
+        if (settingsAlert) {
+          settingsAlert.textContent = (err && (err.message || err.error)) || 'Failed to update account settings.';
+          settingsAlert.classList.remove('d-none');
+        } else {
+          showToast((err && (err.message || err.error)) || 'Failed to update account settings.', 'error', 5000);
+        }
+      }).finally(function () {
+        if (settingsSaveBtn) settingsSaveBtn.disabled = false;
+        if (settingsSaveSpinner) settingsSaveSpinner.classList.add('d-none');
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 13. Startup
+   * ------------------------------------------------------------------ */
+  editor.innerHTML = '';
+  syncSettings();
+  syncPlaceholder();
+  renderPreview();
+
+  if (CFG.oemListError) {
+    notice('Failed to retrieve OEM records from database: ' + CFG.oemListError);
+  } else if (!CFG.oemList || CFG.oemList.length === 0) {
+    notice('No OEM records found in the database.', 'info');
+  }
+})();
+</script>
+<script src="../assets/js/main.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" nonce="<?= oemwx_esc($nonce) ?>"></script>
+<script src="../assets/js/pendingRequestBadge.js" nonce="<?= oemwx_esc($nonce) ?>"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" integrity="sha384-I7E8VVD/ismYTF4hNIPjVp/Zjvgyol6VFvRkX/vR+Vc4jQkC+hVqc2pM8ODewa9r" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js" integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous"></script>
+</body>
+</html>

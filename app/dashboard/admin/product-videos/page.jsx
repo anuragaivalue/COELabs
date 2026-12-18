@@ -158,6 +158,11 @@ function DocumentIcon({ fileName, className = "size-4" }) {
  */
 function OemLogoTile({ src, oemName, title }) {
   const [attemptIndex, setAttemptIndex] = useState(0);
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (prevSrc !== src) {
+    setPrevSrc(src);
+    setAttemptIndex(0);
+  }
   const candidates = useMemo(() => {
     const list = [];
     if (src) {

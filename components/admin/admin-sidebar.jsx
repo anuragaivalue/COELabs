@@ -260,6 +260,13 @@ export function AdminSidebar({
       active: pathname.startsWith("/dashboard/admin/tags"),
       badge: "Taxonomy",
     },
+    {
+      pageKey: "admin.new_content",
+      label: "Text Standardizer",
+      href: "/dashboard/admin/text-standardizer",
+      icon: FileText,
+      active: pathname.startsWith("/dashboard/admin/text-standardizer"),
+    },
     // Resources manager: alphabetical per-product view of `ytvideos`, `cdnvideos`, `contentresources` & `contentplaybooks`
     {
       pageKey: "admin.product_videos",

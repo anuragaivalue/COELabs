@@ -74,9 +74,25 @@ function buildOemLogoCandidates(logoFilename) {
  * Declarative OEM brand logo renderer with multi-CDN fallback and Light/Dark contrast.
  * Shows the 3-letter monogram ONLY when no logo exists or every candidate URL fails.
  */
-function OemBrandLogo({ logo, name, variant = "table" }) {
-  const candidates = useMemo(() => buildOemLogoCandidates(logo), [logo]);
+function OemBrandLogo({ logo, resolvedLogoUrl, name, variant = "table" }) {
+  const candidates = useMemo(() => {
+    const base = buildOemLogoCandidates(logo);
+    if (resolvedLogoUrl && !base.includes(resolvedLogoUrl)) {
+      return [resolvedLogoUrl, ...base];
+    }
+    if (resolvedLogoUrl && base[0] !== resolvedLogoUrl) {
+      return [resolvedLogoUrl, ...base.filter((u) => u !== resolvedLogoUrl)];
+    }
+    return base;
+  }, [logo, resolvedLogoUrl]);
   const [attemptIndex, setAttemptIndex] = useState(0);
+  const [prevKey, setPrevKey] = useState(`${logo || ""}|${resolvedLogoUrl || ""}`);
+
+  const currentKey = `${logo || ""}|${resolvedLogoUrl || ""}`;
+  if (prevKey !== currentKey) {
+    setPrevKey(currentKey);
+    setAttemptIndex(0);
+  }
 
   const activeSrc = candidates[attemptIndex] || null;
   const initials = (name || "OEM").trim().slice(0, 3).toUpperCase();
@@ -85,15 +101,15 @@ function OemBrandLogo({ logo, name, variant = "table" }) {
     variant === "grid"
       ? "flex h-16 w-full items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-3 py-2 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden"
       : variant === "preview"
-      ? "flex h-14 w-28 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-2 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden"
-      : "flex h-10 w-24 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-1.5 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden";
+        ? "flex h-14 w-28 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-2 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden"
+        : "flex h-10 w-24 shrink-0 items-center justify-center rounded-xl border border-neutral-200/90 bg-white px-2.5 py-1.5 shadow-2xs dark:border-white/15 dark:bg-white/95 overflow-hidden";
 
   const imgClass =
     variant === "grid"
       ? "max-h-12 max-w-full w-auto object-contain select-none"
       : variant === "preview"
-      ? "max-h-10 max-w-full w-auto object-contain select-none"
-      : "max-h-7 max-w-full w-auto object-contain select-none";
+        ? "max-h-10 max-w-full w-auto object-contain select-none"
+        : "max-h-7 max-w-full w-auto object-contain select-none";
 
   return (
     <div className={wrapperClass}>
@@ -175,7 +191,7 @@ export default function AdminOEMsPage() {
   const fetchOems = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/oems?limit=all");
+      const res = await fetch("/api/admin/oems?limit=all", { cache: "no-store" });
       const data = await res.json();
       if (data.success && Array.isArray(data.oems)) {
         setOems(data.oems);
@@ -194,7 +210,7 @@ export default function AdminOEMsPage() {
     let active = true;
     async function load() {
       try {
-        const res = await fetch("/api/admin/oems?limit=all");
+        const res = await fetch("/api/admin/oems?limit=all", { cache: "no-store" });
         const data = await res.json();
         if (active && data.success && Array.isArray(data.oems)) {
           setOems(data.oems);

@@ -54,6 +54,11 @@ const STATUS_BADGES = {
 
 function OemThumbnail({ src, oem }) {
   const [attemptIndex, setAttemptIndex] = useState(0);
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (prevSrc !== src) {
+    setPrevSrc(src);
+    setAttemptIndex(0);
+  }
   const candidates = useMemo(() => {
     const list = [];
     if (src) {

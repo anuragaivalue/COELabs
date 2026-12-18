@@ -807,9 +807,10 @@ export default function AdminNewContentPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          if (step.id < currentStep || validateStep(currentStep)) {
-                            setCurrentStep(step.id);
-                          }
+                          setCurrentStep(step.id);
+                          document
+                            .getElementById(`studio-step-${step.id}`)
+                            ?.scrollIntoView({ behavior: "smooth", block: "start" });
                         }}
                         className={cn(
                           "flex items-center gap-2.5 p-2 rounded-lg text-left transition-all duration-150 group cursor-pointer",
@@ -879,10 +880,10 @@ export default function AdminNewContentPage() {
               </div>
             </div>
 
-            {/* Wizard Body Card — aligned translucent surface & hairline borders */}
-            <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
+            {/* Stacked Vertical Sections */}
+            <div className="space-y-6">
               {/* STEP 1: Basic Info */}
-              {currentStep === 1 && (
+              <section id="studio-step-1" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
@@ -986,10 +987,10 @@ export default function AdminNewContentPage() {
                     </div>
                   </div>
                 </div>
-              )}
+              </section>
 
               {/* STEP 2: Overview (WYSIWYG Editor) */}
-              {currentStep === 2 && (
+              <section id="studio-step-2" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <div>
@@ -1149,10 +1150,10 @@ export default function AdminNewContentPage() {
                     />
                   )}
                 </div>
-              )}
+              </section>
 
               {/* STEP 3: Playbooks & Resources */}
-              {currentStep === 3 && (
+              <section id="studio-step-3" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
@@ -1305,10 +1306,10 @@ export default function AdminNewContentPage() {
                     )}
                   </div>
                 </div>
-              )}
+              </section>
 
               {/* STEP 4: Support Details */}
-              {currentStep === 4 && (
+              <section id="studio-step-4" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
@@ -1346,10 +1347,10 @@ export default function AdminNewContentPage() {
                     </p>
                   </div>
                 </div>
-              )}
+              </section>
 
               {/* STEP 5: How to Access (Steps & Credentials) */}
-              {currentStep === 5 && (
+              <section id="studio-step-5" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <div>
@@ -1737,10 +1738,10 @@ export default function AdminNewContentPage() {
                     </div>
                   )}
                 </div>
-              )}
+              </section>
 
               {/* STEP 6: Videos (YouTube & CDN) */}
-              {currentStep === 6 && (
+              <section id="studio-step-6" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
@@ -1873,10 +1874,10 @@ export default function AdminNewContentPage() {
                     </button>
                   </div>
                 </div>
-              )}
+              </section>
 
               {/* STEP 7: Review & Final Publishing Actions */}
-              {currentStep === 7 && (
+              <section id="studio-step-7" className="scroll-mt-24 rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-6 sm:p-8">
                 <div className="space-y-6 animate-in fade-in duration-200">
                   <div className="border-b border-neutral-200/80 dark:border-white/10 pb-4">
                     <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-500">
@@ -1908,9 +1909,8 @@ export default function AdminNewContentPage() {
                         </span>
                       ) : (
                         availableCategories.map((c) => {
-                          const isChecked = formData.categories.includes(
-                            c.category
-                          );
+                          const tagLabel = c.fullTag || c.subCategory || c.category;
+                          const isChecked = formData.categories.includes(tagLabel);
                           return (
                             <button
                               key={c.id}
@@ -1919,10 +1919,8 @@ export default function AdminNewContentPage() {
                                 setFormData((prev) => ({
                                   ...prev,
                                   categories: isChecked
-                                    ? prev.categories.filter(
-                                      (cat) => cat !== c.category
-                                    )
-                                    : [...prev.categories, c.category],
+                                    ? prev.categories.filter((cat) => cat !== tagLabel)
+                                    : [...prev.categories, tagLabel],
                                 }));
                               }}
                               className={cn(
@@ -1932,7 +1930,7 @@ export default function AdminNewContentPage() {
                                   : "bg-white dark:bg-black/40 border-neutral-200 dark:border-white/10 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-white/25"
                               )}
                             >
-                              {c.category}
+                              {tagLabel}
                             </button>
                           );
                         })
@@ -2102,48 +2100,21 @@ export default function AdminNewContentPage() {
                     </div>
                   </div>
                 </div>
-              )}
+              </section>
 
-              {/* Wizard Bottom Step Controller Bar */}
-              <div className="mt-8 pt-5 border-t border-neutral-200/80 dark:border-white/10 flex items-center justify-between">
+              {/* Bottom Publish Action Bar */}
+              <div className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-white/70 dark:bg-black/30 backdrop-blur-sm p-5 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                  All 7 sections are open for direct editing.
+                </span>
                 <button
                   type="button"
-                  onClick={prevStep}
-                  disabled={currentStep === 1}
-                  className={cn(
-                    "rounded-none rounded-tl-lg rounded-br-lg border px-3.5 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 transition-colors",
-                    currentStep === 1
-                      ? "opacity-40 cursor-not-allowed border-neutral-200 dark:border-white/10 text-neutral-400"
-                      : "border-neutral-300 dark:border-white/15 bg-transparent text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/5 cursor-pointer"
-                  )}
+                  onClick={() => handleFinalPublish("published")}
+                  className="rounded-[12px] bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-2 transition-colors cursor-pointer"
                 >
-                  <ChevronLeft className="size-3.5" />
-                  <span>Previous</span>
+                  <Globe className="size-3.5" />
+                  <span>Publish Solution</span>
                 </button>
-
-                <div className="text-[11px] font-mono text-neutral-500">
-                  Step <span className="text-neutral-900 dark:text-white font-medium">{currentStep}</span> / {WIZARD_STEPS.length}
-                </div>
-
-                {currentStep < WIZARD_STEPS.length ? (
-                  <button
-                    type="button"
-                    onClick={nextStep}
-                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-neutral-900 text-white hover:bg-black/90 dark:bg-white dark:text-black dark:hover:bg-neutral-200 inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
-                  >
-                    <span>Next</span>
-                    <ChevronRight className="size-3.5" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleFinalPublish("published")}
-                    className="rounded-none rounded-tr-lg rounded-bl-lg bg-emerald-600 hover:bg-emerald-700 text-white inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 transition-colors cursor-pointer"
-                  >
-                    <Globe className="size-3.5" />
-                    <span>Publish Solution</span>
-                  </button>
-                )}
               </div>
             </div>
           </div>

@@ -45,12 +45,17 @@ function LoginForm() {
   // Helper to determine role-aware landing destination (honors RBAC `landingPath`,
   // routing `content reviewer` -> `/dashboard/admin/product-access`, `admin`/`super-admin` -> `/dashboard/admin`).
   const getDestinationByRole = (sessionUser, targetReturnUrl) => {
-    const roleSlug = String(
+    const rawRole = String(
       sessionUser?.roleSlug || sessionUser?.role || sessionUser?.userType || "user"
     )
       .trim()
-      .toLowerCase();
-    const isSuperAdmin = Boolean(sessionUser?.isSuperAdmin || roleSlug === "super-admin");
+      .toLowerCase()
+      .replace(/[_-]+/g, " ");
+    const roleSlug =
+      rawRole === "contentreviewer" || rawRole === "content viewer"
+        ? "content reviewer"
+        : rawRole;
+    const isSuperAdmin = Boolean(sessionUser?.isSuperAdmin || roleSlug === "super admin" || roleSlug === "super-admin");
     const allowedPageKeys = Array.isArray(sessionUser?.allowedPageKeys)
       ? sessionUser.allowedPageKeys
       : [];
@@ -64,7 +69,7 @@ function LoginForm() {
       sessionUser?.landingPath ||
       (roleSlug === "content reviewer"
         ? "/dashboard/admin/product-access"
-        : isSuperAdmin || roleSlug === "admin"
+        : hasAdminAccess
           ? "/dashboard/admin"
           : "/dashboard/user");
 
