@@ -13,6 +13,7 @@ import {
   Lock,
   Database,
   Loader2,
+  Trash2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,32 @@ function formatDateTime(iso) {
  */
 export function SuperAdminRequestsSection({ onToast }) {
   const [requests, setRequests] = useState([]);
+  const [deletingId, setDeletingId] = useState(null);
+
+  const handleDelete = async (req) => {
+    if (deletingId) return;
+    const confirmed = window.confirm(
+      `Delete ${req.status.toLowerCase()} Super-Admin access request from ${req.requesterName || req.requesterEmail}?`
+    );
+    if (!confirmed) return;
+    setDeletingId(req.id);
+    try {
+      const res = await fetch(`/api/admin/super-admin-requests?id=${req.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        onToast?.("error", data?.message || "Failed to delete request.");
+        return;
+      }
+      setRequests((prev) => prev.filter((item) => item.id !== req.id));
+      onToast?.("success", data?.message || "Request deleted.");
+    } catch {
+      onToast?.("error", "Network error while deleting request.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
   const [canReview, setCanReview] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -435,9 +462,16 @@ export function SuperAdminRequestsSection({ onToast }) {
                             </span>
                           )
                         ) : (
-                          <span className="text-[11px] font-mono text-neutral-400 dark:text-neutral-500">
-                            Completed
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(req)}
+                            disabled={deletingId === req.id}
+                            title="Delete completed request"
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-[12px] border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-500/20 transition-colors"
+                          >
+                            <Trash2 className="size-3" />
+                            <span>{deletingId === req.id ? "Deleting..." : "Delete"}</span>
+                          </button>
                         )}
                       </td>
                     </tr>

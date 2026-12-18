@@ -267,3 +267,84 @@ export async function PATCH(request) {
     );
   }
 }
+
+
+/**
+ * DELETE /api/admin/super-admin-requests?id=123
+ * Deletes a completed (Approved / Rejected) Super-Admin access request.
+ * - `super-admin` can delete any completed/rejected request.
+ * - `admin` can delete only their own completed/rejected request.
+ */
+export async function DELETE(request) {
+  try {
+    const auth = await requirePagePermission(request, ["admin.users", "admin.requested_users"]);
+    if (!auth.ok) {
+      return NextResponse.json(
+        { success: false, message: auth.error || "Forbidden" },
+        { status: auth.status || 403 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const idParam = searchParams.get("id");
+    const requestId = Number.parseInt(String(idParam || ""), 10);
+    if (!Number.isInteger(requestId) || requestId <= 0) {
+      return NextResponse.json(
+        { success: false, message: "Invalid request ID." },
+        { status: 400 }
+      );
+    }
+
+    const rows = await prisma.$queryRaw`
+      SELECT id, status, requesterEmail, requesterUserId
+      FROM super_admin_access_requests
+      WHERE id = ${requestId}
+      LIMIT 1
+    `;
+    const target = rows?.[0];
+    if (!target) {
+      return NextResponse.json(
+        { success: false, message: "Super-Admin access request not found." },
+        { status: 404 }
+      );
+    }
+
+    const isSuperAdmin = Boolean(
+      auth.user?.isSuperAdmin || String(auth.user?.role || "").toLowerCase() === "super-admin"
+    );
+    const isOwner =
+      (target.requesterUserId && Number(target.requesterUserId) === Number(auth.user?.id)) ||
+      (target.requesterEmail &&
+        String(target.requesterEmail).toLowerCase() === String(auth.user?.email || "").toLowerCase());
+
+    if (!isSuperAdmin && !isOwner) {
+      return NextResponse.json(
+        { success: false, message: "Only Super-Admins can delete another user's request." },
+        { status: 403 }
+      );
+    }
+
+    if (String(target.status || "") === "Pending") {
+      return NextResponse.json(
+        { success: false, message: "Pending requests cannot be deleted. Approve or reject first." },
+        { status: 400 }
+      );
+    }
+
+    await prisma.$executeRaw`
+      DELETE FROM super_admin_access_requests WHERE id = ${requestId}
+    `;
+
+    return NextResponse.json({
+      success: true,
+      id: requestId,
+      message: "Super-Admin access request deleted.",
+    });
+  } catch (error) {
+    console.error("[DELETE /api/admin/super-admin-requests] Error:", error);
+    return NextResponse.json(
+      { success: false, message: "Failed to delete Super-Admin access request." },
+      { status: 500 }
+    );
+  }
+}

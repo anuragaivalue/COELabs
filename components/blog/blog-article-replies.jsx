@@ -50,6 +50,7 @@ export function BlogArticleReplies({ postId, postSlug, initialReplies = [] }) {
   const [editDraft, setEditDraft] = useState("");
   const [savingId, setSavingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [failedAvatars, setFailedAvatars] = useState({});
   const [actionError, setActionError] = useState("");
 
   const canManageReply = (reply) => {
@@ -178,11 +179,14 @@ export function BlogArticleReplies({ postId, postSlug, initialReplies = [] }) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    {reply?.author?.profileImage ? (
+                    {reply?.author?.profileImage && !failedAvatars[reply.id] ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={reply.author.profileImage}
                         alt={rAuthor}
+                        onError={() =>
+                          setFailedAvatars((prev) => ({ ...prev, [reply.id]: true }))
+                        }
                         className="size-7 rounded-full border border-slate-200 object-cover dark:border-white/15"
                       />
                     ) : (

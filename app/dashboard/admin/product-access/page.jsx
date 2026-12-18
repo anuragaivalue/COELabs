@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -30,7 +30,7 @@ import { getMinFutureDateString } from "@/lib/rbac-registry";
 const DEFAULT_GRANT_DAYS = 2;
 
 // Stable module-level callbacks for `useSyncExternalStore` so portals mount reliably on the client
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 const getClientMounted = () => true;
 const getServerMounted = () => false;
 
@@ -161,12 +161,42 @@ export default function AdminProductAccessPage() {
 
   // Filters
   const [selectedUserId, setSelectedUserId] = useState("");
+  const [userFilterQuery, setUserFilterQuery] = useState("");
+  const [userFilterOpen, setUserFilterOpen] = useState(false);
+  const [userFilterActiveIndex, setUserFilterActiveIndex] = useState(-1);
+  const userFilterRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (userFilterRef.current && !userFilterRef.current.contains(e.target)) {
+        setUserFilterOpen(false);
+        setUserFilterActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   // Grant Multiple Products Modal state
   const [grantModalOpen, setGrantModalOpen] = useState(false);
   const [grantUserId, setGrantUserId] = useState("");
+  const [grantUserQuery, setGrantUserQuery] = useState("");
+  const [grantUserOpen, setGrantUserOpen] = useState(false);
+  const [grantUserActiveIndex, setGrantUserActiveIndex] = useState(-1);
+  const grantUserRef = useRef(null);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (grantUserRef.current && !grantUserRef.current.contains(e.target)) {
+        setGrantUserOpen(false);
+        setGrantUserActiveIndex(-1);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
   const [grantProductIds, setGrantProductIds] = useState([]);
   const [grantExpiryDate, setGrantExpiryDate] = useState("");
   const [grantProductSearch, setGrantProductSearch] = useState("");
@@ -252,6 +282,10 @@ export default function AdminProductAccessPage() {
 
   const openGrantModal = () => {
     setGrantUserId(selectedUserId || "");
+    const preselected = users.find((u) => String(u.id) === String(selectedUserId || ""));
+    setGrantUserQuery(preselected ? preselected.name || preselected.email || "" : "");
+    setGrantUserOpen(false);
+    setGrantUserActiveIndex(-1);
     setGrantProductIds([]);
     // Mandatory expiration date defaulted to +2 days from today
     setGrantExpiryDate(getDefaultGrantExpiryInput());
@@ -642,25 +676,168 @@ export default function AdminProductAccessPage() {
 
       {/* Filter Bar (Admin View) */}
       {canManage && (
-        <div className={cn(CARD_CLASS, "p-4")}>
+        <div className={cn(CARD_CLASS, "relative z-30 overflow-visible p-4")}>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-              {/* Filter by User */}
-              <select
-                value={selectedUserId}
-                onChange={(e) => setSelectedUserId(e.target.value)}
-                aria-label="Filter grants by user"
-                className={cn(FIELD_CLASS, "w-full px-3 py-2")}
-              >
-                <option value="" className={OPTION_CLASS}>
-                  All Users ({users.length})
-                </option>
-                {users.map((u) => (
-                  <option key={u.id} value={String(u.id)} className={OPTION_CLASS}>
-                    {u.name || u.email} ({u.userType}) — {u.email}
-                  </option>
-                ))}
-              </select>
+              {/* Filter by User (Searchable Dropdown) */}
+              <div ref={userFilterRef} className="relative min-w-0">
+                <Search className="pointer-events-none absolute left-4 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="text"
+                  value={userFilterQuery}
+                  onFocus={() => setUserFilterOpen(true)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setUserFilterQuery(val);
+                    setUserFilterOpen(true);
+                    setUserFilterActiveIndex(-1);
+                    if (!val.trim() && selectedUserId) {
+                      setSelectedUserId("");
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    const q = userFilterQuery.trim().toLowerCase();
+                    const matches = users.filter(
+                      (u) =>
+                        !q ||
+                        (u.name || "").toLowerCase().includes(q) ||
+                        (u.email || "").toLowerCase().includes(q) ||
+                        (u.userType || "").toLowerCase().includes(q)
+                    );
+                    if (!userFilterOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                      setUserFilterOpen(true);
+                      return;
+                    }
+                    if (!userFilterOpen) return;
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setUserFilterActiveIndex((prev) =>
+                        matches.length ? (prev + 1) % matches.length : -1
+                      );
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setUserFilterActiveIndex((prev) =>
+                        matches.length ? (prev - 1 + matches.length) % matches.length : -1
+                      );
+                    } else if (e.key === "Enter") {
+                      e.preventDefault();
+                      const picked = matches[userFilterActiveIndex];
+                      if (picked) {
+                        setSelectedUserId(String(picked.id));
+                        setUserFilterQuery(picked.name || picked.email || "");
+                        setUserFilterOpen(false);
+                        setUserFilterActiveIndex(-1);
+                      }
+                    } else if (e.key === "Escape") {
+                      setUserFilterOpen(false);
+                      setUserFilterActiveIndex(-1);
+                    }
+                  }}
+                  placeholder={`Search user by name or email (${users.length})...`}
+                  aria-label="Filter grants by user"
+                  className={cn(FIELD_CLASS, "w-full py-2 pl-11 pr-9")}
+                />
+                {(selectedUserId || userFilterQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUserId("");
+                      setUserFilterQuery("");
+                      setUserFilterOpen(false);
+                      setUserFilterActiveIndex(-1);
+                    }}
+                    aria-label="Clear user filter"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                )}
+
+                {userFilterOpen && (
+                  <div
+                    role="listbox"
+                    aria-label="Matching users"
+                    className="absolute z-50 mt-1.5 max-h-64 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-neutral-950"
+                  >
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault();
+                        setSelectedUserId("");
+                        setUserFilterQuery("");
+                        setUserFilterOpen(false);
+                        setUserFilterActiveIndex(-1);
+                      }}
+                      className={cn(
+                        "flex w-full cursor-pointer items-center justify-between rounded-[10px] px-3 py-2 text-left text-xs font-medium transition-colors",
+                        !selectedUserId
+                          ? "bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white"
+                          : "text-slate-900 hover:bg-slate-100 dark:text-white dark:hover:bg-white/10"
+                      )}
+                    >
+                      <span>All Users</span>
+                      <span className="font-mono text-[10px] text-slate-500 dark:text-zinc-400">
+                        {users.length}
+                      </span>
+                    </button>
+
+                    {(() => {
+                      const q = userFilterQuery.trim().toLowerCase();
+                      const matches = users.filter(
+                        (u) =>
+                          !q ||
+                          (u.name || "").toLowerCase().includes(q) ||
+                          (u.email || "").toLowerCase().includes(q) ||
+                          (u.userType || "").toLowerCase().includes(q)
+                      );
+                      if (matches.length === 0) {
+                        return (
+                          <div className="px-3 py-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                            No matching users
+                          </div>
+                        );
+                      }
+                      return matches.map((u, idx) => {
+                        const isSelected = String(u.id) === selectedUserId;
+                        const isActive = idx === userFilterActiveIndex;
+                        return (
+                          <button
+                            key={u.id}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              setSelectedUserId(String(u.id));
+                              setUserFilterQuery(u.name || u.email || "");
+                              setUserFilterOpen(false);
+                              setUserFilterActiveIndex(-1);
+                            }}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left transition-colors",
+                              isActive || isSelected
+                                ? "bg-sky-50 text-[#0b3c8a] dark:bg-sky-500/15 dark:text-sky-200"
+                                : "hover:bg-slate-100 dark:hover:bg-white/10"
+                            )}
+                          >
+                            <div className="min-w-0">
+                              <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                                {u.name || u.email}
+                              </div>
+                              <div className="truncate font-mono text-[10px] text-slate-500 dark:text-zinc-400">
+                                {u.email}
+                              </div>
+                            </div>
+                            <span className="shrink-0 rounded-[6px] border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-zinc-300">
+                              {u.userType}
+                            </span>
+                          </button>
+                        );
+                      });
+                    })()}
+                  </div>
+                )}
+              </div>
 
               {/* Search */}
               <div className="relative min-w-0">
@@ -704,7 +881,7 @@ export default function AdminProductAccessPage() {
 
       {/* Main Content: Admin Grants Table vs Content Reviewer Workspace */}
       {canManage ? (
-        <div className={cn(CARD_CLASS, "overflow-hidden")}>
+        <div className={cn(CARD_CLASS, "relative z-0 overflow-hidden")}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] border-collapse text-left">
               <thead>
@@ -974,29 +1151,153 @@ export default function AdminProductAccessPage() {
                 )}
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
+                  <div ref={grantUserRef} className="relative z-30 overflow-visible">
                     <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                       Target User *
                     </label>
-                    <select
-                      value={grantUserId}
-                      onChange={(e) => setGrantUserId(e.target.value)}
-                      disabled={loading && users.length === 0}
-                      className={cn(FIELD_CLASS, "w-full px-3 py-2")}
-                    >
-                      <option value="" className={OPTION_CLASS}>
-                        {loading && users.length === 0
-                          ? "Loading users..."
-                          : users.length === 0
-                            ? "No users available"
-                            : "Select a user..."}
-                      </option>
-                      {users.map((u) => (
-                        <option key={u.id} value={String(u.id)} className={OPTION_CLASS}>
-                          {u.name || u.email} ({u.userType}) — {u.email}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative min-w-0">
+                      <Search className="pointer-events-none absolute left-4 top-1/2 size-3.5 -translate-y-1/2 text-neutral-400" />
+                      <input
+                        type="text"
+                        value={grantUserQuery}
+                        disabled={loading && users.length === 0}
+                        onFocus={() => setGrantUserOpen(true)}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setGrantUserQuery(val);
+                          setGrantUserOpen(true);
+                          setGrantUserActiveIndex(-1);
+                          if (!val.trim() && grantUserId) {
+                            setGrantUserId("");
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          const q = grantUserQuery.trim().toLowerCase();
+                          const matches = users.filter(
+                            (u) =>
+                              !q ||
+                              (u.name || "").toLowerCase().includes(q) ||
+                              (u.email || "").toLowerCase().includes(q) ||
+                              (u.userType || "").toLowerCase().includes(q)
+                          );
+                          if (!grantUserOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+                            setGrantUserOpen(true);
+                            return;
+                          }
+                          if (!grantUserOpen) return;
+                          if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            setGrantUserActiveIndex((prev) =>
+                              matches.length ? (prev + 1) % matches.length : -1
+                            );
+                          } else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            setGrantUserActiveIndex((prev) =>
+                              matches.length ? (prev - 1 + matches.length) % matches.length : -1
+                            );
+                          } else if (e.key === "Enter") {
+                            e.preventDefault();
+                            const picked = matches[grantUserActiveIndex];
+                            if (picked) {
+                              setGrantUserId(String(picked.id));
+                              setGrantUserQuery(picked.name || picked.email || "");
+                              setGrantUserOpen(false);
+                              setGrantUserActiveIndex(-1);
+                            }
+                          } else if (e.key === "Escape") {
+                            setGrantUserOpen(false);
+                            setGrantUserActiveIndex(-1);
+                          }
+                        }}
+                        placeholder={
+                          loading && users.length === 0
+                            ? "Loading users..."
+                            : users.length === 0
+                              ? "No users available"
+                              : "Search user by name or email..."
+                        }
+                        aria-label="Target User"
+                        className={cn(FIELD_CLASS, "w-full py-2 pl-11 pr-9")}
+                      />
+                      {(grantUserId || grantUserQuery) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setGrantUserId("");
+                            setGrantUserQuery("");
+                            setGrantUserOpen(false);
+                            setGrantUserActiveIndex(-1);
+                          }}
+                          aria-label="Clear target user"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-neutral-400 hover:text-neutral-700 dark:hover:text-white"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      )}
+
+                      {grantUserOpen && (
+                        <div
+                          role="listbox"
+                          aria-label="Target user results"
+                          className="absolute z-50 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-xl dark:border-white/15 dark:bg-neutral-950"
+                        >
+                          {(() => {
+                            const q = grantUserQuery.trim().toLowerCase();
+                            const matches = users.filter(
+                              (u) =>
+                                !q ||
+                                (u.name || "").toLowerCase().includes(q) ||
+                                (u.email || "").toLowerCase().includes(q) ||
+                                (u.userType || "").toLowerCase().includes(q)
+                            );
+                            if (matches.length === 0) {
+                              return (
+                                <div className="px-3 py-3 text-center text-xs text-neutral-500 dark:text-neutral-400">
+                                  No matching users
+                                </div>
+                              );
+                            }
+                            return matches.map((u, idx) => {
+                              const isSelected = String(u.id) === grantUserId;
+                              const isActive = idx === grantUserActiveIndex;
+                              return (
+                                <button
+                                  key={u.id}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={isSelected}
+                                  onMouseDown={(e) => {
+                                    e.preventDefault();
+                                    setGrantUserId(String(u.id));
+                                    setGrantUserQuery(u.name || u.email || "");
+                                    setGrantUserOpen(false);
+                                    setGrantUserActiveIndex(-1);
+                                  }}
+                                  className={cn(
+                                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left transition-colors",
+                                    isActive || isSelected
+                                      ? "bg-sky-50 text-[#0b3c8a] dark:bg-sky-500/15 dark:text-sky-200"
+                                      : "hover:bg-slate-100 dark:hover:bg-white/10"
+                                  )}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="truncate text-xs font-semibold text-slate-900 dark:text-white">
+                                      {u.name || u.email}
+                                    </div>
+                                    <div className="truncate font-mono text-[10px] text-slate-500 dark:text-zinc-400">
+                                      {u.email}
+                                    </div>
+                                  </div>
+                                  <span className="shrink-0 rounded-[6px] border border-slate-200 bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:border-white/10 dark:bg-white/10 dark:text-zinc-300">
+                                    {u.userType}
+                                  </span>
+                                </button>
+                              );
+                            });
+                          })()}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <div>
